@@ -1,1 +1,70 @@
-aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VSZWYsIHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnOwppbXBvcnQgeyBCdXR0b24sIERyYXdlciwgU3BhY2UsIFRhZywgVHlwb2dyYXBoeSB9IGZyb20gJ2FudGQnOwppbXBvcnQgdHlwZSB7IEpvYkluZm8sIExvZ0V2ZW50IH0gZnJvbSAnLi4vdHlwZXMnOwppbXBvcnQgeyBhcGksIHN0cmVhbUpvYkxvZ3MgfSBmcm9tICcuLi9zZXJ2aWNlcy9hcGknOwoKY29uc3Qgc3RhdHVzQ29sb3I6IFJlY29yZDxzdHJpbmcsIHN0cmluZz4gPSB7CiAgcXVldWVkOiAnZGVmYXVsdCcsIHJ1bm5pbmc6ICdwcm9jZXNzaW5nJywgc3VjY2VlZGVkOiAnc3VjY2VzcycsIGZhaWxlZDogJ2Vycm9yJywgY2FuY2VsbGVkOiAnd2FybmluZycKfTsKCmV4cG9ydCBmdW5jdGlvbiBKb2JMb2dEcmF3ZXIoewogIGpvYklkLAogIG9wZW4sCiAgb25DbG9zZQp9OiB7CiAgam9iSWQ/OiBzdHJpbmc7CiAgb3BlbjogYm9vbGVhbjsKICBvbkNsb3NlOiAoKSA9PiB2b2lkOwp9KSB7CiAgY29uc3QgW2xpbmVzLCBzZXRMaW5lc10gPSB1c2VTdGF0ZTxMb2dFdmVudFtdPihbXSk7CiAgY29uc3QgW2pvYiwgc2V0Sm9iXSA9IHVzZVN0YXRlPEpvYkluZm8+KCk7CiAgY29uc3QgYm90dG9tUmVmID0gdXNlUmVmPEhUTUxEaXZFbGVtZW50PihudWxsKTsKCiAgdXNlRWZmZWN0KCgpID0+IHsKICAgIGlmICghb3BlbiB8fCAham9iSWQpIHJldHVybjsKICAgIHNldExpbmVzKFtdKTsKICAgIGFwaS5qb2Ioam9iSWQpLnRoZW4oc2V0Sm9iKS5jYXRjaCgoKSA9PiB1bmRlZmluZWQpOwogICAgY29uc3Qgc291cmNlID0gc3RyZWFtSm9iTG9ncygKICAgICAgam9iSWQsCiAgICAgIChsaW5lKSA9PiBzZXRMaW5lcygocHJldikgPT4gWy4uLnByZXYuc2xpY2UoLTQ5OTkpLCBsaW5lXSksCiAgICAgICgpID0+IGFwaS5qb2Ioam9iSWQpLnRoZW4oc2V0Sm9iKS5jYXRjaCgoKSA9PiB1bmRlZmluZWQpCiAgICApOwogICAgcmV0dXJuICgpID0+IHNvdXJjZS5jbG9zZSgpOwogIH0sIFtqb2JJZCwgb3Blbl0pOwoKICB1c2VFZmZlY3QoKCkgPT4gewogICAgYm90dG9tUmVmLmN1cnJlbnQ/LnNjcm9sbEludG9WaWV3KHsgYmVoYXZpb3I6ICdzbW9vdGgnIH0pOwogIH0sIFtsaW5lc10pOwoKICByZXR1cm4gKAogICAgPERyYXdlcgogICAgICB0aXRsZT17CiAgICAgICAgPFNwYWNlPgogICAgICAgICAgPHNwYW4+5L2c5Lia5pel5b+XPC9zcGFuPgogICAgICAgICAge2pvYiA/IDxUYWcgY29sb3I9e3N0YXR1c0NvbG9yW2pvYi5zdGF0dXNdfT57am9iLnN0YXR1c308L1RhZz4gOiBudWxsfQogICAgICAgICAgPFR5cG9ncmFwaHkuVGV4dCB0eXBlPSJzZWNvbmRhcnkiIGNvcHlhYmxlPntqb2JJZH08L1R5cG9ncmFwaHkuVGV4dD4KICAgICAgICA8L1NwYWNlPgogICAgICB9CiAgICAgIHdpZHRoPXs3ODB9CiAgICAgIG9wZW49e29wZW59CiAgICAgIG9uQ2xvc2U9e29uQ2xvc2V9CiAgICAgIGV4dHJhPXsKICAgICAgICBqb2IgJiYgWydmYWlsZWQnLCAncXVldWVkJywgJ3J1bm5pbmcnXS5pbmNsdWRlcyhqb2Iuc3RhdHVzKSA/ICgKICAgICAgICAgIDxCdXR0b24gZGFuZ2VyPXtqb2Iuc3RhdHVzID09PSAncnVubmluZyd9IG9uQ2xpY2s9eygpID0+IGpvYklkICYmIGFwaS5jYW5jZWxKb2Ioam9iSWQpLnRoZW4oc2V0Sm9iKX0+CiAgICAgICAgICAgIOWPlua2iOS9nOS4mgogICAgICAgICAgPC9CdXR0b24+CiAgICAgICAgKSA6IG51bGwKICAgICAgfQogICAgPgogICAgICB7am9iPy5lcnJvciA/IDxUeXBvZ3JhcGh5LlRleHQgdHlwZT0iZGFuZ2VyIj57am9iLmVycm9yfTwvVHlwb2dyYXBoeS5UZXh0PiA6IG51bGx9CiAgICAgIDxkaXYgc3R5bGU9e3sgYmFja2dyb3VuZDogJyMwZjE3MmEnLCBjb2xvcjogJyNjYmQ1ZTEnLCBwYWRkaW5nOiAxMiwgYm9yZGVyUmFkaXVzOiA4LCBmb250RmFtaWx5OiAnbW9ub3NwYWNlJywgZm9udFNpemU6IDEyLCBtYXhIZWlnaHQ6IDUyMCwgb3ZlcmZsb3c6ICdhdXRvJyB9fT4KICAgICAgICB7bGluZXMubWFwKChsaW5lKSA9PiAoCiAgICAgICAgICA8ZGl2IGtleT17bGluZS5zZXF9IHN0eWxlPXt7IGNvbG9yOiBsaW5lLmxldmVsID09PSAnZXJyb3InID8gJyNmODcxNzEnIDogbGluZS5zdHJlYW0gPT09ICdzdGRlcnInID8gJyNmYmJmMjQnIDogdW5kZWZpbmVkIH19PgogICAgICAgICAgICA8c3BhbiBzdHlsZT17eyBvcGFjaXR5OiAwLjUgfX0+I3tsaW5lLnNlcX0gPC9zcGFuPntsaW5lLmxpbmV9CiAgICAgICAgICA8L2Rpdj4KICAgICAgICApKX0KICAgICAgICA8ZGl2IHJlZj17Ym90dG9tUmVmfSAvPgogICAgICA8L2Rpdj4KICAgIDwvRHJhd2VyPgogICk7Cn0K
+import { useEffect, useRef, useState } from 'react';
+import { Button, Drawer, Space, Tag, Typography } from 'antd';
+import type { JobInfo, LogEvent } from '../types';
+import { api, streamJobLogs } from '../services/api';
+
+const statusColor: Record<string, string> = {
+  queued: 'default', running: 'processing', succeeded: 'success', failed: 'error', cancelled: 'warning'
+};
+
+export function JobLogDrawer({
+  jobId,
+  open,
+  onClose
+}: {
+  jobId?: string;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const [lines, setLines] = useState<LogEvent[]>([]);
+  const [job, setJob] = useState<JobInfo>();
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open || !jobId) return;
+    setLines([]);
+    api.job(jobId).then(setJob).catch(() => undefined);
+    const source = streamJobLogs(
+      jobId,
+      (line) => setLines((prev) => [...prev.slice(-4999), line]),
+      () => api.job(jobId).then(setJob).catch(() => undefined)
+    );
+    return () => source.close();
+  }, [jobId, open]);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [lines]);
+
+  return (
+    <Drawer
+      title={
+        <Space>
+          <span>作业日志</span>
+          {job ? <Tag color={statusColor[job.status]}>{job.status}</Tag> : null}
+          <Typography.Text type="secondary" copyable>{jobId}</Typography.Text>
+        </Space>
+      }
+      width={780}
+      open={open}
+      onClose={onClose}
+      extra={
+        job && ['failed', 'queued', 'running'].includes(job.status) ? (
+          <Button danger={job.status === 'running'} onClick={() => jobId && api.cancelJob(jobId).then(setJob)}>
+            取消作业
+          </Button>
+        ) : null
+      }
+    >
+      {job?.error ? <Typography.Text type="danger">{job.error}</Typography.Text> : null}
+      <div style={{ background: '#0f172a', color: '#cbd5e1', padding: 12, borderRadius: 8, fontFamily: 'monospace', fontSize: 12, maxHeight: 520, overflow: 'auto' }}>
+        {lines.map((line) => (
+          <div key={line.seq} style={{ color: line.level === 'error' ? '#f87171' : line.stream === 'stderr' ? '#fbbf24' : undefined }}>
+            <span style={{ opacity: 0.5 }}>#{line.seq} </span>{line.line}
+          </div>
+        ))}
+        <div ref={bottomRef} />
+      </div>
+    </Drawer>
+  );
+}

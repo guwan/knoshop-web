@@ -1,1 +1,171 @@
-aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VTdGF0ZSB9IGZyb20gJ3JlYWN0JzsKaW1wb3J0IHsgQXBwLCBCdXR0b24sIEZvcm0sIElucHV0LCBJbnB1dE51bWJlciwgTW9kYWwsIFNlbGVjdCwgU3BhY2UsIFRhYmxlLCBUYWcsIFR5cG9ncmFwaHkgfSBmcm9tICdhbnRkJzsKaW1wb3J0IHsgUGFnZUNvbnRhaW5lciB9IGZyb20gJ0BhbnQtZGVzaWduL3Byby1jb21wb25lbnRzJzsKaW1wb3J0IHR5cGUgeyBDb2x1bW5zVHlwZSB9IGZyb20gJ2FudGQvZXMvdGFibGUnOwppbXBvcnQgdHlwZSB7IENyZWF0ZVNlcnZlclJlcXVlc3QsIFNlcnZlckluZm8sIFRlc3RTZXJ2ZXJSZXN1bHQgfSBmcm9tICcuLi8uLi90eXBlcyc7CmltcG9ydCB7IGFwaSB9IGZyb20gJy4uLy4uL3NlcnZpY2VzL2FwaSc7CmltcG9ydCB7IEFwcEVycm9yIH0gZnJvbSAnLi4vLi4vY29tcG9uZW50cy9BcHBFcnJvcic7CgpleHBvcnQgZnVuY3Rpb24gU2VydmVyc1BhZ2UoKSB7CiAgY29uc3QgeyBtZXNzYWdlLCBtb2RhbCB9ID0gQXBwLnVzZUFwcCgpOwogIGNvbnN0IFtzZXJ2ZXJzLCBzZXRTZXJ2ZXJzXSA9IHVzZVN0YXRlPFNlcnZlckluZm9bXT4oW10pOwogIGNvbnN0IFtlcnJvciwgc2V0RXJyb3JdID0gdXNlU3RhdGU8dW5rbm93bj4oKTsKICBjb25zdCBbb3Blbiwgc2V0T3Blbl0gPSB1c2VTdGF0ZShmYWxzZSk7CiAgY29uc3QgW2VkaXRpbmcsIHNldEVkaXRpbmddID0gdXNlU3RhdGU8U2VydmVySW5mbz4oKTsKICBjb25zdCBbZm9ybV0gPSBGb3JtLnVzZUZvcm08Q3JlYXRlU2VydmVyUmVxdWVzdD4oKTsKCiAgY29uc3QgbG9hZCA9ICgpID0+IHsKICAgIHNldEVycm9yKHVuZGVmaW5lZCk7CiAgICBhcGkuc2VydmVycygpLnRoZW4oc2V0U2VydmVycykuY2F0Y2goc2V0RXJyb3IpOwogIH07CiAgdXNlRWZmZWN0KGxvYWQsIFtdKTsKCiAgY29uc3QgZWRpdCA9IChzZXJ2ZXI/OiBTZXJ2ZXJJbmZvKSA9PiB7CiAgICBzZXRFZGl0aW5nKHNlcnZlcik7CiAgICBmb3JtLnJlc2V0RmllbGRzKCk7CiAgICBpZiAoc2VydmVyKSBmb3JtLnNldEZpZWxkc1ZhbHVlKHsKICAgICAgbmFtZTogc2VydmVyLm5hbWUsIGtpbmQ6IHNlcnZlci5raW5kLCBob3N0OiBzZXJ2ZXIuaG9zdCwgcG9ydDogc2VydmVyLnBvcnQsCiAgICAgIHVzZXJuYW1lOiBzZXJ2ZXIudXNlcm5hbWUsIGF1dGhUeXBlOiBzZXJ2ZXIuYXV0aFR5cGUsIHN1ZG9Nb2RlOiBzZXJ2ZXIuc3Vkb01vZGUsCiAgICAgIGhvc3RLZXlGcDogc2VydmVyLmhvc3RLZXlGcAogICAgfSk7CiAgICBlbHNlIGZvcm0uc2V0RmllbGRzVmFsdWUoeyBraW5kOiAnc3NoJywgcG9ydDogMjIsIGF1dGhUeXBlOiAncHJpdmF0ZUtleScsIHN1ZG9Nb2RlOiAnbm9wYXNzd2QnIH0pOwogICAgc2V0T3Blbih0cnVlKTsKICB9OwoKICBjb25zdCBjb2x1bW5zOiBDb2x1bW5zVHlwZTxTZXJ2ZXJJbmZvPiA9IFsKICAgIHsgdGl0bGU6ICflkI3np7AnLCBkYXRhSW5kZXg6ICduYW1lJyB9LAogICAgeyB0aXRsZTogJ+exu+WeiycsIGRhdGFJbmRleDogJ2tpbmQnLCByZW5kZXI6ICh2YWx1ZTogc3RyaW5nKSA9PiA8VGFnIGNvbG9yPXt2YWx1ZSA9PT0gJ2xvY2FsJyA/ICdibHVlJyA6ICdkZWZhdWx0J30+e3ZhbHVlfTwvVGFnPiB9LAogICAgeyB0aXRsZTogJ+WcsOWdgCcsIHJlbmRlcjogKF86IHVua25vd24sIHJvdykgPT4gcm93LmtpbmQgPT09ICdsb2NhbCcgPyAn5pys5py6JyA6IGAke3Jvdy51c2VybmFtZX1AJHtyb3cuaG9zdH06JHtyb3cucG9ydH1gIH0sCiAgICB7IHRpdGxlOiAn54q25oCBJywgZGF0YUluZGV4OiAnc3RhdHVzJywgcmVuZGVyOiAodmFsdWU6IHN0cmluZykgPT4gPFRhZyBjb2xvcj17dmFsdWUgPT09ICdvbmxpbmUnID8gJ2dyZWVuJyA6ICdkZWZhdWx0J30+e3ZhbHVlfTwvVGFnPiB9LAogICAgeyB0aXRsZTogJ+aMh+e6uScsIGRhdGFJbmRleDogJ2hvc3RLZXlGcCcsIHJlbmRlcjogKHZhbHVlPzogc3RyaW5nKSA9PiA8VHlwb2dyYXBoeS5UZXh0IGNvZGU+e3ZhbHVlID8gdmFsdWUuc2xpY2UoMCwgMjApICsgJ+KApicgOiAnLSd9PC9UeXBvZ3JhcGh5LlRleHQ+IH0sCiAgICB7CiAgICAgIHRpdGxlOiAn5pON5L2cJywga2V5OiAnYWN0aW9ucycsCiAgICAgIHJlbmRlcjogKF86IHVua25vd24sIHJvdykgPT4gKAogICAgICAgIDxTcGFjZT4KICAgICAgICAgIDxCdXR0b24gdHlwZT0ibGluayIgb25DbGljaz17KCkgPT4gZWRpdChyb3cpfT7nvJbovpE8L0J1dHRvbj4KICAgICAgICAgIDxCdXR0b24gdHlwZT0ibGluayIgb25DbGljaz17YXN5bmMgKCkgPT4gewogICAgICAgICAgICBjb25zdCByZXN1bHQ6IFRlc3RTZXJ2ZXJSZXN1bHQgPSBhd2FpdCBhcGkudGVzdFNlcnZlcihyb3cuaWQpOwogICAgICAgICAgICBtb2RhbC5pbmZvKHsKICAgICAgICAgICAgICB0aXRsZTogcmVzdWx0Lm9rID8gJ+i/nuaOpeaIkOWKnycgOiAn6L+e5o6l5aSx6LSlJywKICAgICAgICAgICAgICBjb250ZW50OiAoCiAgICAgICAgICAgICAgICA8ZGl2PgogICAgICAgICAgICAgICAgICA8ZGl2PuiAl+aXtu+8mntyZXN1bHQubGF0ZW5jeU1zfSBtczwvZGl2PgogICAgICAgICAgICAgICAgICA8ZGl2PuaMh+e6ue+8mntyZXN1bHQuZmluZ2VycHJpbnQgPyBgJHtyZXN1bHQuZmluZ2VycHJpbnQuZmFtaWx5fSAke3Jlc3VsdC5maW5nZXJwcmludC52ZXJzaW9ufSAvICR7cmVzdWx0LmZpbmdlcnByaW50LmFyY2h9YCA6ICctJ308L2Rpdj4KICAgICAgICAgICAgICAgICAgPGRpdj5Ib3N0IEtlee+8mntyZXN1bHQuaG9zdEtleUZwID8/ICctJ308L2Rpdj4KICAgICAgICAgICAgICAgICAgPGRpdj5zdWRv77yae3Jlc3VsdC5zdWRvQXZhaWxhYmxlID8gJ+WPr+eUqCcgOiAn5LiN5Y+v55SoJ308L2Rpdj4KICAgICAgICAgICAgICAgICAge3Jlc3VsdC5lcnJvciA/IDxkaXYgc3R5bGU9e3sgY29sb3I6ICdyZWQnIH19PntyZXN1bHQuZXJyb3J9PC9kaXY+IDogbnVsbH0KICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICkKICAgICAgICAgICAgfSk7CiAgICAgICAgICAgIGxvYWQoKTsKICAgICAgICAgIH19Pua1i+ivlei/nuaOpTwvQnV0dG9uPgogICAgICAgICAge3Jvdy5raW5kICE9PSAnbG9jYWwnID8gKAogICAgICAgICAgICA8QnV0dG9uIHR5cGU9ImxpbmsiIGRhbmdlciBvbkNsaWNrPXsoKSA9PiBtb2RhbC5jb25maXJtKHsKICAgICAgICAgICAgICB0aXRsZTogYOWIoOmZpCAke3Jvdy5uYW1lfe+8n2AsCiAgICAgICAgICAgICAgb25PazogYXN5bmMgKCkgPT4geyBhd2FpdCBhcGkuZGVsZXRlU2VydmVyKHJvdy5pZCk7IGxvYWQoKTsgfQogICAgICAgICAgICB9KX0+5Yig6ZmkPC9CdXR0b24+CiAgICAgICAgICApIDogbnVsbH0KICAgICAgICA8L1NwYWNlPgogICAgICApCiAgICB9CiAgXTsKCiAgcmV0dXJuICgKICAgIDxQYWdlQ29udGFpbmVyCiAgICAgIGhlYWRlcj17ewogICAgICAgIHRpdGxlOiAn5pyN5Yqh5Zmo566h55CGJywKICAgICAgICBleHRyYTogWwogICAgICAgICAgPEJ1dHRvbiBrZXk9InJlbG9hZCIgb25DbGljaz17bG9hZH0+5Yi35pawPC9CdXR0b24+LAogICAgICAgICAgPEJ1dHRvbiBrZXk9ImFkZCIgdHlwZT0icHJpbWFyeSIgb25DbGljaz17KCkgPT4gZWRpdCgpfT7mlrDlop7mnI3liqHlmag8L0J1dHRvbj4KICAgICAgICBdCiAgICAgIH19CiAgICAgIGNvbnRlbnQ9IuacrOacuuS4jiBTU0gg6L+c56iL5py655qE5o6l5YWl6YWN572uIgogICAgPgogICAgICA8U3BhY2UgZGlyZWN0aW9uPSJ2ZXJ0aWNhbCIgc2l6ZT17MTZ9IHN0eWxlPXt7IHdpZHRoOiAnMTAwJScgfX0+CiAgICAgIHtlcnJvciA/IDxBcHBFcnJvciBlcnJvcj17ZXJyb3J9IG9uUmV0cnk9e2xvYWR9IC8+IDogbnVsbH0KICAgICAgPFRhYmxlIHJvd0tleT0iaWQiIGRhdGFTb3VyY2U9e3NlcnZlcnN9IGNvbHVtbnM9e2NvbHVtbnN9IHBhZ2luYXRpb249e2ZhbHNlfSBzY3JvbGw9e3sgeDogOTAwIH19IC8+CgogICAgICA8TW9kYWwKICAgICAgICB0aXRsZT17ZWRpdGluZyA/ICfnvJbovpHmnI3liqHlmagnIDogJ+aWsOWinuacjeWKoeWZqCd9CiAgICAgICAgb3Blbj17b3Blbn0KICAgICAgICBvbkNhbmNlbD17KCkgPT4gc2V0T3BlbihmYWxzZSl9CiAgICAgICAgb25Paz17YXN5bmMgKCkgPT4gewogICAgICAgICAgY29uc3QgdmFsdWVzID0gYXdhaXQgZm9ybS52YWxpZGF0ZUZpZWxkcygpOwogICAgICAgICAgdHJ5IHsKICAgICAgICAgICAgaWYgKGVkaXRpbmcpIGF3YWl0IGFwaS51cGRhdGVTZXJ2ZXIoZWRpdGluZy5pZCwgdmFsdWVzKTsKICAgICAgICAgICAgZWxzZSBhd2FpdCBhcGkuY3JlYXRlU2VydmVyKHZhbHVlcyk7CiAgICAgICAgICAgIG1lc3NhZ2Uuc3VjY2Vzcygn5bey5L+d5a2YJyk7CiAgICAgICAgICAgIHNldE9wZW4oZmFsc2UpOwogICAgICAgICAgICBsb2FkKCk7CiAgICAgICAgICB9IGNhdGNoIChjYXVnaHQpIHsKICAgICAgICAgICAgbWVzc2FnZS5lcnJvcihjYXVnaHQgaW5zdGFuY2VvZiBFcnJvciA/IGNhdWdodC5tZXNzYWdlIDogU3RyaW5nKGNhdWdodCkpOwogICAgICAgICAgfQogICAgICAgIH19CiAgICAgID4KICAgICAgICA8Rm9ybSBmb3JtPXtmb3JtfSBsYXlvdXQ9InZlcnRpY2FsIj4KICAgICAgICAgIDxGb3JtLkl0ZW0gbmFtZT0ibmFtZSIgbGFiZWw9IuWQjeensCIgcnVsZXM9e1t7IHJlcXVpcmVkOiB0cnVlIH1dfT48SW5wdXQgLz48L0Zvcm0uSXRlbT4KICAgICAgICAgIDxGb3JtLkl0ZW0gbmFtZT0ia2luZCIgbGFiZWw9Iuexu+WeiyIgcnVsZXM9e1t7IHJlcXVpcmVkOiB0cnVlIH1dfT4KICAgICAgICAgICAgPFNlbGVjdCBvcHRpb25zPXtbeyB2YWx1ZTogJ3NzaCcsIGxhYmVsOiAnU1NIIOi/nOeoi+acuicgfSwgeyB2YWx1ZTogJ2xvY2FsJywgbGFiZWw6ICfmnKzmnLonIH1dfSAvPgogICAgICAgICAgPC9Gb3JtLkl0ZW0+CiAgICAgICAgICA8Rm9ybS5JdGVtIG5hbWU9Imhvc3QiIGxhYmVsPSLkuLvmnLoiPjxJbnB1dCBwbGFjZWhvbGRlcj0iMTAuMC4wLjUiIC8+PC9Gb3JtLkl0ZW0+CiAgICAgICAgICA8Rm9ybS5JdGVtIG5hbWU9InBvcnQiIGxhYmVsPSJTU0gg56uv5Y+jIj48SW5wdXROdW1iZXIgbWluPXsxfSBtYXg9ezY1NTM1fSAvPjwvRm9ybS5JdGVtPgogICAgICAgICAgPEZvcm0uSXRlbSBuYW1lPSJ1c2VybmFtZSIgbGFiZWw9IueUqOaIt+WQjSI+PElucHV0IHBsYWNlaG9sZGVyPSJyb290IiAvPjwvRm9ybS5JdGVtPgogICAgICAgICAgPEZvcm0uSXRlbSBuYW1lPSJhdXRoVHlwZSIgbGFiZWw9IuiupOivgeaWueW8jyI+CiAgICAgICAgICAgIDxTZWxlY3Qgb3B0aW9ucz17W3sgdmFsdWU6ICdwcml2YXRlS2V5JywgbGFiZWw6ICfnp4HpkqUnIH0sIHsgdmFsdWU6ICdwYXNzd29yZCcsIGxhYmVsOiAn5a+G56CBJyB9LCB7IHZhbHVlOiAnbm9uZScsIGxhYmVsOiAn5pegJyB9XX0gLz4KICAgICAgICAgIDwvRm9ybS5JdGVtPgogICAgICAgICAgPEZvcm0uSXRlbSBuYW1lPSJzZWNyZXQiIGxhYmVsPSLnp4HpkqXmiJblr4bnoIHvvIjkv53lrZjlkI7kuI3lj6/pgIbor7vvvIkiPjxJbnB1dC5QYXNzd29yZCAvPjwvRm9ybS5JdGVtPgogICAgICAgICAgPEZvcm0uSXRlbSBuYW1lPSJzdWRvTW9kZSIgbGFiZWw9InN1ZG8g5qih5byPIj4KICAgICAgICAgICAgPFNlbGVjdCBvcHRpb25zPXtbeyB2YWx1ZTogJ25vcGFzc3dkJywgbGFiZWw6ICdOT1BBU1NXRCcgfSwgeyB2YWx1ZTogJ3Bhc3N3b3JkJywgbGFiZWw6ICflr4bnoIHvvIhzdGRpbu+8iScgfSwgeyB2YWx1ZTogJ25vbmUnLCBsYWJlbDogJ+S4jeS9v+eUqCBzdWRvJyB9XX0gLz4KICAgICAgICAgIDwvRm9ybS5JdGVtPgogICAgICAgICAgPEZvcm0uSXRlbSBuYW1lPSJob3N0S2V5RnAiIGxhYmVsPSJIb3N0IEtleSDmjIfnurkiPjxJbnB1dCBwbGFjZWhvbGRlcj0iU0hBMjU2Oi4uLiIgLz48L0Zvcm0uSXRlbT4KICAgICAgICA8L0Zvcm0+CiAgICAgIDwvTW9kYWw+CiAgICAgIDwvU3BhY2U+CiAgICA8L1BhZ2VDb250YWluZXI+CiAgKTsKfQo=
+import { useEffect, useState } from 'react';
+import { App, Button, Empty, Form, Input, InputNumber, Modal, Select, Space, Table, Tag, Typography } from 'antd';
+import { PageContainer } from '@ant-design/pro-components';
+import { SearchOutlined } from '@ant-design/icons';
+import type { ColumnsType } from 'antd/es/table';
+import type { CreateServerRequest, ServerInfo, TestServerResult } from '../../types';
+import { api } from '../../services/api';
+import { AppError } from '../../components/AppError';
+
+export function ServersPage() {
+  const { message, modal } = App.useApp();
+  const [servers, setServers] = useState<ServerInfo[]>([]);
+  const [error, setError] = useState<unknown>();
+  const [keyword, setKeyword] = useState('');
+  const [kindFilter, setKindFilter] = useState<'all' | 'local' | 'ssh'>('all');
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<ServerInfo>();
+  const [form] = Form.useForm<CreateServerRequest>();
+
+  const load = () => {
+    setError(undefined);
+    api.servers().then(setServers).catch(setError);
+  };
+  useEffect(load, []);
+
+  const edit = (server?: ServerInfo) => {
+    setEditing(server);
+    form.resetFields();
+    if (server) form.setFieldsValue({
+      name: server.name, kind: server.kind, host: server.host, port: server.port,
+      username: server.username, authType: server.authType, sudoMode: server.sudoMode,
+      hostKeyFp: server.hostKeyFp
+    });
+    else form.setFieldsValue({ kind: 'ssh', port: 22, authType: 'privateKey', sudoMode: 'nopasswd' });
+    setOpen(true);
+  };
+
+  const columns: ColumnsType<ServerInfo> = [
+    { title: '名称', dataIndex: 'name', render: (value: string) => <Typography.Text strong>{value}</Typography.Text> },
+    { title: '类型', dataIndex: 'kind', render: (value: string) => <Tag color={value === 'local' ? 'blue' : 'default'}>{value === 'local' ? '本机' : 'SSH'}</Tag> },
+    { title: '地址', render: (_: unknown, row) => row.kind === 'local' ? '本机' : `${row.username}@${row.host}:${row.port}` },
+    { title: '状态', dataIndex: 'status', render: (value: string) => <Tag color={value === 'online' ? 'success' : 'default'}>{value === 'online' ? '在线' : '未检测'}</Tag> },
+    { title: '指纹', dataIndex: 'hostKeyFp', render: (value?: string) => <Typography.Text code>{value ? `${value.slice(0, 20)}…` : '-'}</Typography.Text> },
+    {
+      title: '操作', key: 'actions',
+      render: (_: unknown, row) => (
+        <Space size={0}>
+          <Button type="link" onClick={() => edit(row)}>编辑</Button>
+          <Button type="link" onClick={async () => {
+            try {
+              const result: TestServerResult = await api.testServer(row.id);
+              modal.info({
+                title: result.ok ? '连接成功' : '连接失败',
+                content: (
+                  <div>
+                    <div>耗时：{result.latencyMs} ms</div>
+                    <div>指纹：{result.fingerprint ? `${result.fingerprint.family} ${result.fingerprint.version} / ${result.fingerprint.arch}` : '-'}</div>
+                    <div>Host Key：{result.hostKeyFp ?? '-'}</div>
+                    <div>sudo：{result.sudoAvailable ? '可用' : '不可用'}</div>
+                    {result.error ? <div style={{ color: '#f04438' }}>{result.error}</div> : null}
+                  </div>
+                )
+              });
+              load();
+            } catch (caught) {
+              message.error(caught instanceof Error ? caught.message : String(caught));
+            }
+          }}>测试连接</Button>
+          {row.kind !== 'local' ? (
+            <Button type="link" danger onClick={() => modal.confirm({
+              title: `删除 ${row.name}？`,
+              content: '删除后相关作业记录仍会保留，但无法再向该目标机下发任务。',
+              onOk: async () => { await api.deleteServer(row.id); load(); }
+            })}>删除</Button>
+          ) : null}
+        </Space>
+      )
+    }
+  ];
+
+  const normalized = keyword.trim().toLowerCase();
+  const dataSource = servers.filter((server) => {
+    const matchesKind = kindFilter === 'all' || server.kind === kindFilter;
+    const matchesKeyword = !normalized || [server.name, server.host, server.username].some((value) => value?.toLowerCase().includes(normalized));
+    return matchesKind && matchesKeyword;
+  });
+
+  return (
+    <PageContainer
+      header={{
+        title: '服务器管理',
+        extra: [
+          <Input
+            key="search"
+            allowClear
+            prefix={<SearchOutlined />}
+            placeholder="搜索名称或地址"
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+            style={{ width: 220 }}
+          />,
+          <Button key="reload" onClick={load}>刷新</Button>,
+          <Button key="add" type="primary" onClick={() => edit()}>新增服务器</Button>
+        ]
+      }}
+      subTitle={`共 ${servers.length} 台服务器`}
+      content="本机与 SSH 远程机的接入配置；修改凭据后建议重新测试连接"
+      tabList={[
+        { key: 'all', tab: '全部' },
+        { key: 'local', tab: '本机' },
+        { key: 'ssh', tab: 'SSH 远程机' }
+      ]}
+      tabActiveKey={kindFilter}
+      onTabChange={(key) => setKindFilter(key as 'all' | 'local' | 'ssh')}
+      footer={[
+        <Typography.Text key="hint" type="secondary">
+          提示：新增 SSH 目标机后请先“测试连接”，确认指纹与 sudo 可用再下发作业。
+        </Typography.Text>
+      ]}
+    >
+      <Space orientation="vertical" size={16} style={{ width: '100%' }}>
+        {error ? <AppError error={error} onRetry={load} /> : null}
+        <Table
+          rowKey="id"
+          dataSource={dataSource}
+          columns={columns}
+          pagination={{ pageSize: 20, showTotal: (total) => `共 ${total} 台服务器` }}
+          locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={normalized ? '没有匹配的服务器' : '尚未接入任何服务器'} /> }}
+          scroll={{ x: 900 }}
+        />
+
+        <Modal
+          title={editing ? '编辑服务器' : '新增服务器'}
+          open={open}
+          onCancel={() => setOpen(false)}
+          destroyOnHidden
+          onOk={async () => {
+            const values = await form.validateFields();
+            try {
+              if (editing) await api.updateServer(editing.id, values);
+              else await api.createServer(values);
+              message.success('已保存');
+              setOpen(false);
+              load();
+            } catch (caught) {
+              message.error(caught instanceof Error ? caught.message : String(caught));
+            }
+          }}
+        >
+          <Form form={form} layout="vertical" requiredMark={false}>
+            <Form.Item name="name" label="名称" rules={[{ required: true }]}><Input placeholder="例如：生产节点 01" /></Form.Item>
+            <Form.Item name="kind" label="类型" rules={[{ required: true }]}>
+              <Select options={[{ value: 'ssh', label: 'SSH 远程机' }, { value: 'local', label: '本机' }]} />
+            </Form.Item>
+            <Form.Item name="host" label="主机"><Input placeholder="10.0.0.5" /></Form.Item>
+            <Form.Item name="port" label="SSH 端口"><InputNumber min={1} max={65535} style={{ width: '100%' }} /></Form.Item>
+            <Form.Item name="username" label="用户名"><Input placeholder="root" /></Form.Item>
+            <Form.Item name="authType" label="认证方式">
+              <Select options={[{ value: 'privateKey', label: '私钥' }, { value: 'password', label: '密码' }, { value: 'none', label: '无' }]} />
+            </Form.Item>
+            <Form.Item name="secret" label="私钥或密码（保存后不可逆读）"><Input.Password /></Form.Item>
+            <Form.Item name="sudoMode" label="sudo 模式">
+              <Select options={[{ value: 'nopasswd', label: 'NOPASSWD' }, { value: 'password', label: '密码（stdin）' }, { value: 'none', label: '不使用 sudo' }]} />
+            </Form.Item>
+            <Form.Item name="hostKeyFp" label="Host Key 指纹"><Input placeholder="SHA256:..." /></Form.Item>
+          </Form>
+        </Modal>
+      </Space>
+    </PageContainer>
+  );
+}

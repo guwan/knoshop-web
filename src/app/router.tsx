@@ -1,1 +1,38 @@
-aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VTdGF0ZSwgdHlwZSBSZWFjdE5vZGUgfSBmcm9tICdyZWFjdCc7CmltcG9ydCB7IGNyZWF0ZUJyb3dzZXJSb3V0ZXIsIE5hdmlnYXRlIH0gZnJvbSAncmVhY3Qtcm91dGVyLWRvbSc7CmltcG9ydCB7IFNwaW4gfSBmcm9tICdhbnRkJzsKaW1wb3J0IHsgYXBpIH0gZnJvbSAnLi4vc2VydmljZXMvYXBpJzsKaW1wb3J0IHsgQXBwTGF5b3V0IH0gZnJvbSAnLi9sYXlvdXQnOwppbXBvcnQgeyBTZXR1cFBhZ2UgfSBmcm9tICcuLi9wYWdlcy9zZXR1cCc7CmltcG9ydCB7IExvZ2luUGFnZSB9IGZyb20gJy4uL3BhZ2VzL2xvZ2luJzsKaW1wb3J0IHsgRGFzaGJvYXJkUGFnZSB9IGZyb20gJy4uL3BhZ2VzL2Rhc2hib2FyZCc7CmltcG9ydCB7IE1hcmtldHBsYWNlUGFnZSB9IGZyb20gJy4uL3BhZ2VzL21hcmtldHBsYWNlJzsKaW1wb3J0IHsgSm9ic1BhZ2UgfSBmcm9tICcuLi9wYWdlcy9qb2JzJzsKaW1wb3J0IHsgU2VydmVyc1BhZ2UgfSBmcm9tICcuLi9wYWdlcy9zZXJ2ZXJzJzsKaW1wb3J0IHsgU2V0dGluZ3NQYWdlIH0gZnJvbSAnLi4vcGFnZXMvc2V0dGluZ3MnOwoKZnVuY3Rpb24gUmVxdWlyZUF1dGgoeyBjaGlsZHJlbiB9OiB7IGNoaWxkcmVuOiBSZWFjdE5vZGUgfSkgewogIGNvbnN0IFtzdGF0ZSwgc2V0U3RhdGVdID0gdXNlU3RhdGU8J2xvYWRpbmcnIHwgJ29rJyB8ICdubyc+KCdsb2FkaW5nJyk7CiAgdXNlRWZmZWN0KCgpID0+IHsKICAgIGFwaS5tZSgpLnRoZW4oKCkgPT4gc2V0U3RhdGUoJ29rJykpLmNhdGNoKCgpID0+IHNldFN0YXRlKCdubycpKTsKICB9LCBbXSk7CiAgaWYgKHN0YXRlID09PSAnbG9hZGluZycpIHJldHVybiA8ZGl2IHN0eWxlPXt7IGRpc3BsYXk6ICdncmlkJywgcGxhY2VJdGVtczogJ2NlbnRlcicsIGhlaWdodDogJzEwMHZoJyB9fT48U3BpbiBzaXplPSJsYXJnZSIgLz48L2Rpdj47CiAgaWYgKHN0YXRlID09PSAnbm8nKSByZXR1cm4gPE5hdmlnYXRlIHRvPSIvbG9naW4iIHJlcGxhY2UgLz47CiAgcmV0dXJuIDw+e2NoaWxkcmVufTwvPjsKfQoKZXhwb3J0IGNvbnN0IHJvdXRlciA9IGNyZWF0ZUJyb3dzZXJSb3V0ZXIoWwogIHsgcGF0aDogJy9zZXR1cCcsIGVsZW1lbnQ6IDxTZXR1cFBhZ2UgLz4gfSwKICB7IHBhdGg6ICcvbG9naW4nLCBlbGVtZW50OiA8TG9naW5QYWdlIC8+IH0sCiAgewogICAgcGF0aDogJy8nLAogICAgZWxlbWVudDogPFJlcXVpcmVBdXRoPjxBcHBMYXlvdXQgLz48L1JlcXVpcmVBdXRoPiwKICAgIGNoaWxkcmVuOiBbCiAgICAgIHsgaW5kZXg6IHRydWUsIGVsZW1lbnQ6IDxEYXNoYm9hcmRQYWdlIC8+IH0sCiAgICAgIHsgcGF0aDogJ21hcmtldHBsYWNlJywgZWxlbWVudDogPE1hcmtldHBsYWNlUGFnZSAvPiB9LAogICAgICB7IHBhdGg6ICdqb2JzJywgZWxlbWVudDogPEpvYnNQYWdlIC8+IH0sCiAgICAgIHsgcGF0aDogJ3NlcnZlcnMnLCBlbGVtZW50OiA8U2VydmVyc1BhZ2UgLz4gfSwKICAgICAgeyBwYXRoOiAnc2V0dGluZ3MnLCBlbGVtZW50OiA8U2V0dGluZ3NQYWdlIC8+IH0KICAgIF0KICB9Cl0pOwo=
+import { useEffect, useState, type ReactNode } from 'react';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { Spin } from 'antd';
+import { api } from '../services/api';
+import { AppLayout } from './layout';
+import { SetupPage } from '../pages/setup';
+import { LoginPage } from '../pages/login';
+import { DashboardPage } from '../pages/dashboard';
+import { MarketplacePage } from '../pages/marketplace';
+import { JobsPage } from '../pages/jobs';
+import { ServersPage } from '../pages/servers';
+import { SettingsPage } from '../pages/settings';
+
+function RequireAuth({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<'loading' | 'ok' | 'no'>('loading');
+  useEffect(() => {
+    api.me().then(() => setState('ok')).catch(() => setState('no'));
+  }, []);
+  if (state === 'loading') return <div style={{ display: 'grid', placeItems: 'center', height: '100vh' }}><Spin size="large" /></div>;
+  if (state === 'no') return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
+
+export const router = createBrowserRouter([
+  { path: '/setup', element: <SetupPage /> },
+  { path: '/login', element: <LoginPage /> },
+  {
+    path: '/',
+    element: <RequireAuth><AppLayout /></RequireAuth>,
+    children: [
+      { index: true, element: <DashboardPage /> },
+      { path: 'marketplace', element: <MarketplacePage /> },
+      { path: 'jobs', element: <JobsPage /> },
+      { path: 'servers', element: <ServersPage /> },
+      { path: 'settings', element: <SettingsPage /> }
+    ]
+  }
+]);

@@ -1,1 +1,177 @@
-aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VTdGF0ZSB9IGZyb20gJ3JlYWN0JzsKaW1wb3J0IHsgdXNlTmF2aWdhdGUgfSBmcm9tICdyZWFjdC1yb3V0ZXItZG9tJzsKaW1wb3J0IHsgQnV0dG9uLCBDYXJkLCBDb2wsIFJvdywgU3BhY2UsIFN0YXRpc3RpYywgVGFnLCBUeXBvZ3JhcGh5IH0gZnJvbSAnYW50ZCc7CmltcG9ydCB7IFBhZ2VDb250YWluZXIgfSBmcm9tICdAYW50LWRlc2lnbi9wcm8tY29tcG9uZW50cyc7CmltcG9ydCB0eXBlIHsgSm9iSW5mbywgU2VydmVySW5mbywgU3lzdGVtSW5mbyB9IGZyb20gJy4uLy4uL3R5cGVzJzsKaW1wb3J0IHsgYXBpLCBjdXJyZW50U2VydmVySWQsIHNldEN1cnJlbnRTZXJ2ZXJJZCB9IGZyb20gJy4uLy4uL3NlcnZpY2VzL2FwaSc7CmltcG9ydCB7IFNlcnZlclN3aXRjaGVyIH0gZnJvbSAnLi4vLi4vY29tcG9uZW50cy9TZXJ2ZXJTd2l0Y2hlcic7Cgpjb25zdCBzdGF0ZUNvbG9yOiBSZWNvcmQ8c3RyaW5nLCBzdHJpbmc+ID0gewogIHN1Y2NlZWRlZDogJ2dyZWVuJywgcnVubmluZzogJ2JsdWUnLCBmYWlsZWQ6ICdyZWQnLCBxdWV1ZWQ6ICdkZWZhdWx0JywgY2FuY2VsbGVkOiAnb3JhbmdlJwp9OwoKZXhwb3J0IGZ1bmN0aW9uIERhc2hib2FyZFBhZ2UoKSB7CiAgY29uc3QgbmF2aWdhdGUgPSB1c2VOYXZpZ2F0ZSgpOwogIGNvbnN0IFtzeXN0ZW0sIHNldFN5c3RlbV0gPSB1c2VTdGF0ZTxTeXN0ZW1JbmZvPigpOwogIGNvbnN0IFtzZXJ2ZXJzLCBzZXRTZXJ2ZXJzXSA9IHVzZVN0YXRlPFNlcnZlckluZm9bXT4oW10pOwogIGNvbnN0IFtqb2JzLCBzZXRKb2JzXSA9IHVzZVN0YXRlPEpvYkluZm9bXT4oW10pOwogIGNvbnN0IFtjdXJyZW50LCBzZXRDdXJyZW50XSA9IHVzZVN0YXRlKGN1cnJlbnRTZXJ2ZXJJZCgpKTsKCiAgdXNlRWZmZWN0KCgpID0+IHsKICAgIGFwaS5zeXN0ZW1JbmZvKCkudGhlbihzZXRTeXN0ZW0pLmNhdGNoKCgpID0+IHVuZGVmaW5lZCk7CiAgICBhcGkuc2VydmVycygpLnRoZW4oc2V0U2VydmVycykuY2F0Y2goKCkgPT4gdW5kZWZpbmVkKTsKICAgIGFwaS5qb2JzKCkudGhlbigobGlzdCkgPT4gc2V0Sm9icyhsaXN0LnNsaWNlKDAsIDUpKSkuY2F0Y2goKCkgPT4gdW5kZWZpbmVkKTsKICB9LCBbXSk7CgogIHJldHVybiAoCiAgICA8UGFnZUNvbnRhaW5lcgogICAgICBoZWFkZXI9e3sgdGl0bGU6ICfmnI3liqHlmajmpoLop4gnLCBleHRyYTogWzxTZXJ2ZXJTd2l0Y2hlciBrZXk9InN3aXRjaGVyIiBjb21wYWN0IC8+XSB9fQogICAgICBjb250ZW50PSLmnKzmnLrkuI7ov5znqIvnm67moIfmnLrnmoTns7vnu5/mpoLop4giCiAgICA+CiAgICAgIDxTcGFjZSBkaXJlY3Rpb249InZlcnRpY2FsIiBzaXplPXsyMH0gc3R5bGU9e3sgd2lkdGg6ICcxMDAlJyB9fT4KICAgICAgICA8Um93IGd1dHRlcj17WzE2LCAxNl19PgogICAgICAgIDxDb2wgeHM9ezI0fSBtZD17MTJ9IGxnPXs4fT4KICAgICAgICAgIDxDYXJkIHRpdGxlPSLmnKzmnLrkv6Hmga8iIGV4dHJhPXs8VGFnIGNvbG9yPSJibHVlIj5rbm9zaG9wPC9UYWc+fT4KICAgICAgICAgICAgPFNwYWNlIGRpcmVjdGlvbj0idmVydGljYWwiPgogICAgICAgICAgICAgIDxTdGF0aXN0aWMgdGl0bGU9IuS4u+acuuWQjSIgdmFsdWU9e3N5c3RlbT8uaG9zdG5hbWUgPz8gJy0nfSB2YWx1ZVN0eWxlPXt7IGZvbnRTaXplOiAyMCB9fSAvPgogICAgICAgICAgICAgIDxUeXBvZ3JhcGh5LlRleHQ+T1PvvJp7c3lzdGVtID8gYCR7c3lzdGVtLmZhbWlseX0gJHtzeXN0ZW0udmVyc2lvbn1gIDogJy0nfTwvVHlwb2dyYXBoeS5UZXh0PgogICAgICAgICAgICAgIDxUeXBvZ3JhcGh5LlRleHQ+5p625p6E77yae3N5c3RlbT8uYXJjaCA/PyAnLSd9PC9UeXBvZ3JhcGh5LlRleHQ+CiAgICAgICAgICAgICAgPFR5cG9ncmFwaHkuVGV4dD7niYjmnKzvvJp7c3lzdGVtPy5rbm9zaG9wVmVyc2lvbiA/PyAnLSd9IMK3IOerr+WPo++8mntzeXN0ZW0/LnBvcnQgPz8gJy0nfTwvVHlwb2dyYXBoeS5UZXh0PgogICAgICAgICAgICA8L1NwYWNlPgogICAgICAgICAgPC9DYXJkPgogICAgICAgIDwvQ29sPgogICAgICAgIHtzZXJ2ZXJzLm1hcCgoc2VydmVyKSA9PiAoCiAgICAgICAgICA8Q29sIHhzPXsyNH0gbWQ9ezEyfSBsZz17OH0ga2V5PXtzZXJ2ZXIuaWR9PgogICAgICAgICAgICA8Q2FyZAogICAgICAgICAgICAgIGhvdmVyYWJsZQogICAgICAgICAgICAgIHRpdGxlPXtzZXJ2ZXIubmFtZX0KICAgICAgICAgICAgICBleHRyYT17PFRhZyBjb2xvcj17c2VydmVyLnN0YXR1cyA9PT0gJ29ubGluZScgPyAnZ3JlZW4nIDogJ2RlZmF1bHQnfT57c2VydmVyLnN0YXR1c308L1RhZz59CiAgICAgICAgICAgICAgb25DbGljaz17KCkgPT4geyBzZXRDdXJyZW50KHNlcnZlci5pZCk7IHNldEN1cnJlbnRTZXJ2ZXJJZChzZXJ2ZXIuaWQpOyB9fQogICAgICAgICAgICAgIHN0eWxlPXt7IGJvcmRlckNvbG9yOiBjdXJyZW50ID09PSBzZXJ2ZXIuaWQgPyAnIzI1NjNlYicgOiB1bmRlZmluZWQsIGJvcmRlcldpZHRoOiBjdXJyZW50ID09PSBzZXJ2ZXIuaWQgPyAyIDogMSB9fQogICAgICAgICAgICA+CiAgICAgICAgICAgICAgPFNwYWNlIGRpcmVjdGlvbj0idmVydGljYWwiPgogICAgICAgICAgICAgICAgPFR5cG9ncmFwaHkuVGV4dD57c2VydmVyLmtpbmQgPT09ICdsb2NhbCcgPyAn5pys5py6JyA6IGAke3NlcnZlci51c2VybmFtZX1AJHtzZXJ2ZXIuaG9zdH06JHtzZXJ2ZXIucG9ydH1gfTwvVHlwb2dyYXBoeS5UZXh0PgogICAgICAgICAgICAgICAgPFR5cG9ncmFwaHkuVGV4dCB0eXBlPSJzZWNvbmRhcnkiPntzZXJ2ZXIuZmluZ2VycHJpbnQgPyBgJHtzZXJ2ZXIuZmluZ2VycHJpbnQuZmFtaWx5fSAke3NlcnZlci5maW5nZXJwcmludC52ZXJzaW9ufSAvICR7c2VydmVyLmZpbmdlcnByaW50LmFyY2h9YCA6ICflsJrmnKrmtYvor5Xov57mjqUnfTwvVHlwb2dyYXBoeS5UZXh0PgogICAgICAgICAgICAgIDwvU3BhY2U+CiAgICAgICAgICAgIDwvQ2FyZD4KICAgICAgICAgIDwvQ29sPgogICAgICAgICkpfQogICAgICAgIDxDb2wgeHM9ezI0fSBtZD17MTJ9IGxnPXs4fT4KICAgICAgICAgIDxDYXJkIHRpdGxlPSLlv6vmjbfmk43kvZwiPgogICAgICAgICAgICA8U3BhY2UgZGlyZWN0aW9uPSJ2ZXJ0aWNhbCIgc3R5bGU9e3sgd2lkdGg6ICcxMDAlJyB9fT4KICAgICAgICAgICAgICA8QnV0dG9uIHR5cGU9InByaW1hcnkiIGJsb2NrIG9uQ2xpY2s9eygpID0+IG5hdmlnYXRlKCcvbWFya2V0cGxhY2UnKX0+5a6J6KOF5pyN5Yqh5YyFPC9CdXR0b24+CiAgICAgICAgICAgICAgPEJ1dHRvbiBibG9jayBvbkNsaWNrPXsoKSA9PiBuYXZpZ2F0ZSgnL3NlcnZlcnMnKX0+5re75Yqg5pyN5Yqh5ZmoPC9CdXR0b24+CiAgICAgICAgICAgICAgPEJ1dHRvbiBibG9jayBvbkNsaWNrPXsoKSA9PiBuYXZpZ2F0ZSgnL2pvYnMnKX0+5p+l55yL5L2c5Lia5Lit5b+DPC9CdXR0b24+CiAgICAgICAgICAgIDwvU3BhY2U+CiAgICAgICAgICA8L0NhcmQ+CiAgICAgICAgPC9Db2w+CiAgICAgIDwvUm93PgoKICAgICAgPENhcmQgdGl0bGU9IuacgOi/keS9nOS4miIgZXh0cmE9ezxCdXR0b24gdHlwZT0ibGluayIgb25DbGljaz17KCkgPT4gbmF2aWdhdGUoJy9qb2JzJyl9PuWFqOmDqDwvQnV0dG9uPn0+CiAgICAgICAge2pvYnMubGVuZ3RoID09PSAwID8gPFR5cG9ncmFwaHkuVGV4dCB0eXBlPSJzZWNvbmRhcnkiPuaaguaXoOS9nOS4mjwvVHlwb2dyYXBoeS5UZXh0PiA6ICgKICAgICAgICAgIDxTcGFjZSBkaXJlY3Rpb249InZlcnRpY2FsIiBzdHlsZT17eyB3aWR0aDogJzEwMCUnIH19PgogICAgICAgICAgICB7am9icy5tYXAoKGpvYikgPT4gKAogICAgICAgICAgICAgIDxkaXYga2V5PXtqb2IuaWR9IHN0eWxlPXt7IGRpc3BsYXk6ICdmbGV4JywganVzdGlmeUNvbnRlbnQ6ICdzcGFjZS1iZXR3ZWVuJyB9fT4KICAgICAgICAgICAgICAgIDxUeXBvZ3JhcGh5LlRleHQgY29kZT57am9iLmlkLnNsaWNlKDAsIDgpfTwvVHlwb2dyYXBoeS5UZXh0PgogICAgICAgICAgICAgICAgPFR5cG9ncmFwaHkuVGV4dD57am9iLnBhY2tDb2RlfTwvVHlwb2dyYXBoeS5UZXh0PgogICAgICAgICAgICAgICAgPFRhZyBjb2xvcj17c3RhdGVDb2xvcltqb2Iuc3RhdHVzXX0+e2pvYi5zdGF0dXN9PC9UYWc+CiAgICAgICAgICAgICAgICA8VHlwb2dyYXBoeS5UZXh0IHR5cGU9InNlY29uZGFyeSI+e25ldyBEYXRlKGpvYi5jcmVhdGVkQXQpLnRvTG9jYWxlU3RyaW5nKCl9PC9UeXBvZ3JhcGh5LlRleHQ+CiAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICkpfQogICAgICAgICAgPC9TcGFjZT4KICAgICAgICApfQogICAgICA8L0NhcmQ+CiAgICAgIDwvU3BhY2U+CiAgICA8L1BhZ2VDb250YWluZXI+CiAgKTsKfQo=
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button, Card, Col, Empty, Row, Space, Statistic, Tag, Typography } from 'antd';
+import { PageContainer } from '@ant-design/pro-components';
+import {
+  AppstoreOutlined,
+  ArrowRightOutlined,
+  CheckCircleOutlined,
+  CloudServerOutlined,
+  PlusOutlined,
+  UnorderedListOutlined
+} from '@ant-design/icons';
+import type { JobInfo, JobStatus, ServerInfo, SystemInfo } from '../../types';
+import { api, currentServerId, setCurrentServerId } from '../../services/api';
+import { ServerSwitcher } from '../../components/ServerSwitcher';
+
+const statusLabel: Record<JobStatus, string> = {
+  queued: '排队中',
+  running: '执行中',
+  succeeded: '成功',
+  failed: '失败',
+  cancelled: '已取消'
+};
+
+const statusColor: Record<JobStatus, string> = {
+  queued: 'default',
+  running: 'processing',
+  succeeded: 'success',
+  failed: 'error',
+  cancelled: 'warning'
+};
+
+export function DashboardPage() {
+  const navigate = useNavigate();
+  const [system, setSystem] = useState<SystemInfo>();
+  const [servers, setServers] = useState<ServerInfo[]>([]);
+  const [jobs, setJobs] = useState<JobInfo[]>([]);
+  const [jobStats, setJobStats] = useState({ total: 0, failed: 0 });
+  const [current, setCurrent] = useState(currentServerId());
+
+  useEffect(() => {
+    api.systemInfo().then(setSystem).catch(() => undefined);
+    api.servers().then(setServers).catch(() => undefined);
+    api.jobs().then((list) => {
+      setJobs(list.slice(0, 6));
+      setJobStats({ total: list.length, failed: list.filter((job) => job.status === 'failed').length });
+    }).catch(() => undefined);
+  }, []);
+
+  const online = servers.filter((server) => server.status === 'online').length;
+  const shortcuts = [
+    { title: '安装服务包', desc: '从市场选择版本并下发', icon: <AppstoreOutlined />, to: '/marketplace' },
+    { title: '添加服务器', desc: '接入本机或 SSH 目标机', icon: <PlusOutlined />, to: '/servers' },
+    { title: '查看作业日志', desc: '跟踪执行步骤与错误', icon: <UnorderedListOutlined />, to: '/jobs' }
+  ];
+
+  return (
+    <PageContainer
+      header={{ title: '工作台', extra: [<ServerSwitcher key="switcher" compact />] }}
+      subTitle={`${servers.length} 台服务器 · ${jobStats.total} 个作业`}
+      content="本机与远程目标机的运行概览"
+      footer={[
+        <Typography.Text key="hint" type="secondary">
+          当前目标机由顶部选择器决定，服务包安装与作业查询均作用于所选节点。
+          {current === 'local' ? ' 当前为本机。' : ` 当前服务器 ID：${current.slice(0, 8)}。`}
+        </Typography.Text>,
+        <Button key="local" type="link" size="small" onClick={() => { setCurrentServerId('local'); setCurrent('local'); }}>切回本机</Button>
+      ]}
+    >
+      <div className="welcome-band">
+        <div className="welcome-band__eyebrow">OVERVIEW</div>
+        <div className="welcome-band__title">工作台概览</div>
+        <p className="welcome-band__desc">
+          当前节点 {system?.hostname ?? '—'} · knoshop {system?.knoshopVersion ?? '—'} · {system ? `${system.family} ${system.version} / ${system.arch}` : '系统信息加载中'}
+        </p>
+      </div>
+
+      <Row gutter={[16, 16]}>
+        <Col xs={24} sm={12} lg={6}>
+          <Card className="stat-card">
+            <Space orientation="vertical" size={4} style={{ width: '100%' }}>
+              <Space style={{ width: '100%', justifyContent: 'space-between' }}>
+                <Typography.Text type="secondary">纳管服务器</Typography.Text>
+                <span className="stat-card__icon"><CloudServerOutlined /></span>
+              </Space>
+              <Statistic value={servers.length} suffix="台" />
+              <Typography.Text type="secondary">含本机与 SSH 目标机</Typography.Text>
+            </Space>
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} lg={6}>
+          <Card className="stat-card">
+            <Space orientation="vertical" size={4} style={{ width: '100%' }}>
+              <Space style={{ width: '100%', justifyContent: 'space-between' }}>
+                <Typography.Text type="secondary">在线节点</Typography.Text>
+                <span className="stat-card__icon stat-card__icon--green"><CheckCircleOutlined /></span>
+              </Space>
+              <Statistic value={online} suffix={`/ ${servers.length}`} valueStyle={{ color: '#12b76a' }} />
+              <Typography.Text type="secondary">最近一次连接探测结果</Typography.Text>
+            </Space>
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} lg={6}>
+          <Card className="stat-card">
+            <Space orientation="vertical" size={4} style={{ width: '100%' }}>
+              <Space style={{ width: '100%', justifyContent: 'space-between' }}>
+                <Typography.Text type="secondary">作业总数</Typography.Text>
+                <span className="stat-card__icon stat-card__icon--violet"><UnorderedListOutlined /></span>
+              </Space>
+              <Statistic value={jobStats.total} suffix="个" />
+              <Typography.Text type="secondary">执行体累计记录的作业</Typography.Text>
+            </Space>
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} lg={6}>
+          <Card className="stat-card">
+            <Space orientation="vertical" size={4} style={{ width: '100%' }}>
+              <Space style={{ width: '100%', justifyContent: 'space-between' }}>
+                <Typography.Text type="secondary">失败作业</Typography.Text>
+                <span className="stat-card__icon stat-card__icon--orange"><CloudServerOutlined /></span>
+              </Space>
+              <Statistic value={jobStats.failed} suffix="个" valueStyle={{ color: jobStats.failed > 0 ? '#f04438' : undefined }} />
+              <Typography.Text type="secondary">可在作业中心筛选并重试</Typography.Text>
+            </Space>
+          </Card>
+        </Col>
+      </Row>
+
+      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+        <Col xs={24} lg={16}>
+          <Card
+            title="最近作业"
+            extra={<Button type="link" onClick={() => navigate('/jobs')}>查看全部 <ArrowRightOutlined /></Button>}
+          >
+            {jobs.length === 0 ? (
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无作业，去服务包市场安装一个试试" />
+            ) : (
+              jobs.map((job) => (
+                <div className="job-line" key={job.id}>
+                  <Typography.Text code copyable={{ text: job.id }}>{job.id.slice(0, 8)}</Typography.Text>
+                  <Typography.Text>{job.packCode}</Typography.Text>
+                  <Tag color={statusColor[job.status]}>{statusLabel[job.status]}</Tag>
+                  <span className="job-line__spacer" />
+                  <span className="job-line__time">{new Date(job.createdAt).toLocaleString()}</span>
+                </div>
+              ))
+            )}
+          </Card>
+        </Col>
+        <Col xs={24} lg={8}>
+          <Card title="快捷操作">
+            <Space orientation="vertical" size={12} style={{ width: '100%' }}>
+              {shortcuts.map((item) => (
+                <Card
+                  key={item.title}
+                  className="quick-card"
+                  size="small"
+                  hoverable
+                  onClick={() => navigate(item.to)}
+                  styles={{ body: { padding: 14 } }}
+                >
+                  <Space align="start">
+                    <span className="quick-card__icon">{item.icon}</span>
+                    <Space orientation="vertical" size={0}>
+                      <span className="quick-card__title">{item.title}</span>
+                      <span className="quick-card__desc">{item.desc}</span>
+                    </Space>
+                  </Space>
+                </Card>
+              ))}
+            </Space>
+          </Card>
+        </Col>
+      </Row>
+    </PageContainer>
+  );
+}

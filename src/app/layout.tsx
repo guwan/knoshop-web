@@ -1,1 +1,78 @@
-aW1wb3J0IHsgdXNlU3RhdGUgfSBmcm9tICdyZWFjdCc7CmltcG9ydCB7IExpbmssIE91dGxldCwgdXNlTG9jYXRpb24sIHVzZU5hdmlnYXRlIH0gZnJvbSAncmVhY3Qtcm91dGVyLWRvbSc7CmltcG9ydCB7IFByb0xheW91dCB9IGZyb20gJ0BhbnQtZGVzaWduL3Byby1jb21wb25lbnRzJzsKaW1wb3J0IHsgQnV0dG9uLCBEcm9wZG93biwgbWVzc2FnZSB9IGZyb20gJ2FudGQnOwppbXBvcnQgeyBhcGkgfSBmcm9tICcuLi9zZXJ2aWNlcy9hcGknOwppbXBvcnQgeyBTZXJ2ZXJTd2l0Y2hlciB9IGZyb20gJy4uL2NvbXBvbmVudHMvU2VydmVyU3dpdGNoZXInOwoKY29uc3QgbWVudUl0ZW1zID0gWwogIHsgcGF0aDogJy8nLCBuYW1lOiAn5Luq6KGo55uYJywgaWNvbjogJ/Cfk4onIH0sCiAgeyBwYXRoOiAnL21hcmtldHBsYWNlJywgbmFtZTogJ+acjeWKoeWMheW4guWcuicsIGljb246ICfwn5OmJyB9LAogIHsgcGF0aDogJy9qb2JzJywgbmFtZTogJ+S9nOS4muS4reW/gycsIGljb246ICfwn6e+JyB9LAogIHsgcGF0aDogJy9zZXJ2ZXJzJywgbmFtZTogJ+acjeWKoeWZqOeuoeeQhicsIGljb246ICfwn5al77iPJyB9LAogIHsgcGF0aDogJy9zZXR0aW5ncycsIG5hbWU6ICforr7nva4nLCBpY29uOiAn4pqZ77iPJyB9Cl07CgpleHBvcnQgZnVuY3Rpb24gQXBwTGF5b3V0KCkgewogIGNvbnN0IGxvY2F0aW9uID0gdXNlTG9jYXRpb24oKTsKICBjb25zdCBuYXZpZ2F0ZSA9IHVzZU5hdmlnYXRlKCk7CiAgY29uc3QgW2NvbGxhcHNlZCwgc2V0Q29sbGFwc2VkXSA9IHVzZVN0YXRlKGZhbHNlKTsKICBjb25zdCBbLCBjb250ZXh0SG9sZGVyXSA9IG1lc3NhZ2UudXNlTWVzc2FnZSgpOwoKICByZXR1cm4gKAogICAgPD4KICAgICAgPFByb0xheW91dAogICAgICAgIHRpdGxlPSJrbm9zaG9wIgogICAgICAgIGxheW91dD0ibWl4IgogICAgICAgIGxvZ289ezxzcGFuIHN0eWxlPXt7IGZvbnRXZWlnaHQ6IDcwMCwgZm9udFNpemU6IDE4IH19Pks8L3NwYW4+fQogICAgICAgIGxvY2F0aW9uPXt7IHBhdGhuYW1lOiBsb2NhdGlvbi5wYXRobmFtZSB9fQogICAgICAgIGNvbGxhcHNlZD17Y29sbGFwc2VkfQogICAgICAgIG9uQ29sbGFwc2U9e3NldENvbGxhcHNlZH0KICAgICAgICByb3V0ZT17eyBwYXRoOiAnLycsIHJvdXRlczogbWVudUl0ZW1zIH19CiAgICAgICAgbWVudUl0ZW1SZW5kZXI9eyhpdGVtLCBkb20pID0+ICgKICAgICAgICAgIDxMaW5rIHRvPXtpdGVtLnBhdGggPz8gJy8nfSBvbkNsaWNrPXsoKSA9PiB1bmRlZmluZWR9Pntkb219PC9MaW5rPgogICAgICAgICl9CiAgICAgICAgYWN0aW9uc1JlbmRlcj17KCkgPT4gWwogICAgICAgICAgPFNlcnZlclN3aXRjaGVyIGtleT0ic3dpdGNoZXIiIGNvbXBhY3QgLz4sCiAgICAgICAgICA8RHJvcGRvd24KICAgICAgICAgICAga2V5PSJ1c2VyIgogICAgICAgICAgICBtZW51PXt7CiAgICAgICAgICAgICAgaXRlbXM6IFsKICAgICAgICAgICAgICAgIHsga2V5OiAncGFzc3dvcmQnLCBsYWJlbDogJ+S/ruaUueWvhueggScsIG9uQ2xpY2s6ICgpID0+IG5hdmlnYXRlKCcvc2V0dGluZ3MnKSB9LAogICAgICAgICAgICAgICAgeyBrZXk6ICdsb2dvdXQnLCBsYWJlbDogJ+mAgOWHuueZu+W9lScsIG9uQ2xpY2s6ICgpID0+IGFwaS5sb2dvdXQoKS5maW5hbGx5KCgpID0+IG5hdmlnYXRlKCcvbG9naW4nKSkgfQogICAgICAgICAgICAgIF0KICAgICAgICAgICAgfX0KICAgICAgICAgID4KICAgICAgICAgICAgPEJ1dHRvbiB0eXBlPSJ0ZXh0Ij7nrqHnkIblkZgg4pa+PC9CdXR0b24+CiAgICAgICAgICA8L0Ryb3Bkb3duPgogICAgICAgIF19CiAgICAgID4KICAgICAgICA8ZGl2IHN0eWxlPXt7IHBhZGRpbmc6IDI0LCB3aWR0aDogJzEwMCUnLCBtYXhXaWR0aDogMTQwMCwgbWFyZ2luOiAnMCBhdXRvJywgZmxleDogJzEgMSBhdXRvJywgbWluV2lkdGg6IDAgfX0+CiAgICAgICAgICA8T3V0bGV0IC8+CiAgICAgICAgPC9kaXY+CiAgICAgIDwvUHJvTGF5b3V0PgogICAgICB7Y29udGV4dEhvbGRlcn0KICAgIDwvPgogICk7Cn0K
+import { useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { ProLayout } from '@ant-design/pro-components';
+import { Avatar, Button, Dropdown, message } from 'antd';
+import {
+  AppstoreOutlined,
+  ClusterOutlined,
+  DashboardOutlined,
+  LogoutOutlined,
+  SettingOutlined,
+  UnorderedListOutlined,
+  UserOutlined
+} from '@ant-design/icons';
+import { api } from '../services/api';
+import { ServerSwitcher } from '../components/ServerSwitcher';
+
+const menuItems = [
+  { path: '/', name: '工作台', icon: <DashboardOutlined /> },
+  { path: '/marketplace', name: '服务包市场', icon: <AppstoreOutlined /> },
+  { path: '/jobs', name: '作业中心', icon: <UnorderedListOutlined /> },
+  { path: '/servers', name: '服务器管理', icon: <ClusterOutlined /> },
+  { path: '/settings', name: '系统设置', icon: <SettingOutlined /> }
+];
+
+export function AppLayout() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [collapsed, setCollapsed] = useState(false);
+  const [, contextHolder] = message.useMessage();
+
+  return (
+    <>
+      <ProLayout
+        title="knoshop"
+        layout="mix"
+        fixedHeader
+        fixSiderbar
+        logo={<span className="app-brand-mark">K</span>}
+        location={{ pathname: location.pathname }}
+        collapsed={collapsed}
+        onCollapse={setCollapsed}
+        route={{ path: '/', routes: menuItems }}
+        menuItemRender={(item, dom) => <Link to={item.path ?? '/'}>{dom}</Link>}
+        actionsRender={() => [
+          <ServerSwitcher key="switcher" compact />,
+          <Dropdown
+            key="user"
+            trigger={['click']}
+            menu={{
+              items: [
+                { key: 'profile', icon: <UserOutlined />, label: '账号与安全', onClick: () => navigate('/settings') },
+                { type: 'divider' },
+                {
+                  key: 'logout',
+                  icon: <LogoutOutlined />,
+                  label: '退出登录',
+                  danger: true,
+                  onClick: () => api.logout().finally(() => navigate('/login'))
+                }
+              ]
+            }}
+          >
+            <Button type="text" className="app-user-chip">
+              <Avatar size={26} icon={<UserOutlined />} />
+              管理员
+            </Button>
+          </Dropdown>
+        ]}
+        footerRender={() => <div className="app-app-footer">knoshop 执行体控制台 · 自包含静态资源 · 本地优先</div>}
+      >
+        <div className="app-content-shell">
+          <Outlet />
+        </div>
+      </ProLayout>
+      {contextHolder}
+    </>
+  );
+}

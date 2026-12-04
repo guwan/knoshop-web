@@ -1,1 +1,170 @@
-aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VTdGF0ZSB9IGZyb20gJ3JlYWN0JzsKaW1wb3J0IHsgQXBwLCBCdXR0b24sIENhcmQsIEZvcm0sIElucHV0LCBJbnB1dE51bWJlciwgU3BhY2UsIFN3aXRjaCwgVHlwb2dyYXBoeSB9IGZyb20gJ2FudGQnOwppbXBvcnQgeyBQYWdlQ29udGFpbmVyIH0gZnJvbSAnQGFudC1kZXNpZ24vcHJvLWNvbXBvbmVudHMnOwppbXBvcnQgdHlwZSB7IEFwcFNldHRpbmdzIH0gZnJvbSAnLi4vLi4vdHlwZXMnOwppbXBvcnQgeyBhcGkgfSBmcm9tICcuLi8uLi9zZXJ2aWNlcy9hcGknOwppbXBvcnQgeyBwYXNzd29yZElzc3VlcyB9IGZyb20gJy4uLy4uL3V0aWxzL3Bhc3N3b3JkJzsKCmV4cG9ydCBmdW5jdGlvbiBTZXR0aW5nc1BhZ2UoKSB7CiAgY29uc3QgeyBtZXNzYWdlIH0gPSBBcHAudXNlQXBwKCk7CiAgY29uc3QgW3NldHRpbmdzLCBzZXRTZXR0aW5nc10gPSB1c2VTdGF0ZTxBcHBTZXR0aW5ncz4oKTsKICBjb25zdCBbZm9ybV0gPSBGb3JtLnVzZUZvcm0oKTsKCiAgdXNlRWZmZWN0KCgpID0+IHsKICAgIGFwaS5zZXR0aW5ncygpLnRoZW4oKHZhbHVlKSA9PiB7CiAgICAgIHNldFNldHRpbmdzKHZhbHVlKTsKICAgICAgZm9ybS5zZXRGaWVsZHNWYWx1ZSh7CiAgICAgICAgcG9ydDogdmFsdWUuc2VydmVyLnBvcnQsCiAgICAgICAgY2F0YWxvZ0Jhc2VVcmw6IHZhbHVlLmNhdGFsb2cuYmFzZVVybCwKICAgICAgICBjYWNoZVR0bFNlY29uZHM6IHZhbHVlLmNhdGFsb2cuY2FjaGVUdGxTZWNvbmRzLAogICAgICAgIHNlc3Npb25UdGxIb3VyczogdmFsdWUuc2VjdXJpdHkuc2Vzc2lvblR0bEhvdXJzLAogICAgICAgIGFsbG93UmVtb3RlV2l0aG91dFRsczogdmFsdWUuc2VjdXJpdHkuYWxsb3dSZW1vdGVXaXRob3V0VGxzCiAgICAgIH0pOwogICAgfSkuY2F0Y2goKCkgPT4gdW5kZWZpbmVkKTsKICB9LCBbZm9ybV0pOwoKICByZXR1cm4gKAogICAgPFBhZ2VDb250YWluZXIgaGVhZGVyPXt7IHRpdGxlOiAn6K6+572uJyB9fSBjb250ZW50PSLov5DooYzphY3nva7kuI7otKblj7flronlhagiPgogICAgICA8U3BhY2UgZGlyZWN0aW9uPSJ2ZXJ0aWNhbCIgc2l6ZT17MTZ9IHN0eWxlPXt7IHdpZHRoOiAnMTAwJScgfX0+CiAgICAgIDxDYXJkIHRpdGxlPSLov5DooYzphY3nva4iIHN0eWxlPXt7IG1heFdpZHRoOiA3MjAgfX0+CiAgICAgICAgPEZvcm0KICAgICAgICAgIGZvcm09e2Zvcm19CiAgICAgICAgICBsYXlvdXQ9InZlcnRpY2FsIgogICAgICAgICAgb25GaW5pc2g9e2FzeW5jICh2YWx1ZXMpID0+IHsKICAgICAgICAgICAgdHJ5IHsKICAgICAgICAgICAgICBjb25zdCByZXN1bHQgPSBhd2FpdCBhcGkudXBkYXRlU2V0dGluZ3ModmFsdWVzKTsKICAgICAgICAgICAgICBtZXNzYWdlLnN1Y2Nlc3MocmVzdWx0LnJlc3RhcnRSZXF1aXJlZCA/ICflt7Lkv53lrZjvvIzkv67mlLnnq6/lj6PpnIDph43lkK/mnI3liqEnIDogJ+W3suS/neWtmCcpOwogICAgICAgICAgICB9IGNhdGNoIChjYXVnaHQpIHsKICAgICAgICAgICAgICBtZXNzYWdlLmVycm9yKGNhdWdodCBpbnN0YW5jZW9mIEVycm9yID8gY2F1Z2h0Lm1lc3NhZ2UgOiBTdHJpbmcoY2F1Z2h0KSk7CiAgICAgICAgICAgIH0KICAgICAgICAgIH19CiAgICAgICAgPgogICAgICAgICAgPEZvcm0uSXRlbSBuYW1lPSJwb3J0IiBsYWJlbD0i55uR5ZCs56uv5Y+jIj48SW5wdXROdW1iZXIgbWluPXsxfSBtYXg9ezY1NTM1fSAvPjwvRm9ybS5JdGVtPgogICAgICAgICAgPEZvcm0uSXRlbSBuYW1lPSJjYXRhbG9nQmFzZVVybCIgbGFiZWw9IuS4reWPsOWcsOWdgCI+PElucHV0IC8+PC9Gb3JtLkl0ZW0+CiAgICAgICAgICA8Rm9ybS5JdGVtIG5hbWU9ImNhY2hlVHRsU2Vjb25kcyIgbGFiZWw9Iuino+aekOe8k+WtmO+8iOenku+8iSI+PElucHV0TnVtYmVyIG1pbj17MH0gLz48L0Zvcm0uSXRlbT4KICAgICAgICAgIDxGb3JtLkl0ZW0gbmFtZT0ic2Vzc2lvblR0bEhvdXJzIiBsYWJlbD0i5Lya6K+d5pe26ZW/77yI5bCP5pe277yJIj48SW5wdXROdW1iZXIgbWluPXsxfSBtYXg9ezcyMH0gLz48L0Zvcm0uSXRlbT4KICAgICAgICAgIDxGb3JtLkl0ZW0gbmFtZT0iYWxsb3dSZW1vdGVXaXRob3V0VGxzIiBsYWJlbD0i5YWB6K645pegIFRMUyDnmoTov5znqIvlronoo4UiIHZhbHVlUHJvcE5hbWU9ImNoZWNrZWQiPgogICAgICAgICAgICA8U3dpdGNoIC8+CiAgICAgICAgICA8L0Zvcm0uSXRlbT4KICAgICAgICAgIDxCdXR0b24gdHlwZT0icHJpbWFyeSIgaHRtbFR5cGU9InN1Ym1pdCI+5L+d5a2YPC9CdXR0b24+CiAgICAgICAgPC9Gb3JtPgogICAgICA8L0NhcmQ+CgogICAgICA8Q2FyZCB0aXRsZT0i5L+u5pS55a+G56CBIiBzdHlsZT17eyBtYXhXaWR0aDogNzIwIH19PgogICAgICAgIDxGb3JtCiAgICAgICAgICBsYXlvdXQ9InZlcnRpY2FsIgogICAgICAgICAgb25GaW5pc2g9e2FzeW5jICh2YWx1ZXMpID0+IHsKICAgICAgICAgICAgdHJ5IHsKICAgICAgICAgICAgICBhd2FpdCBhcGkuY2hhbmdlUGFzc3dvcmQodmFsdWVzLmN1cnJlbnRQYXNzd29yZCwgdmFsdWVzLm5ld1Bhc3N3b3JkKTsKICAgICAgICAgICAgICBtZXNzYWdlLnN1Y2Nlc3MoJ+WvhueggeW3suS/ruaUue+8jOaJgOacieS8muivneW3suWkseaViO+8jOivt+mHjeaWsOeZu+W9lScpOwogICAgICAgICAgICAgIHdpbmRvdy5sb2NhdGlvbi5ocmVmID0gJy9sb2dpbic7CiAgICAgICAgICAgIH0gY2F0Y2ggKGNhdWdodCkgewogICAgICAgICAgICAgIG1lc3NhZ2UuZXJyb3IoY2F1Z2h0IGluc3RhbmNlb2YgRXJyb3IgPyBjYXVnaHQubWVzc2FnZSA6IFN0cmluZyhjYXVnaHQpKTsKICAgICAgICAgICAgfQogICAgICAgICAgfX0KICAgICAgICA+CiAgICAgICAgICA8Rm9ybS5JdGVtIG5hbWU9ImN1cnJlbnRQYXNzd29yZCIgbGFiZWw9IuW9k+WJjeWvhueggSIgcnVsZXM9e1t7IHJlcXVpcmVkOiB0cnVlIH1dfT48SW5wdXQuUGFzc3dvcmQgLz48L0Zvcm0uSXRlbT4KICAgICAgICAgIDxGb3JtLkl0ZW0gbmFtZT0ibmV3UGFzc3dvcmQiIGxhYmVsPSLmlrDlr4bnoIEiIHJ1bGVzPXtbCiAgICAgICAgICAgIHsgcmVxdWlyZWQ6IHRydWUsIG1lc3NhZ2U6ICfor7fovpPlhaXmlrDlr4bnoIEnIH0sCiAgICAgICAgICAgIHsgdmFsaWRhdG9yOiAoX3J1bGUsIHZhbHVlKSA9PiBwYXNzd29yZElzc3Vlcyh2YWx1ZSA/PyAnJykubGVuZ3RoID09PSAwID8gUHJvbWlzZS5yZXNvbHZlKCkgOiBQcm9taXNlLnJlamVjdChuZXcgRXJyb3IoYOWvhueggeS4jea7oei2s+imgeaxgu+8miR7cGFzc3dvcmRJc3N1ZXModmFsdWUgPz8gJycpLmpvaW4oJ++8mycpfWApKSB9CiAgICAgICAgICBdfT48SW5wdXQuUGFzc3dvcmQgLz48L0Zvcm0uSXRlbT4KICAgICAgICAgIDxCdXR0b24gZGFuZ2VyIGh0bWxUeXBlPSJzdWJtaXQiPuS/ruaUueWvhueggTwvQnV0dG9uPgogICAgICAgIDwvRm9ybT4KICAgICAgPC9DYXJkPgoKICAgICAge3NldHRpbmdzID8gKAogICAgICAgIDxUeXBvZ3JhcGh5LlRleHQgdHlwZT0ic2Vjb25kYXJ5Ij4KICAgICAgICAgIOS4reWPsOe8k+WtmO+8mntzZXR0aW5ncy5jYXRhbG9nLmNhY2hlVHRsU2Vjb25kc31zIMK3IOiEmuacrCByZWbvvJp7c2V0dGluZ3Muc2NyaXB0cy5yZWZ9IMK3IHNoYTI1NiDmoKHpqozvvJp7c2V0dGluZ3Muc2NyaXB0cy52ZXJpZnlTaGEyNTYgPyAn5byA5ZCvJyA6ICflhbPpl60nfQogICAgICAgIDwvVHlwb2dyYXBoeS5UZXh0PgogICAgICApIDogbnVsbH0KICAgICAgPC9TcGFjZT4KICAgIDwvUGFnZUNvbnRhaW5lcj4KICApOwp9Cg==
+import { useEffect, useState } from 'react';
+import { Alert, App, Button, Card, Col, Descriptions, Form, Input, InputNumber, Row, Switch, Tag, Typography } from 'antd';
+import { PageContainer } from '@ant-design/pro-components';
+import type { AppSettings } from '../../types';
+import { api } from '../../services/api';
+import { passwordIssues } from '../../utils/password';
+
+type SettingsTab = 'runtime' | 'security';
+
+function formValues(settings: AppSettings) {
+  return {
+    port: settings.server.port,
+    catalogBaseUrl: settings.catalog.baseUrl,
+    cacheTtlSeconds: settings.catalog.cacheTtlSeconds,
+    sessionTtlHours: settings.security.sessionTtlHours,
+    allowRemoteWithoutTls: settings.security.allowRemoteWithoutTls
+  };
+}
+
+export function SettingsPage() {
+  const { message } = App.useApp();
+  const [settings, setSettings] = useState<AppSettings>();
+  const [tab, setTab] = useState<SettingsTab>('runtime');
+  const [form] = Form.useForm();
+
+  useEffect(() => {
+    api.settings().then((value) => {
+      setSettings(value);
+      form.setFieldsValue(formValues(value));
+    }).catch(() => undefined);
+  }, [form]);
+
+  return (
+    <PageContainer
+      header={{ title: '设置' }}
+      subTitle={settings ? `缓存 ${settings.catalog.cacheTtlSeconds}s · 会话 ${settings.security.sessionTtlHours}h` : undefined}
+      content="运行配置与账号安全"
+      tabList={[
+        { key: 'runtime', tab: '运行配置' },
+        { key: 'security', tab: '账号安全' }
+      ]}
+      tabActiveKey={tab}
+      onTabChange={(key) => setTab(key as SettingsTab)}
+    >
+      <Row gutter={[16, 16]} align="top">
+        <Col xs={24} xl={16}>
+          {tab === 'runtime' ? (
+            <Card
+              title="运行配置"
+              extra={<Tag color="blue">保存到执行体</Tag>}
+            >
+              <Form
+                form={form}
+                layout="vertical"
+                requiredMark={false}
+                onFinish={async (values) => {
+                  try {
+                    const result = await api.updateSettings(values);
+                    message.success(result.restartRequired ? '已保存，修改端口需重启服务' : '已保存');
+                  } catch (caught) {
+                    message.error(caught instanceof Error ? caught.message : String(caught));
+                  }
+                }}
+              >
+                <Row gutter={16}>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="port" label="监听端口" extra="修改后需重启执行体">
+                      <InputNumber min={1} max={65535} style={{ width: '100%' }} />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="catalogBaseUrl" label="中台地址">
+                      <Input placeholder="https://catalog.example.com" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="cacheTtlSeconds" label="解析缓存（秒）">
+                      <InputNumber min={0} style={{ width: '100%' }} />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="sessionTtlHours" label="会话时长（小时）">
+                      <InputNumber min={1} max={720} style={{ width: '100%' }} />
+                    </Form.Item>
+                  </Col>
+                </Row>
+                <Form.Item name="allowRemoteWithoutTls" label="允许无 TLS 的远程安装" valuePropName="checked">
+                  <Switch />
+                </Form.Item>
+                <Button type="primary" htmlType="submit">保存配置</Button>
+                <Button style={{ marginLeft: 12 }} onClick={() => settings && form.setFieldsValue(formValues(settings))}>
+                  恢复已保存值
+                </Button>
+              </Form>
+            </Card>
+          ) : (
+            <Card title="修改密码" extra={<Tag color="orange">立即生效</Tag>}>
+              <Alert
+                type="info"
+                showIcon
+                title="密码至少 8 位，需包含大写、小写、数字、符号中的至少三类。"
+                style={{ marginBottom: 20 }}
+              />
+              <Form
+                layout="vertical"
+                requiredMark={false}
+                onFinish={async (values) => {
+                  try {
+                    await api.changePassword(values.currentPassword, values.newPassword);
+                    message.success('密码已修改，所有会话已失效，请重新登录');
+                    window.location.href = '/login';
+                  } catch (caught) {
+                    message.error(caught instanceof Error ? caught.message : String(caught));
+                  }
+                }}
+              >
+                <Row gutter={16}>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="currentPassword" label="当前密码" rules={[{ required: true }]}>
+                      <Input.Password autoComplete="current-password" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="newPassword" label="新密码" rules={[
+                      { required: true, message: '请输入新密码' },
+                      { validator: (_rule, value) => passwordIssues(value ?? '').length === 0
+                        ? Promise.resolve()
+                        : Promise.reject(new Error(`密码不满足要求：${passwordIssues(value ?? '').join('；')}`)) }
+                    ]}>
+                      <Input.Password autoComplete="new-password" />
+                    </Form.Item>
+                  </Col>
+                </Row>
+                <Button danger htmlType="submit">修改密码</Button>
+              </Form>
+            </Card>
+          )}
+        </Col>
+
+        <Col xs={24} xl={8}>
+          <Card title="当前生效配置">
+            {settings ? (
+              <Descriptions column={1} size="small" items={[
+                { key: 'endpoint', label: '监听地址', children: `${settings.server.host}:${settings.server.port}` },
+                { key: 'catalog', label: '中台地址', children: settings.catalog.baseUrl },
+                { key: 'cache', label: '缓存 TTL', children: `${settings.catalog.cacheTtlSeconds}s` },
+                { key: 'fallback', label: '离线回退', children: <Tag color={settings.catalog.offlineFallback ? 'success' : 'default'}>{settings.catalog.offlineFallback ? '开启' : '关闭'}</Tag> },
+                { key: 'script', label: '脚本 ref', children: settings.scripts.ref },
+                { key: 'sha', label: 'sha256 校验', children: <Tag color={settings.scripts.verifySha256 ? 'success' : 'error'}>{settings.scripts.verifySha256 ? '开启' : '关闭'}</Tag> },
+                { key: 'rate', label: '登录限流', children: settings.security.loginRateLimit }
+              ]} />
+            ) : (
+              <Typography.Text type="secondary">配置加载中…</Typography.Text>
+            )}
+          </Card>
+          <Card title="安全提示" style={{ marginTop: 16 }}>
+            <Alert
+              type={settings?.security.allowRemoteWithoutTls ? 'warning' : 'success'}
+              showIcon
+              title={settings?.security.allowRemoteWithoutTls
+                ? '当前允许无 TLS 的远程安装，传输内容可能被窃听。'
+                : '远程安装要求 TLS，连接凭据不会明文传输。'}
+              description="修改密码会使所有会话失效；修改监听端口需要重启执行体后生效。"
+            />
+          </Card>
+        </Col>
+      </Row>
+    </PageContainer>
+  );
+}

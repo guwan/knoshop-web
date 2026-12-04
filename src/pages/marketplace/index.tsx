@@ -1,1 +1,168 @@
-aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VTdGF0ZSB9IGZyb20gJ3JlYWN0JzsKaW1wb3J0IHsgdXNlTmF2aWdhdGUgfSBmcm9tICdyZWFjdC1yb3V0ZXItZG9tJzsKaW1wb3J0IHsgQXBwLCBCdXR0b24sIENhcmQsIENvbCwgRW1wdHksIExpc3QsIE1vZGFsLCBSb3csIFNwYWNlLCBTcGluLCBUYWcsIFR5cG9ncmFwaHkgfSBmcm9tICdhbnRkJzsKaW1wb3J0IHsgUGFnZUNvbnRhaW5lciB9IGZyb20gJ0BhbnQtZGVzaWduL3Byby1jb21wb25lbnRzJzsKaW1wb3J0IHR5cGUgeyBQYWNrRGV0YWlsLCBQYWNrU3VtbWFyeSB9IGZyb20gJy4uLy4uL3R5cGVzJzsKaW1wb3J0IHsgYXBpLCBjdXJyZW50U2VydmVySWQgfSBmcm9tICcuLi8uLi9zZXJ2aWNlcy9hcGknOwppbXBvcnQgeyBBcHBFcnJvciB9IGZyb20gJy4uLy4uL2NvbXBvbmVudHMvQXBwRXJyb3InOwppbXBvcnQgeyBTZXJ2ZXJTd2l0Y2hlciB9IGZyb20gJy4uLy4uL2NvbXBvbmVudHMvU2VydmVyU3dpdGNoZXInOwoKZXhwb3J0IGZ1bmN0aW9uIE1hcmtldHBsYWNlUGFnZSgpIHsKICBjb25zdCBuYXZpZ2F0ZSA9IHVzZU5hdmlnYXRlKCk7CiAgY29uc3QgeyBtZXNzYWdlIH0gPSBBcHAudXNlQXBwKCk7CiAgY29uc3QgW3BhY2tzLCBzZXRQYWNrc10gPSB1c2VTdGF0ZTxQYWNrU3VtbWFyeVtdPihbXSk7CiAgY29uc3QgW2Vycm9yLCBzZXRFcnJvcl0gPSB1c2VTdGF0ZTx1bmtub3duPigpOwogIGNvbnN0IFtsb2FkaW5nLCBzZXRMb2FkaW5nXSA9IHVzZVN0YXRlKHRydWUpOwogIGNvbnN0IFtkZXRhaWwsIHNldERldGFpbF0gPSB1c2VTdGF0ZTxQYWNrRGV0YWlsPigpOwogIGNvbnN0IFtzZXJ2ZXIsIHNldFNlcnZlcl0gPSB1c2VTdGF0ZShjdXJyZW50U2VydmVySWQoKSk7CgogIGNvbnN0IGxvYWQgPSAoKSA9PiB7CiAgICBzZXRMb2FkaW5nKHRydWUpOwogICAgc2V0RXJyb3IodW5kZWZpbmVkKTsKICAgIGFwaS5wYWNrcyhzZXJ2ZXIpLnRoZW4oc2V0UGFja3MpLmNhdGNoKHNldEVycm9yKS5maW5hbGx5KCgpID0+IHNldExvYWRpbmcoZmFsc2UpKTsKICB9OwogIHVzZUVmZmVjdChsb2FkLCBbc2VydmVyXSk7CgogIHJldHVybiAoCiAgICA8UGFnZUNvbnRhaW5lcgogICAgICBoZWFkZXI9e3sKICAgICAgICB0aXRsZTogJ+acjeWKoeWMheW4guWcuicsCiAgICAgICAgZXh0cmE6IFs8U2VydmVyU3dpdGNoZXIga2V5PSJzd2l0Y2hlciIgY29tcGFjdCAvPiwgPEJ1dHRvbiBrZXk9InJlbG9hZCIgb25DbGljaz17bG9hZH0+5Yi35pawPC9CdXR0b24+XQogICAgICB9fQogICAgICBjb250ZW50PSLniYjmnKzmnaXoh6rkuK3lj7Dop6PmnpDnu5PmnpzvvIzlronoo4XliY3or7fmoLjlr7kiCiAgICA+CiAgICAgIDxTcGFjZSBkaXJlY3Rpb249InZlcnRpY2FsIiBzaXplPXsxNn0gc3R5bGU9e3sgd2lkdGg6ICcxMDAlJyB9fT4KICAgICAge2Vycm9yID8gPEFwcEVycm9yIGVycm9yPXtlcnJvcn0gb25SZXRyeT17bG9hZH0gLz4gOiBudWxsfQogICAgICB7bG9hZGluZyA/IDxTcGluIHRpcD0i5q2j5Zyo6Kej5p6Q54mI5pys4oCmIiAvPiA6IG51bGx9CgogICAgICB7IWxvYWRpbmcgJiYgcGFja3MubGVuZ3RoID09PSAwICYmICFlcnJvciA/IDxFbXB0eSBkZXNjcmlwdGlvbj0i5rKh5pyJ5Y+v55So55qE5pyN5Yqh5YyFIiAvPiA6IG51bGx9CgogICAgICA8Um93IGd1dHRlcj17WzE2LCAxNl19PgogICAgICAgIHtwYWNrcy5tYXAoKHBhY2spID0+ICgKICAgICAgICAgIDxDb2wgeHM9ezI0fSBtZD17MTJ9IGxnPXs4fSBrZXk9e3BhY2suY29kZX0+CiAgICAgICAgICAgIDxDYXJkCiAgICAgICAgICAgICAgdGl0bGU9ezxTcGFjZT48c3Bhbj57cGFjay5uYW1lfTwvc3Bhbj48VGFnIGNvbG9yPSJibHVlIj57cGFjay5jb2RlfTwvVGFnPjwvU3BhY2U+fQogICAgICAgICAgICAgIGV4dHJhPXsKICAgICAgICAgICAgICAgIDxCdXR0b24KICAgICAgICAgICAgICAgICAgdHlwZT0icHJpbWFyeSIKICAgICAgICAgICAgICAgICAgZGlzYWJsZWQ9e3BhY2sudW5yZXNvbHZlZH0KICAgICAgICAgICAgICAgICAgb25DbGljaz17YXN5bmMgKCkgPT4gewogICAgICAgICAgICAgICAgICAgIHRyeSB7CiAgICAgICAgICAgICAgICAgICAgICBzZXREZXRhaWwoYXdhaXQgYXBpLnBhY2socGFjay5jb2RlLCBzZXJ2ZXIpKTsKICAgICAgICAgICAgICAgICAgICB9IGNhdGNoIChjYXVnaHQpIHsKICAgICAgICAgICAgICAgICAgICAgIG1lc3NhZ2UuZXJyb3IoY2F1Z2h0IGluc3RhbmNlb2YgRXJyb3IgPyBjYXVnaHQubWVzc2FnZSA6IFN0cmluZyhjYXVnaHQpKTsKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgIH19CiAgICAgICAgICAgICAgICA+CiAgICAgICAgICAgICAgICAgIHtwYWNrLnVucmVzb2x2ZWQgPyAn54mI5pys5LiN5Y+v55SoJyA6ICflronoo4UnfQogICAgICAgICAgICAgICAgPC9CdXR0b24+CiAgICAgICAgICAgICAgfQogICAgICAgICAgICA+CiAgICAgICAgICAgICAgPFR5cG9ncmFwaHkuUGFyYWdyYXBoIHR5cGU9InNlY29uZGFyeSI+e3BhY2suZGVzY3JpcHRpb24gPz8gJ+aaguaXoOaPj+i/sCd9PC9UeXBvZ3JhcGh5LlBhcmFncmFwaD4KICAgICAgICAgICAgICA8TGlzdAogICAgICAgICAgICAgICAgc2l6ZT0ic21hbGwiCiAgICAgICAgICAgICAgICBkYXRhU291cmNlPXtwYWNrLml0ZW1zfQogICAgICAgICAgICAgICAgcmVuZGVySXRlbT17KGl0ZW0pID0+ICgKICAgICAgICAgICAgICAgICAgPExpc3QuSXRlbT4KICAgICAgICAgICAgICAgICAgICA8U3BhY2Ugc3R5bGU9e3sgd2lkdGg6ICcxMDAlJywganVzdGlmeUNvbnRlbnQ6ICdzcGFjZS1iZXR3ZWVuJyB9fT4KICAgICAgICAgICAgICAgICAgICAgIDxUeXBvZ3JhcGh5LlRleHQgc3Ryb25nPntpdGVtLmtleX08L1R5cG9ncmFwaHkuVGV4dD4KICAgICAgICAgICAgICAgICAgICAgIDxTcGFjZT4KICAgICAgICAgICAgICAgICAgICAgICAgPFR5cG9ncmFwaHkuVGV4dCBjb2RlPntpdGVtLnZlcnNpb259PC9UeXBvZ3JhcGh5LlRleHQ+CiAgICAgICAgICAgICAgICAgICAgICAgIDxUYWc+e2l0ZW0ubWV0aG9kfTwvVGFnPgogICAgICAgICAgICAgICAgICAgICAgICA8VHlwb2dyYXBoeS5UZXh0IHR5cGU9InNlY29uZGFyeSI+e2l0ZW0uc291cmNlfTwvVHlwb2dyYXBoeS5UZXh0PgogICAgICAgICAgICAgICAgICAgICAgPC9TcGFjZT4KICAgICAgICAgICAgICAgICAgICA8L1NwYWNlPgogICAgICAgICAgICAgICAgICA8L0xpc3QuSXRlbT4KICAgICAgICAgICAgICAgICl9CiAgICAgICAgICAgICAgLz4KICAgICAgICAgICAgPC9DYXJkPgogICAgICAgICAgPC9Db2w+CiAgICAgICAgKSl9CiAgICAgIDwvUm93PgoKICAgICAgPE1vZGFsCiAgICAgICAgdGl0bGU9e2RldGFpbCA/IGDljbPlsIblronoo4XvvJoke2RldGFpbC5uYW1lfWAgOiAnJ30KICAgICAgICBvcGVuPXtCb29sZWFuKGRldGFpbCl9CiAgICAgICAgb25DYW5jZWw9eygpID0+IHNldERldGFpbCh1bmRlZmluZWQpfQogICAgICAgIG9rVGV4dD0i56Gu6K6k5a6J6KOFIgogICAgICAgIG9uT2s9e2FzeW5jICgpID0+IHsKICAgICAgICAgIGlmICghZGV0YWlsKSByZXR1cm47CiAgICAgICAgICB0cnkgewogICAgICAgICAgICBjb25zdCBqb2IgPSBhd2FpdCBhcGkuY3JlYXRlSm9iKHsgc2VydmVySWQ6IHNlcnZlciwgcGFja0NvZGU6IGRldGFpbC5jb2RlIH0pOwogICAgICAgICAgICBzZXREZXRhaWwodW5kZWZpbmVkKTsKICAgICAgICAgICAgbWVzc2FnZS5zdWNjZXNzKGDkvZzkuJogJHtqb2IuaWQuc2xpY2UoMCwgOCl9IOW3suWIm+W7umApOwogICAgICAgICAgICBuYXZpZ2F0ZSgnL2pvYnMnKTsKICAgICAgICAgIH0gY2F0Y2ggKGNhdWdodCkgewogICAgICAgICAgICBtZXNzYWdlLmVycm9yKGNhdWdodCBpbnN0YW5jZW9mIEVycm9yID8gY2F1Z2h0Lm1lc3NhZ2UgOiBTdHJpbmcoY2F1Z2h0KSk7CiAgICAgICAgICB9CiAgICAgICAgfX0KICAgICAgPgogICAgICAgIHtkZXRhaWwgPyAoCiAgICAgICAgICA8PgogICAgICAgICAgICA8VHlwb2dyYXBoeS5QYXJhZ3JhcGg+CiAgICAgICAgICAgICAg55uu5qCH57O757uf77yae2RldGFpbC5vcy5mYW1pbHl9IHtkZXRhaWwub3MudmVyc2lvbn0gLyB7ZGV0YWlsLm9zLmFyY2h9IMK3IOWMuemFje+8mntkZXRhaWwub3MubWF0Y2hlZH0KICAgICAgICAgICAgPC9UeXBvZ3JhcGh5LlBhcmFncmFwaD4KICAgICAgICAgICAgPExpc3QKICAgICAgICAgICAgICBzaXplPSJzbWFsbCIKICAgICAgICAgICAgICBib3JkZXJlZAogICAgICAgICAgICAgIGRhdGFTb3VyY2U9e2RldGFpbC5pdGVtc30KICAgICAgICAgICAgICByZW5kZXJJdGVtPXsoaXRlbSkgPT4gKAogICAgICAgICAgICAgICAgPExpc3QuSXRlbT4KICAgICAgICAgICAgICAgICAgPFNwYWNlIHN0eWxlPXt7IHdpZHRoOiAnMTAwJScsIGp1c3RpZnlDb250ZW50OiAnc3BhY2UtYmV0d2VlbicgfX0+CiAgICAgICAgICAgICAgICAgICAgPHNwYW4+e2l0ZW0ua2V5fTwvc3Bhbj4KICAgICAgICAgICAgICAgICAgICA8U3BhY2U+CiAgICAgICAgICAgICAgICAgICAgICA8VHlwb2dyYXBoeS5UZXh0IGNvZGU+e2l0ZW0udmVyc2lvbn08L1R5cG9ncmFwaHkuVGV4dD4KICAgICAgICAgICAgICAgICAgICAgIHtpdGVtLmFsdGVybmF0aXZlcy5sZW5ndGggPiAwID8gPFR5cG9ncmFwaHkuVGV4dCB0eXBlPSJzZWNvbmRhcnkiPuWPr+mAie+8mntpdGVtLmFsdGVybmF0aXZlcy5qb2luKCcsICcpfTwvVHlwb2dyYXBoeS5UZXh0PiA6IG51bGx9CiAgICAgICAgICAgICAgICAgICAgPC9TcGFjZT4KICAgICAgICAgICAgICAgICAgPC9TcGFjZT4KICAgICAgICAgICAgICAgIDwvTGlzdC5JdGVtPgogICAgICAgICAgICAgICl9CiAgICAgICAgICAgIC8+CiAgICAgICAgICAgIDxUeXBvZ3JhcGh5LlBhcmFncmFwaCB0eXBlPSJzZWNvbmRhcnkiIHN0eWxlPXt7IG1hcmdpblRvcDogMTIgfX0+CiAgICAgICAgICAgICAg6ISa5pys77yae2RldGFpbC5zY3JpcHQucmVwb30gQCB7ZGV0YWlsLnNjcmlwdC5yZWZ9IMK3IHNoYTI1NiB7ZGV0YWlsLnNjcmlwdC5zaGEyNTYuc2xpY2UoMCwgMTIpfeKApgogICAgICAgICAgICA8L1R5cG9ncmFwaHkuUGFyYWdyYXBoPgogICAgICAgICAgPC8+CiAgICAgICAgKSA6IG51bGx9CiAgICAgIDwvTW9kYWw+CiAgICAgIDwvU3BhY2U+CiAgICA8L1BhZ2VDb250YWluZXI+CiAgKTsKfQo=
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { App, Button, Card, Col, Empty, Input, List, Modal, Row, Space, Tag, Typography } from 'antd';
+import { PageContainer } from '@ant-design/pro-components';
+import { SearchOutlined } from '@ant-design/icons';
+import type { PackDetail, PackSummary } from '../../types';
+import { api, currentServerId } from '../../services/api';
+import { AppError } from '../../components/AppError';
+import { ServerSwitcher } from '../../components/ServerSwitcher';
+
+export function MarketplacePage() {
+  const navigate = useNavigate();
+  const { message } = App.useApp();
+  const [packs, setPacks] = useState<PackSummary[]>([]);
+  const [error, setError] = useState<unknown>();
+  const [loading, setLoading] = useState(true);
+  const [detail, setDetail] = useState<PackDetail>();
+  const [server, setServer] = useState(currentServerId());
+  const [keyword, setKeyword] = useState('');
+  const [availability, setAvailability] = useState<'all' | 'ready' | 'unresolved'>('all');
+
+  const load = () => {
+    setLoading(true);
+    setError(undefined);
+    api.packs(server).then(setPacks).catch(setError).finally(() => setLoading(false));
+  };
+  useEffect(load, [server]);
+
+  const normalized = keyword.trim().toLowerCase();
+  const visiblePacks = packs.filter((pack) => {
+    const matchesKeyword = !normalized || `${pack.code} ${pack.name} ${pack.description ?? ''}`.toLowerCase().includes(normalized);
+    const matchesAvailability = availability === 'all'
+      || (availability === 'ready' ? !pack.unresolved : Boolean(pack.unresolved));
+    return matchesKeyword && matchesAvailability;
+  });
+
+  return (
+    <PageContainer
+      header={{
+        title: '服务包市场',
+        extra: [
+          <Input
+            key="search"
+            allowClear
+            prefix={<SearchOutlined />}
+            placeholder="搜索服务包"
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+            style={{ width: 180 }}
+          />,
+          <ServerSwitcher key="switcher" compact />,
+          <Button key="reload" onClick={load}>刷新</Button>
+        ]
+      }}
+      subTitle={`共 ${packs.length} 个服务包`}
+      content="版本来自中台解析结果，安装前请核对"
+      loading={loading}
+      tabList={[
+        { key: 'all', tab: '全部' },
+        { key: 'ready', tab: '可安装' },
+        { key: 'unresolved', tab: '版本不可用' }
+      ]}
+      tabActiveKey={availability}
+      onTabChange={(key) => setAvailability(key as 'all' | 'ready' | 'unresolved')}
+      footer={[
+        <Typography.Text key="hint" type="secondary">
+          提示：顶部目标机选择器决定安装目标；未解析成功的版本不会出现在“可安装”页签中。
+        </Typography.Text>
+      ]}
+    >
+      <Space orientation="vertical" size={16} style={{ width: '100%' }}>
+      {error ? <AppError error={error} onRetry={load} /> : null}
+
+      {!loading && visiblePacks.length === 0 && !error ? (
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={normalized ? '没有匹配的服务包' : '该分类下没有服务包'} />
+      ) : null}
+
+      <Row gutter={[16, 16]}>
+        {visiblePacks.map((pack) => (
+          <Col xs={24} md={12} lg={8} key={pack.code}>
+            <Card
+              title={<Space><span>{pack.name}</span><Tag color="blue">{pack.code}</Tag></Space>}
+              extra={
+                <Button
+                  type="primary"
+                  disabled={pack.unresolved}
+                  onClick={async () => {
+                    try {
+                      setDetail(await api.pack(pack.code, server));
+                    } catch (caught) {
+                      message.error(caught instanceof Error ? caught.message : String(caught));
+                    }
+                  }}
+                >
+                  {pack.unresolved ? '版本不可用' : '安装'}
+                </Button>
+              }
+            >
+              <Typography.Paragraph type="secondary">{pack.description ?? '暂无描述'}</Typography.Paragraph>
+              <List
+                size="small"
+                dataSource={pack.items}
+                renderItem={(item) => (
+                  <List.Item>
+                    <Space style={{ width: '100%', justifyContent: 'space-between' }}>
+                      <Typography.Text strong>{item.key}</Typography.Text>
+                      <Space>
+                        <Typography.Text code>{item.version}</Typography.Text>
+                        <Tag>{item.method}</Tag>
+                        <Typography.Text type="secondary">{item.source}</Typography.Text>
+                      </Space>
+                    </Space>
+                  </List.Item>
+                )}
+              />
+            </Card>
+          </Col>
+        ))}
+      </Row>
+
+      <Modal
+        title={detail ? `即将安装：${detail.name}` : ''}
+        open={Boolean(detail)}
+        onCancel={() => setDetail(undefined)}
+        okText="确认安装"
+        onOk={async () => {
+          if (!detail) return;
+          try {
+            const job = await api.createJob({ serverId: server, packCode: detail.code });
+            setDetail(undefined);
+            message.success(`作业 ${job.id.slice(0, 8)} 已创建`);
+            navigate('/jobs');
+          } catch (caught) {
+            message.error(caught instanceof Error ? caught.message : String(caught));
+          }
+        }}
+      >
+        {detail ? (
+          <>
+            <Typography.Paragraph>
+              目标系统：{detail.os.family} {detail.os.version} / {detail.os.arch} · 匹配：{detail.os.matched}
+            </Typography.Paragraph>
+            <List
+              size="small"
+              bordered
+              dataSource={detail.items}
+              renderItem={(item) => (
+                <List.Item>
+                  <Space style={{ width: '100%', justifyContent: 'space-between' }}>
+                    <span>{item.key}</span>
+                    <Space>
+                      <Typography.Text code>{item.version}</Typography.Text>
+                      {item.alternatives.length > 0 ? <Typography.Text type="secondary">可选：{item.alternatives.join(', ')}</Typography.Text> : null}
+                    </Space>
+                  </Space>
+                </List.Item>
+              )}
+            />
+            <Typography.Paragraph type="secondary" style={{ marginTop: 12 }}>
+              脚本：{detail.script.repo} @ {detail.script.ref} · sha256 {detail.script.sha256.slice(0, 12)}…
+            </Typography.Paragraph>
+          </>
+        ) : null}
+      </Modal>
+      </Space>
+    </PageContainer>
+  );
+}

@@ -1,1 +1,19 @@
-Ly8g5a+G56CB562W55Wl77yI5LiO5ZCO56uvIHNlY3VyaXR5Ojp2YWxpZGF0ZV9wYXNzd29yZCDkuIDoh7TvvInvvJoKLy8g6Iez5bCRIDgg5L2N77yM5LiU5aSn5YaZIC8g5bCP5YaZIC8g5pWw5a2XIC8g56ym5Y+35Zub57G75Lit6Iez5bCR5ruh6Laz5LiJ57G744CCCmV4cG9ydCBmdW5jdGlvbiBwYXNzd29yZElzc3VlcyhwYXNzd29yZDogc3RyaW5nKTogc3RyaW5nW10gewogIGNvbnN0IGlzc3Vlczogc3RyaW5nW10gPSBbXTsKICBpZiAocGFzc3dvcmQubGVuZ3RoIDwgOCkgaXNzdWVzLnB1c2goJ+mVv+W6puiHs+WwkSA4IOS9jScpOwogIGNvbnN0IGNhdGVnb3JpZXMgPSBbL1tBLVpdLywgL1thLXpdLywgL1xkLywgL1teQS1aYS16MC05XS9dLmZpbHRlcigocikgPT4gci50ZXN0KHBhc3N3b3JkKSkubGVuZ3RoOwogIGlmIChjYXRlZ29yaWVzIDwgMykgaXNzdWVzLnB1c2goJ+mcgOWMheWQq+Wkp+WGmeOAgeWwj+WGmeOAgeaVsOWtl+OAgeespuWPt+S4reeahOiHs+WwkeS4ieexuycpOwogIHJldHVybiBpc3N1ZXM7Cn0KCmV4cG9ydCBmdW5jdGlvbiBwYXNzd29yZFN0cmVuZ3RoKHBhc3N3b3JkOiBzdHJpbmcpOiBudW1iZXIgewogIGlmICghcGFzc3dvcmQpIHJldHVybiAwOwogIGxldCBzY29yZSA9IDEwOwogIGlmIChwYXNzd29yZC5sZW5ndGggPj0gOCkgc2NvcmUgKz0gMjU7CiAgaWYgKHBhc3N3b3JkLmxlbmd0aCA+PSAxMikgc2NvcmUgKz0gMTU7CiAgY29uc3QgY2F0ZWdvcmllcyA9IFsvW0EtWl0vLCAvW2Etel0vLCAvXGQvLCAvW15BLVphLXowLTldL10uZmlsdGVyKChyKSA9PiByLnRlc3QocGFzc3dvcmQpKS5sZW5ndGg7CiAgc2NvcmUgKz0gY2F0ZWdvcmllcyAqIDE1OwogIHJldHVybiBNYXRoLm1pbigxMDAsIHNjb3JlKTsKfQo=
+// 密码策略（与后端 security::validate_password 一致）：
+// 至少 8 位，且大写 / 小写 / 数字 / 符号四类中至少满足三类。
+export function passwordIssues(password: string): string[] {
+  const issues: string[] = [];
+  if (password.length < 8) issues.push('长度至少 8 位');
+  const categories = [/[A-Z]/, /[a-z]/, /\d/, /[^A-Za-z0-9]/].filter((r) => r.test(password)).length;
+  if (categories < 3) issues.push('需包含大写、小写、数字、符号中的至少三类');
+  return issues;
+}
+
+export function passwordStrength(password: string): number {
+  if (!password) return 0;
+  let score = 10;
+  if (password.length >= 8) score += 25;
+  if (password.length >= 12) score += 15;
+  const categories = [/[A-Z]/, /[a-z]/, /\d/, /[^A-Za-z0-9]/].filter((r) => r.test(password)).length;
+  score += categories * 15;
+  return Math.min(100, score);
+}

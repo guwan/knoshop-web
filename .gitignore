@@ -1,1 +1,6 @@
-bm9kZV9tb2R1bGVzLwpkaXN0LwoqLmxvZwouRFNfU3RvcmUKLmVudgouZW52LmxvY2FsCg==
+node_modules/
+dist/
+*.log
+.DS_Store
+.env
+.env.local

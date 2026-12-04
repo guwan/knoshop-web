@@ -1,1 +1,34 @@
-aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VTdGF0ZSB9IGZyb20gJ3JlYWN0JzsKaW1wb3J0IHsgU2VsZWN0LCBUYWcsIFRvb2x0aXAgfSBmcm9tICdhbnRkJzsKaW1wb3J0IHsgYXBpLCBjdXJyZW50U2VydmVySWQsIHNldEN1cnJlbnRTZXJ2ZXJJZCB9IGZyb20gJy4uL3NlcnZpY2VzL2FwaSc7CmltcG9ydCB0eXBlIHsgU2VydmVySW5mbyB9IGZyb20gJy4uL3R5cGVzJzsKCmV4cG9ydCBmdW5jdGlvbiBTZXJ2ZXJTd2l0Y2hlcih7IGNvbXBhY3QgPSBmYWxzZSB9OiB7IGNvbXBhY3Q/OiBib29sZWFuIH0pIHsKICBjb25zdCBbc2VydmVycywgc2V0U2VydmVyc10gPSB1c2VTdGF0ZTxTZXJ2ZXJJbmZvW10+KFtdKTsKICBjb25zdCBbdmFsdWUsIHNldFZhbHVlXSA9IHVzZVN0YXRlKGN1cnJlbnRTZXJ2ZXJJZCgpKTsKCiAgdXNlRWZmZWN0KCgpID0+IHsKICAgIGxldCBhY3RpdmUgPSB0cnVlOwogICAgYXBpLnNlcnZlcnMoKS50aGVuKChsaXN0KSA9PiB7IGlmIChhY3RpdmUpIHNldFNlcnZlcnMobGlzdCk7IH0pLmNhdGNoKCgpID0+IHVuZGVmaW5lZCk7CiAgICByZXR1cm4gKCkgPT4geyBhY3RpdmUgPSBmYWxzZTsgfTsKICB9LCBbXSk7CgogIHJldHVybiAoCiAgICA8U2VsZWN0CiAgICAgIHZhbHVlPXt2YWx1ZX0KICAgICAgb25DaGFuZ2U9eyhuZXh0KSA9PiB7IHNldFZhbHVlKG5leHQpOyBzZXRDdXJyZW50U2VydmVySWQobmV4dCk7IH19CiAgICAgIHN0eWxlPXt7IG1pbldpZHRoOiBjb21wYWN0ID8gMTQwIDogMjAwIH19CiAgICAgIG9wdGlvbnM9e1sKICAgICAgICB7IHZhbHVlOiAnbG9jYWwnLCBsYWJlbDogPHNwYW4+5pys5py6IDxUYWcgY29sb3I9ImJsdWUiPmxvY2FsPC9UYWc+PC9zcGFuPiB9LAogICAgICAgIC4uLnNlcnZlcnMuZmlsdGVyKChpdGVtKSA9PiBpdGVtLmtpbmQgIT09ICdsb2NhbCcpLm1hcCgoaXRlbSkgPT4gKHsKICAgICAgICAgIHZhbHVlOiBpdGVtLmlkLAogICAgICAgICAgbGFiZWw6ICgKICAgICAgICAgICAgPFRvb2x0aXAgdGl0bGU9e2Ake2l0ZW0udXNlcm5hbWV9QCR7aXRlbS5ob3N0fToke2l0ZW0ucG9ydH1gfT4KICAgICAgICAgICAgICA8c3Bhbj57aXRlbS5uYW1lfSA8VGFnIGNvbG9yPXtpdGVtLnN0YXR1cyA9PT0gJ29ubGluZScgPyAnZ3JlZW4nIDogJ2RlZmF1bHQnfT57aXRlbS5zdGF0dXN9PC9UYWc+PC9zcGFuPgogICAgICAgICAgICA8L1Rvb2x0aXA+CiAgICAgICAgICApCiAgICAgICAgfSkpCiAgICAgIF19CiAgICAvPgogICk7Cn0K
+import { useEffect, useState } from 'react';
+import { Select, Tag, Tooltip } from 'antd';
+import { api, currentServerId, setCurrentServerId } from '../services/api';
+import type { ServerInfo } from '../types';
+
+export function ServerSwitcher({ compact = false }: { compact?: boolean }) {
+  const [servers, setServers] = useState<ServerInfo[]>([]);
+  const [value, setValue] = useState(currentServerId());
+
+  useEffect(() => {
+    let active = true;
+    api.servers().then((list) => { if (active) setServers(list); }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
+  return (
+    <Select
+      value={value}
+      onChange={(next) => { setValue(next); setCurrentServerId(next); }}
+      style={{ minWidth: compact ? 140 : 200 }}
+      options={[
+        { value: 'local', label: <span>本机 <Tag color="blue">local</Tag></span> },
+        ...servers.filter((item) => item.kind !== 'local').map((item) => ({
+          value: item.id,
+          label: (
+            <Tooltip title={`${item.username}@${item.host}:${item.port}`}>
+              <span>{item.name} <Tag color={item.status === 'online' ? 'green' : 'default'}>{item.status}</Tag></span>
+            </Tooltip>
+          )
+        }))
+      ]}
+    />
+  );
+}

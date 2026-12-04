@@ -1,1 +1,81 @@
-aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VTdGF0ZSB9IGZyb20gJ3JlYWN0JzsKaW1wb3J0IHsgdXNlTmF2aWdhdGUgfSBmcm9tICdyZWFjdC1yb3V0ZXItZG9tJzsKaW1wb3J0IHsgQnV0dG9uLCBDYXJkLCBGb3JtLCBJbnB1dCwgUHJvZ3Jlc3MsIFR5cG9ncmFwaHkgfSBmcm9tICdhbnRkJzsKaW1wb3J0IHsgYXBpIH0gZnJvbSAnLi4vLi4vc2VydmljZXMvYXBpJzsKaW1wb3J0IHsgcGFzc3dvcmRJc3N1ZXMsIHBhc3N3b3JkU3RyZW5ndGggfSBmcm9tICcuLi8uLi91dGlscy9wYXNzd29yZCc7CgpleHBvcnQgZnVuY3Rpb24gU2V0dXBQYWdlKCkgewogIGNvbnN0IG5hdmlnYXRlID0gdXNlTmF2aWdhdGUoKTsKICBjb25zdCBbcGFzc3dvcmQsIHNldFBhc3N3b3JkXSA9IHVzZVN0YXRlKCcnKTsKICBjb25zdCBbZXJyb3IsIHNldEVycm9yXSA9IHVzZVN0YXRlPHN0cmluZz4oKTsKICBjb25zdCBbYnVzeSwgc2V0QnVzeV0gPSB1c2VTdGF0ZShmYWxzZSk7CgogIHVzZUVmZmVjdCgoKSA9PiB7CiAgICBhcGkuc2V0dXBTdGF0dXMoKS50aGVuKChzdGF0dXMpID0+IHsgaWYgKHN0YXR1cy5pbml0aWFsaXplZCkgbmF2aWdhdGUoJy8nLCB7IHJlcGxhY2U6IHRydWUgfSk7IH0pLmNhdGNoKCgpID0+IHVuZGVmaW5lZCk7CiAgfSwgW25hdmlnYXRlXSk7CgogIHJldHVybiAoCiAgICA8ZGl2IHN0eWxlPXt7IG1pbkhlaWdodDogJzEwMHZoJywgZGlzcGxheTogJ2dyaWQnLCBwbGFjZUl0ZW1zOiAnY2VudGVyJywgYmFja2dyb3VuZDogJyNmMWY1ZjknIH19PgogICAgICA8Q2FyZCB0aXRsZT0i6aaW5qyh5Yid5aeL5YyWIGtub3Nob3AiIHN0eWxlPXt7IHdpZHRoOiA0NDAgfX0+CiAgICAgICAgPFR5cG9ncmFwaHkuUGFyYWdyYXBoIHR5cGU9InNlY29uZGFyeSI+5Yib5bu6566h55CG5ZGY6LSm5Y+344CC5a+G56CB6Iez5bCRIDgg5L2N77yM5LiU6ZyA5YyF5ZCr5aSn5YaZ44CB5bCP5YaZ44CB5pWw5a2X44CB56ym5Y+35Lit55qE6Iez5bCR5LiJ57G777yb5Yid5aeL5YyW5a6M5oiQ5ZCO5q2k6aG16Z2i5bCG5rC45LmF5YWz6Zet44CCPC9UeXBvZ3JhcGh5LlBhcmFncmFwaD4KICAgICAgICA8Rm9ybQogICAgICAgICAgbGF5b3V0PSJ2ZXJ0aWNhbCIKICAgICAgICAgIG9uRmluaXNoPXthc3luYyAodmFsdWVzKSA9PiB7CiAgICAgICAgICAgIHNldEJ1c3kodHJ1ZSk7CiAgICAgICAgICAgIHNldEVycm9yKHVuZGVmaW5lZCk7CiAgICAgICAgICAgIHRyeSB7CiAgICAgICAgICAgICAgYXdhaXQgYXBpLmluaXQoeyB1c2VybmFtZTogdmFsdWVzLnVzZXJuYW1lLCBwYXNzd29yZDogdmFsdWVzLnBhc3N3b3JkLCB0b2tlbjogdmFsdWVzLnRva2VuIH0pOwogICAgICAgICAgICAgIG5hdmlnYXRlKCcvJywgeyByZXBsYWNlOiB0cnVlIH0pOwogICAgICAgICAgICB9IGNhdGNoIChjYXVnaHQpIHsKICAgICAgICAgICAgICBzZXRFcnJvcihjYXVnaHQgaW5zdGFuY2VvZiBFcnJvciA/IGNhdWdodC5tZXNzYWdlIDogU3RyaW5nKGNhdWdodCkpOwogICAgICAgICAgICB9IGZpbmFsbHkgewogICAgICAgICAgICAgIHNldEJ1c3koZmFsc2UpOwogICAgICAgICAgICB9CiAgICAgICAgICB9fQogICAgICAgID4KICAgICAgICAgIDxGb3JtLkl0ZW0gbmFtZT0idXNlcm5hbWUiIGxhYmVsPSLnlKjmiLflkI0iIHJ1bGVzPXtbeyByZXF1aXJlZDogdHJ1ZSwgbWluOiAzLCBtYXg6IDY0IH1dfT4KICAgICAgICAgICAgPElucHV0IGF1dG9Db21wbGV0ZT0idXNlcm5hbWUiIC8+CiAgICAgICAgICA8L0Zvcm0uSXRlbT4KICAgICAgICAgIDxGb3JtLkl0ZW0gbmFtZT0icGFzc3dvcmQiIGxhYmVsPSLlr4bnoIEiIHJ1bGVzPXtbCiAgICAgICAgICAgIHsgcmVxdWlyZWQ6IHRydWUsIG1lc3NhZ2U6ICfor7fovpPlhaXlr4bnoIEnIH0sCiAgICAgICAgICAgIHsgdmFsaWRhdG9yOiAoX3J1bGUsIHZhbHVlKSA9PiBwYXNzd29yZElzc3Vlcyh2YWx1ZSA/PyAnJykubGVuZ3RoID09PSAwID8gUHJvbWlzZS5yZXNvbHZlKCkgOiBQcm9taXNlLnJlamVjdChuZXcgRXJyb3IoYOWvhueggeS4jea7oei2s+imgeaxgu+8miR7cGFzc3dvcmRJc3N1ZXModmFsdWUgPz8gJycpLmpvaW4oJ++8mycpfWApKSB9CiAgICAgICAgICBdfT4KICAgICAgICAgICAgPElucHV0LlBhc3N3b3JkIGF1dG9Db21wbGV0ZT0ibmV3LXBhc3N3b3JkIiB2YWx1ZT17cGFzc3dvcmR9IG9uQ2hhbmdlPXsoZXZlbnQpID0+IHNldFBhc3N3b3JkKGV2ZW50LnRhcmdldC52YWx1ZSl9IC8+CiAgICAgICAgICA8L0Zvcm0uSXRlbT4KICAgICAgICAgIDxQcm9ncmVzcyBwZXJjZW50PXtwYXNzd29yZFN0cmVuZ3RoKHBhc3N3b3JkKX0gc2hvd0luZm89e2ZhbHNlfSBzdHJva2VDb2xvcj17cGFzc3dvcmRTdHJlbmd0aChwYXNzd29yZCkgPCA2MCA/ICcjZWY0NDQ0JyA6ICcjMjJjNTVlJ30gLz4KICAgICAgICAgIDxGb3JtLkl0ZW0gbmFtZT0iY29uZmlybSIgbGFiZWw9IuehruiupOWvhueggSIgZGVwZW5kZW5jaWVzPXtbJ3Bhc3N3b3JkJ119IHJ1bGVzPXtbCiAgICAgICAgICAgIHsgcmVxdWlyZWQ6IHRydWUsIG1lc3NhZ2U6ICfor7flho3mrKHovpPlhaXlr4bnoIEnIH0sCiAgICAgICAgICAgICh7IGdldEZpZWxkVmFsdWUgfSkgPT4gKHsgdmFsaWRhdG9yOiAoX3J1bGUsIHZhbHVlKSA9PiB2YWx1ZSA9PT0gZ2V0RmllbGRWYWx1ZSgncGFzc3dvcmQnKSA/IFByb21pc2UucmVzb2x2ZSgpIDogUHJvbWlzZS5yZWplY3QobmV3IEVycm9yKCfkuKTmrKHlr4bnoIHkuI3kuIDoh7QnKSkgfSkKICAgICAgICAgIF19PgogICAgICAgICAgICA8SW5wdXQuUGFzc3dvcmQgYXV0b0NvbXBsZXRlPSJuZXctcGFzc3dvcmQiIC8+CiAgICAgICAgICA8L0Zvcm0uSXRlbT4KICAgICAgICAgIDxGb3JtLkl0ZW0gbmFtZT0idG9rZW4iIGxhYmVsPSLliJ3lp4vljJbku6TniYzvvIjlpoLlronoo4XohJrmnKzlt7LnlJ/miJDvvIkiPgogICAgICAgICAgICA8SW5wdXQgcGxhY2Vob2xkZXI9IuWPr+mAiSIgLz4KICAgICAgICAgIDwvRm9ybS5JdGVtPgogICAgICAgICAge2Vycm9yID8gPFR5cG9ncmFwaHkuVGV4dCB0eXBlPSJkYW5nZXIiPntlcnJvcn08L1R5cG9ncmFwaHkuVGV4dD4gOiBudWxsfQogICAgICAgICAgPEJ1dHRvbiB0eXBlPSJwcmltYXJ5IiBodG1sVHlwZT0ic3VibWl0IiBibG9jayBsb2FkaW5nPXtidXN5fSBzdHlsZT17eyBtYXJnaW5Ub3A6IDggfX0+5Yib5bu6566h55CG5ZGY5bm26L+b5YWl5o6n5Yi25Y+wPC9CdXR0b24+CiAgICAgICAgPC9Gb3JtPgogICAgICA8L0NhcmQ+CiAgICA8L2Rpdj4KICApOwp9Cg==
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Alert, Button, Card, Form, Input, Progress, Typography } from 'antd';
+import { ApiOutlined, SafetyCertificateOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { api } from '../../services/api';
+import { passwordIssues, passwordStrength } from '../../utils/password';
+import { AuthShell } from '../../components/AuthShell';
+
+export function SetupPage() {
+  const navigate = useNavigate();
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api.setupStatus().then((status) => { if (status.initialized) navigate('/', { replace: true }); }).catch(() => undefined);
+  }, [navigate]);
+
+  return (
+    <AuthShell
+      brand="KNOSHOP · 首次初始化"
+      title="三步接入，开始统一管理"
+      description="创建管理员账号后即可使用本地控制台。此页面仅在首次启动时出现。"
+      features={[
+        { icon: <ThunderboltOutlined />, text: '创建管理员凭据' },
+        { icon: <ApiOutlined />, text: '连接版本知识中台' },
+        { icon: <SafetyCertificateOutlined />, text: '开始分发服务包' }
+      ]}
+      terminal={[
+        '$ knoshop init --wizard',
+        '  › checking port ....... ok',
+        '  › loading catalog .... ready',
+        '  › awaiting admin ...'
+      ]}
+    >
+      <Card className="auth-card" title="创建管理员">
+        <Typography.Paragraph type="secondary">
+          密码至少 8 位，且需包含大写、小写、数字、符号中的至少三类。
+        </Typography.Paragraph>
+        <Form
+          layout="vertical"
+          requiredMark={false}
+          onFinish={async (values) => {
+            setBusy(true);
+            setError(undefined);
+            try {
+              await api.init({ username: values.username, password: values.password, token: values.token });
+              navigate('/', { replace: true });
+            } catch (caught) {
+              setError(caught instanceof Error ? caught.message : String(caught));
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          {error ? <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} /> : null}
+          <Form.Item name="username" label="用户名" rules={[{ required: true, min: 3, max: 64 }]}>
+            <Input size="large" autoComplete="username" placeholder="至少 3 个字符" />
+          </Form.Item>
+          <Form.Item name="password" label="密码" rules={[
+            { required: true, message: '请输入密码' },
+            { validator: (_rule, value) => passwordIssues(value ?? '').length === 0 ? Promise.resolve() : Promise.reject(new Error(`密码不满足要求：${passwordIssues(value ?? '').join('；')}`)) }
+          ]}>
+            <Input.Password size="large" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="设置一个强密码" />
+          </Form.Item>
+          <Progress percent={passwordStrength(password)} showInfo={false} strokeColor={passwordStrength(password) < 60 ? '#ef4444' : '#12b76a'} />
+          <Form.Item name="confirm" label="确认密码" dependencies={['password']} rules={[
+            { required: true, message: '请再次输入密码' },
+            ({ getFieldValue }) => ({ validator: (_rule, value) => value === getFieldValue('password') ? Promise.resolve() : Promise.reject(new Error('两次密码不一致')) })
+          ]}>
+            <Input.Password size="large" autoComplete="new-password" placeholder="再次输入密码" />
+          </Form.Item>
+          <Form.Item name="token" label="初始化令牌（可选）">
+            <Input placeholder="安装脚本已生成时填写" />
+          </Form.Item>
+          <Button type="primary" htmlType="submit" block size="large" loading={busy}>创建管理员并进入控制台</Button>
+        </Form>
+      </Card>
+    </AuthShell>
+  );
+}

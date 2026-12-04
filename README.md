@@ -1,1 +1,32 @@
-IyBrbm9zaG9wLXdlYgoKa25vc2hvcCDmiafooYzkvZPnmoQgV2ViIOaOp+WItuWPsO+8iOWbm+S4quS7k+W6k+S5i+S4gO+8ie+8jFZpdGUgNyArIFJlYWN0IDE5ICsgYW50ZCA2ICsgUHJvQ29tcG9uZW50c+OAggoK6aG16Z2i77ya6aaW5qyh5byV5a+8IGAvc2V0dXBg44CB55m75b2VIGAvbG9naW5g44CB5Luq6KGo55uY44CB5pyN5Yqh5YyF5biC5Zy644CB5L2c5Lia5Lit5b+D77yIU1NFIOWunuaXtuaXpeW/l++8ieOAgeacjeWKoeWZqOeuoeeQhuOAgeiuvue9ruOAggoKIyMg5byA5Y+RCgpgYGBiYXNoCnBucG0gaW5zdGFsbApwbnBtIGRldiAgICAgICAgICAjIGh0dHA6Ly9sb2NhbGhvc3Q6NTE3M++8jC9hcGkg5Luj55CG5YiwIGh0dHA6Ly9sb2NhbGhvc3Q6ODg5OQpgYGAKCiMjIOaehOW7ugoKYGBgYmFzaApwbnBtIGJ1aWxkICAgICAgICAjIHRzYyAtLW5vRW1pdCAmJiB2aXRlIGJ1aWxkIOKGkiBkaXN0LwpgYGAKCuS6p+eJqeS4uuiHquWMheWQq+mdmeaAgeaWh+S7tu+8iOaXoOi/kOihjOaXtuWklumDqCBDRE7vvInvvIzlpI3liLbliLAga25vc2hvcCDmiafooYzkvZPnmoQgYGFzc2V0cy93ZWIvYCDljbPlj6/pmo/kuozov5vliLbliIblj5HvvJoKCmBgYGJhc2gKY3AgLXIgZGlzdC8qIC4uL2tub3Nob3AvYXNzZXRzL3dlYi8KYGBgCgojIyDkuI7lhbHkuqvlpZHnuqYKCmBzcmMvdHlwZXMudHNgIOeUsSBrbm9zaG9wIOS7k+W6k+eahCBgY29udHJhY3RzL3RzL2luZGV4LnRzYCDmtL7nlJ/vvIjlhoXogZTlia/mnKzvvInjgILlpZHnuqblj5jmm7Top4bkuLrnoLTlnY/mgKflj5jmm7TvvIzpnIDlkIzmraXmm7TmlrDmnKzmlofku7bjgIIKCiMjIExpY2Vuc2UKCkFwYWNoZS0yLjAK
+# knoshop-web
+
+knoshop 执行体的 Web 控制台（四个仓库之一），Vite 7 + React 19 + antd 6 + ProComponents。
+
+页面：首次引导 `/setup`、登录 `/login`、仪表盘、服务包市场、作业中心（SSE 实时日志）、服务器管理、设置。
+
+## 开发
+
+```bash
+pnpm install
+pnpm dev          # http://localhost:5173，/api 代理到 http://localhost:8899
+```
+
+## 构建
+
+```bash
+pnpm build        # tsc --noEmit && vite build → dist/
+```
+
+产物为自包含静态文件（无运行时外部 CDN），复制到 knoshop 执行体的 `assets/web/` 即可随二进制分发：
+
+```bash
+cp -r dist/* ../knoshop/assets/web/
+```
+
+## 与共享契约
+
+`src/types.ts` 由 knoshop 仓库的 `contracts/ts/index.ts` 派生（内联副本）。契约变更视为破坏性变更，需同步更新本文件。
+
+## License
+
+Apache-2.0

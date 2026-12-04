@@ -1,1 +1,92 @@
-aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VTdGF0ZSB9IGZyb20gJ3JlYWN0JzsKaW1wb3J0IHsgQnV0dG9uLCBTZWxlY3QsIFNwYWNlLCBUYWJsZSwgVGFnLCBUeXBvZ3JhcGh5IH0gZnJvbSAnYW50ZCc7CmltcG9ydCB7IFBhZ2VDb250YWluZXIgfSBmcm9tICdAYW50LWRlc2lnbi9wcm8tY29tcG9uZW50cyc7CmltcG9ydCB0eXBlIHsgQ29sdW1uc1R5cGUgfSBmcm9tICdhbnRkL2VzL3RhYmxlJzsKaW1wb3J0IHR5cGUgeyBKb2JJbmZvLCBKb2JTdGF0dXMgfSBmcm9tICcuLi8uLi90eXBlcyc7CmltcG9ydCB7IGFwaSB9IGZyb20gJy4uLy4uL3NlcnZpY2VzL2FwaSc7CmltcG9ydCB7IEFwcEVycm9yIH0gZnJvbSAnLi4vLi4vY29tcG9uZW50cy9BcHBFcnJvcic7CmltcG9ydCB7IEpvYkxvZ0RyYXdlciB9IGZyb20gJy4uLy4uL2NvbXBvbmVudHMvSm9iTG9nRHJhd2VyJzsKCmNvbnN0IGNvbG9yczogUmVjb3JkPEpvYlN0YXR1cywgc3RyaW5nPiA9IHsKICBxdWV1ZWQ6ICdkZWZhdWx0JywgcnVubmluZzogJ3Byb2Nlc3NpbmcnLCBzdWNjZWVkZWQ6ICdzdWNjZXNzJywgZmFpbGVkOiAnZXJyb3InLCBjYW5jZWxsZWQ6ICd3YXJuaW5nJwp9OwoKZXhwb3J0IGZ1bmN0aW9uIEpvYnNQYWdlKCkgewogIGNvbnN0IFtqb2JzLCBzZXRKb2JzXSA9IHVzZVN0YXRlPEpvYkluZm9bXT4oW10pOwogIGNvbnN0IFtmaWx0ZXIsIHNldEZpbHRlcl0gPSB1c2VTdGF0ZTxKb2JTdGF0dXMgfCAnYWxsJz4oJ2FsbCcpOwogIGNvbnN0IFtlcnJvciwgc2V0RXJyb3JdID0gdXNlU3RhdGU8dW5rbm93bj4oKTsKICBjb25zdCBbc2VsZWN0ZWQsIHNldFNlbGVjdGVkXSA9IHVzZVN0YXRlPHN0cmluZz4oKTsKCiAgY29uc3QgbG9hZCA9ICgpID0+IHsKICAgIHNldEVycm9yKHVuZGVmaW5lZCk7CiAgICBhcGkuam9icygpLnRoZW4oc2V0Sm9icykuY2F0Y2goc2V0RXJyb3IpOwogIH07CiAgdXNlRWZmZWN0KCgpID0+IHsKICAgIGxvYWQoKTsKICAgIGNvbnN0IHRpbWVyID0gc2V0SW50ZXJ2YWwobG9hZCwgNTAwMCk7CiAgICByZXR1cm4gKCkgPT4gY2xlYXJJbnRlcnZhbCh0aW1lcik7CiAgfSwgW10pOwoKICBjb25zdCBjb2x1bW5zOiBDb2x1bW5zVHlwZTxKb2JJbmZvPiA9IFsKICAgIHsgdGl0bGU6ICfkvZzkuJogSUQnLCBkYXRhSW5kZXg6ICdpZCcsIHJlbmRlcjogKHZhbHVlOiBzdHJpbmcpID0+IDxUeXBvZ3JhcGh5LlRleHQgY29kZSBjb3B5YWJsZT17eyB0ZXh0OiB2YWx1ZSB9fT57dmFsdWUuc2xpY2UoMCwgOCl94oCmPC9UeXBvZ3JhcGh5LlRleHQ+IH0sCiAgICB7IHRpdGxlOiAn55uu5qCH5py6JywgZGF0YUluZGV4OiAnc2VydmVySWQnLCByZW5kZXI6ICh2YWx1ZTogc3RyaW5nKSA9PiB2YWx1ZSA9PT0gJ2xvY2FsJyA/ICfmnKzmnLonIDogdmFsdWUuc2xpY2UoMCwgOCkgfSwKICAgIHsgdGl0bGU6ICfmnI3liqHljIUnLCBkYXRhSW5kZXg6ICdwYWNrQ29kZScgfSwKICAgIHsgdGl0bGU6ICfnirbmgIEnLCBkYXRhSW5kZXg6ICdzdGF0dXMnLCByZW5kZXI6ICh2YWx1ZTogSm9iU3RhdHVzKSA9PiA8VGFnIGNvbG9yPXtjb2xvcnNbdmFsdWVdfT57dmFsdWV9PC9UYWc+IH0sCiAgICB7IHRpdGxlOiAn5q2l6aqkJywga2V5OiAnc3RlcHMnLCByZW5kZXI6IChfOiB1bmtub3duLCByb3c6IEpvYkluZm8pID0+IGAke3Jvdy5zdGVwcy5maWx0ZXIoKHMpID0+IHMuc3RhdHVzID09PSAnc3VjY2VlZGVkJyB8fCBzLnN0YXR1cyA9PT0gJ3NraXBwZWQnKS5sZW5ndGh9LyR7cm93LnN0ZXBzLmxlbmd0aH1gIH0sCiAgICB7CiAgICAgIHRpdGxlOiAn6ICX5pe2Jywga2V5OiAnZHVyYXRpb24nLAogICAgICByZW5kZXI6IChfOiB1bmtub3duLCByb3c6IEpvYkluZm8pID0+IHJvdy5zdGFydGVkQXQKICAgICAgICA/IGAke01hdGgucm91bmQoKERhdGUucGFyc2Uocm93LmZpbmlzaGVkQXQgPz8gbmV3IERhdGUoKS50b0lTT1N0cmluZygpKSAtIERhdGUucGFyc2Uocm93LnN0YXJ0ZWRBdCkpIC8gMTAwMCl9c2AKICAgICAgICA6ICctJwogICAgfSwKICAgIHsgdGl0bGU6ICfliJvlu7rml7bpl7QnLCBkYXRhSW5kZXg6ICdjcmVhdGVkQXQnLCByZW5kZXI6ICh2YWx1ZTogc3RyaW5nKSA9PiBuZXcgRGF0ZSh2YWx1ZSkudG9Mb2NhbGVTdHJpbmcoKSB9LAogICAgewogICAgICB0aXRsZTogJ+aTjeS9nCcsIGtleTogJ2FjdGlvbnMnLAogICAgICByZW5kZXI6IChfOiB1bmtub3duLCByb3c6IEpvYkluZm8pID0+ICgKICAgICAgICA8U3BhY2U+CiAgICAgICAgICA8QnV0dG9uIHR5cGU9ImxpbmsiIG9uQ2xpY2s9eygpID0+IHNldFNlbGVjdGVkKHJvdy5pZCl9Puafpeeci+aXpeW/lzwvQnV0dG9uPgogICAgICAgICAge1snZmFpbGVkJywgJ2NhbmNlbGxlZCddLmluY2x1ZGVzKHJvdy5zdGF0dXMpID8gKAogICAgICAgICAgICA8QnV0dG9uIHR5cGU9ImxpbmsiIG9uQ2xpY2s9eygpID0+IGFwaS5jcmVhdGVKb2IoeyBzZXJ2ZXJJZDogcm93LnNlcnZlcklkLCBwYWNrQ29kZTogcm93LnBhY2tDb2RlIH0pLnRoZW4oKCkgPT4gbG9hZCgpKX0+6YeN6K+VPC9CdXR0b24+CiAgICAgICAgICApIDogbnVsbH0KICAgICAgICA8L1NwYWNlPgogICAgICApCiAgICB9CiAgXTsKCiAgcmV0dXJuICgKICAgIDxQYWdlQ29udGFpbmVyCiAgICAgIGhlYWRlcj17ewogICAgICAgIHRpdGxlOiAn5L2c5Lia5Lit5b+DJywKICAgICAgICBleHRyYTogWwogICAgICAgICAgPFNlbGVjdAogICAgICAgICAgICBrZXk9ImZpbHRlciIKICAgICAgICAgICAgdmFsdWU9e2ZpbHRlcn0KICAgICAgICAgICAgb25DaGFuZ2U9e3NldEZpbHRlcn0KICAgICAgICAgICAgc3R5bGU9e3sgd2lkdGg6IDE1MCB9fQogICAgICAgICAgICBvcHRpb25zPXtbCiAgICAgICAgICAgICAgeyB2YWx1ZTogJ2FsbCcsIGxhYmVsOiAn5YWo6YOo54q25oCBJyB9LAogICAgICAgICAgICAgIC4uLk9iamVjdC5rZXlzKGNvbG9ycykubWFwKChzdGF0dXMpID0+ICh7IHZhbHVlOiBzdGF0dXMsIGxhYmVsOiBzdGF0dXMgfSkpCiAgICAgICAgICAgIF19CiAgICAgICAgICAvPiwKICAgICAgICAgIDxCdXR0b24ga2V5PSJyZWxvYWQiIG9uQ2xpY2s9e2xvYWR9PuWIt+aWsDwvQnV0dG9uPgogICAgICAgIF0KICAgICAgfX0KICAgICAgY29udGVudD0i5a6J6KOF5L2c5Lia55qE54q25oCB5LiO5pel5b+XIgogICAgPgogICAgICA8U3BhY2UgZGlyZWN0aW9uPSJ2ZXJ0aWNhbCIgc2l6ZT17MTZ9IHN0eWxlPXt7IHdpZHRoOiAnMTAwJScgfX0+CiAgICAgIHtlcnJvciA/IDxBcHBFcnJvciBlcnJvcj17ZXJyb3J9IG9uUmV0cnk9e2xvYWR9IC8+IDogbnVsbH0KICAgICAgPFRhYmxlPEpvYkluZm8+CiAgICAgICAgcm93S2V5PSJpZCIKICAgICAgICBkYXRhU291cmNlPXtmaWx0ZXIgPT09ICdhbGwnID8gam9icyA6IGpvYnMuZmlsdGVyKChqb2IpID0+IGpvYi5zdGF0dXMgPT09IGZpbHRlcil9CiAgICAgICAgY29sdW1ucz17Y29sdW1uc30KICAgICAgICBwYWdpbmF0aW9uPXt7IHBhZ2VTaXplOiAyMCB9fQogICAgICAgIHNjcm9sbD17eyB4OiAxMDAwIH19CiAgICAgIC8+CiAgICAgIDxKb2JMb2dEcmF3ZXIgam9iSWQ9e3NlbGVjdGVkfSBvcGVuPXtCb29sZWFuKHNlbGVjdGVkKX0gb25DbG9zZT17KCkgPT4gc2V0U2VsZWN0ZWQodW5kZWZpbmVkKX0gLz4KICAgICAgPC9TcGFjZT4KICAgIDwvUGFnZUNvbnRhaW5lcj4KICApOwp9Cg==
+import { useEffect, useState } from 'react';
+import { Button, Empty, Space, Table, Tag, Typography } from 'antd';
+import { PageContainer } from '@ant-design/pro-components';
+import type { ColumnsType } from 'antd/es/table';
+import type { JobInfo, JobStatus } from '../../types';
+import { api } from '../../services/api';
+import { AppError } from '../../components/AppError';
+import { JobLogDrawer } from '../../components/JobLogDrawer';
+
+const statusLabel: Record<JobStatus, string> = {
+  queued: '排队中', running: '执行中', succeeded: '成功', failed: '失败', cancelled: '已取消'
+};
+const statusColor: Record<JobStatus, string> = {
+  queued: 'default', running: 'processing', succeeded: 'success', failed: 'error', cancelled: 'warning'
+};
+
+export function JobsPage() {
+  const [jobs, setJobs] = useState<JobInfo[]>([]);
+  const [filter, setFilter] = useState<JobStatus | 'all'>('all');
+  const [error, setError] = useState<unknown>();
+  const [selected, setSelected] = useState<string>();
+
+  const load = () => {
+    setError(undefined);
+    api.jobs().then(setJobs).catch(setError);
+  };
+  useEffect(() => {
+    load();
+    const timer = setInterval(load, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const columns: ColumnsType<JobInfo> = [
+    { title: '作业 ID', dataIndex: 'id', render: (value: string) => <Typography.Text code copyable={{ text: value }}>{value.slice(0, 8)}…</Typography.Text> },
+    { title: '目标机', dataIndex: 'serverId', render: (value: string) => value === 'local' ? '本机' : value.slice(0, 8) },
+    { title: '服务包', dataIndex: 'packCode' },
+    { title: '状态', dataIndex: 'status', render: (value: JobStatus) => <Tag color={statusColor[value]}>{statusLabel[value]}</Tag> },
+    { title: '步骤', key: 'steps', render: (_: unknown, row: JobInfo) => `${row.steps.filter((step) => step.status === 'succeeded' || step.status === 'skipped').length}/${row.steps.length}` },
+    {
+      title: '耗时', key: 'duration',
+      render: (_: unknown, row: JobInfo) => row.startedAt
+        ? `${Math.round((Date.parse(row.finishedAt ?? new Date().toISOString()) - Date.parse(row.startedAt)) / 1000)}s`
+        : '-'
+    },
+    { title: '创建时间', dataIndex: 'createdAt', render: (value: string) => new Date(value).toLocaleString() },
+    {
+      title: '操作', key: 'actions',
+      render: (_: unknown, row: JobInfo) => (
+        <Space size={0}>
+          <Button type="link" onClick={() => setSelected(row.id)}>查看日志</Button>
+          {['failed', 'cancelled'].includes(row.status) ? (
+            <Button type="link" onClick={() => api.createJob({ serverId: row.serverId, packCode: row.packCode }).then(load)}>重试</Button>
+          ) : null}
+        </Space>
+      )
+    }
+  ];
+
+  const dataSource = filter === 'all' ? jobs : jobs.filter((job) => job.status === filter);
+
+  return (
+    <PageContainer
+      header={{ title: '作业中心', extra: [<Button key="reload" onClick={load}>刷新</Button>] }}
+      subTitle={`共 ${jobs.length} 个作业`}
+      content="作业状态每 5 秒自动刷新"
+      tabList={[
+        { key: 'all', tab: '全部' },
+        ...Object.keys(statusLabel).map((status) => ({ key: status, tab: statusLabel[status as JobStatus] }))
+      ]}
+      tabActiveKey={filter}
+      onTabChange={(key) => setFilter(key as JobStatus | 'all')}
+      footer={[
+        <Typography.Text key="hint" type="secondary">
+          提示：失败与取消的作业可在操作列直接重试；点击作业 ID 可复制完整编号。
+        </Typography.Text>
+      ]}
+    >
+      <Space orientation="vertical" size={16} style={{ width: '100%' }}>
+        {error ? <AppError error={error} onRetry={load} /> : null}
+        <Table<JobInfo>
+          rowKey="id"
+          dataSource={dataSource}
+          columns={columns}
+          pagination={{ pageSize: 20, showTotal: (total) => `共 ${total} 个作业` }}
+          locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无作业记录" /> }}
+          scroll={{ x: 1000 }}
+        />
+        <JobLogDrawer jobId={selected} open={Boolean(selected)} onClose={() => setSelected(undefined)} />
+      </Space>
+    </PageContainer>
+  );
+}

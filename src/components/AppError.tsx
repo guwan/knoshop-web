@@ -1,1 +1,24 @@
-aW1wb3J0IHsgQWxlcnQsIEJ1dHRvbiwgU3BhY2UgfSBmcm9tICdhbnRkJzsKaW1wb3J0IHsgUmVxdWVzdEVycm9yIH0gZnJvbSAnLi4vc2VydmljZXMvYXBpJzsKCmV4cG9ydCBmdW5jdGlvbiBBcHBFcnJvcih7IGVycm9yLCBvblJldHJ5IH06IHsgZXJyb3I6IHVua25vd247IG9uUmV0cnk/OiAoKSA9PiB2b2lkIH0pIHsKICBpZiAoIWVycm9yKSByZXR1cm4gbnVsbDsKICBjb25zdCByZXF1ZXN0RXJyb3IgPSBlcnJvciBpbnN0YW5jZW9mIFJlcXVlc3RFcnJvciA/IGVycm9yIDogdW5kZWZpbmVkOwogIGNvbnN0IGNvZGUgPSByZXF1ZXN0RXJyb3I/LmNvZGUgPz8gJ0tTSC01MDAwJzsKICBjb25zdCBtZXNzYWdlID0gZXJyb3IgaW5zdGFuY2VvZiBFcnJvciA/IGVycm9yLm1lc3NhZ2UgOiBTdHJpbmcoZXJyb3IpOwogIHJldHVybiAoCiAgICA8QWxlcnQKICAgICAgdHlwZT0iZXJyb3IiCiAgICAgIHNob3dJY29uCiAgICAgIG1lc3NhZ2U9e21lc3NhZ2V9CiAgICAgIGRlc2NyaXB0aW9uPXsKICAgICAgICA8U3BhY2UgZGlyZWN0aW9uPSJ2ZXJ0aWNhbCIgc2l6ZT17NH0+CiAgICAgICAgICA8c3Bhbj4KICAgICAgICAgICAg6ZSZ6K+v56CB77yaPGEgaHJlZj17YC9oZWxwIyR7Y29kZX1gfT57Y29kZX08L2E+CiAgICAgICAgICA8L3NwYW4+CiAgICAgICAgICB7b25SZXRyeSA/IDxCdXR0b24gc2l6ZT0ic21hbGwiIG9uQ2xpY2s9e29uUmV0cnl9PumHjeivlTwvQnV0dG9uPiA6IG51bGx9CiAgICAgICAgPC9TcGFjZT4KICAgICAgfQogICAgLz4KICApOwp9Cg==
+import { Alert, Button, Space } from 'antd';
+import { RequestError } from '../services/api';
+
+export function AppError({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  if (!error) return null;
+  const requestError = error instanceof RequestError ? error : undefined;
+  const code = requestError?.code ?? 'KSH-5000';
+  const message = error instanceof Error ? error.message : String(error);
+  return (
+    <Alert
+      type="error"
+      showIcon
+      title={message}
+      description={
+        <Space orientation="vertical" size={4}>
+          <span>
+            错误码：<a href={`/help#${code}`}>{code}</a>
+          </span>
+          {onRetry ? <Button size="small" onClick={onRetry}>重试</Button> : null}
+        </Space>
+      }
+    />
+  );
+}

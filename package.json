@@ -1,1 +1,32 @@
-ewogICJuYW1lIjogImtub3Nob3Atd2ViIiwKICAidmVyc2lvbiI6ICIwLjEuMCIsCiAgInByaXZhdGUiOiB0cnVlLAogICJ0eXBlIjogIm1vZHVsZSIsCiAgInNjcmlwdHMiOiB7CiAgICAiZGV2IjogInZpdGUgLS1wb3J0IDUxNzMiLAogICAgImJ1aWxkIjogInRzYyAtLW5vRW1pdCAmJiB2aXRlIGJ1aWxkIiwKICAgICJ0eXBlY2hlY2siOiAidHNjIC0tbm9FbWl0IiwKICAgICJwcmV2aWV3IjogInZpdGUgcHJldmlldyIsCiAgICAidGVzdCI6ICJ2aXRlc3QgcnVuIC0tcGFzc1dpdGhOb1Rlc3RzIiwKICAgICJjbGVhbiI6ICJyaW1yYWYgZGlzdCIKICB9LAogICJkZXBlbmRlbmNpZXMiOiB7CiAgICAiQGFudC1kZXNpZ24vcHJvLWNvbXBvbmVudHMiOiAiMy4xLjE2LTAiLAogICAgIkB0YW5zdGFjay9yZWFjdC1xdWVyeSI6ICJeNS4xMDguNCIsCiAgICAiYW50ZCI6ICJeNi43LjIiLAogICAgInJlYWN0IjogIl4xOS4zLjEiLAogICAgInJlYWN0LWRvbSI6ICJeMTkuMy4xIiwKICAgICJyZWFjdC1yb3V0ZXItZG9tIjogIl43LjE4LjciCiAgfSwKICAiZGV2RGVwZW5kZW5jaWVzIjogewogICAgIkB0eXBlcy9yZWFjdCI6ICJeMTkuMi4wIiwKICAgICJAdHlwZXMvcmVhY3QtZG9tIjogIl4xOS4yLjAiLAogICAgIkB2aXRlanMvcGx1Z2luLXJlYWN0IjogIl41LjIuMCIsCiAgICAicmltcmFmIjogIl42LjAuMSIsCiAgICAidHlwZXNjcmlwdCI6ICJeNS45LjMiLAogICAgInZpdGUiOiAiXjcuMy44IiwKICAgICJ2aXRlc3QiOiAiXjMuMi4wIgogIH0KfQo=
+{
+  "name": "knoshop-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "test": "vitest run --passWithNoTests",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@ant-design/icons": "6.3.4",
+    "@ant-design/pro-components": "3.1.16-0",
+    "@tanstack/react-query": "^5.108.4",
+    "antd": "^6.7.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.0"
+  }
+}

@@ -1,1 +1,85 @@
-aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VTdGF0ZSB9IGZyb20gJ3JlYWN0JzsKaW1wb3J0IHsgdXNlTmF2aWdhdGUgfSBmcm9tICdyZWFjdC1yb3V0ZXItZG9tJzsKaW1wb3J0IHsgQWxlcnQsIEJ1dHRvbiwgQ2FyZCwgQ2hlY2tib3gsIEZvcm0sIElucHV0LCBUeXBvZ3JhcGh5IH0gZnJvbSAnYW50ZCc7CmltcG9ydCB7IGFwaSwgUmVxdWVzdEVycm9yIH0gZnJvbSAnLi4vLi4vc2VydmljZXMvYXBpJzsKCmNvbnN0IExPQ0tfS0VZID0gJ2tub3Nob3A6bG9naW4tZmFpbHVyZXMnOwoKZXhwb3J0IGZ1bmN0aW9uIExvZ2luUGFnZSgpIHsKICBjb25zdCBuYXZpZ2F0ZSA9IHVzZU5hdmlnYXRlKCk7CiAgY29uc3QgW2ZhaWx1cmVzLCBzZXRGYWlsdXJlc10gPSB1c2VTdGF0ZShOdW1iZXIobG9jYWxTdG9yYWdlLmdldEl0ZW0oTE9DS19LRVkpID8/IDApKTsKICBjb25zdCBbbG9ja2VkVW50aWwsIHNldExvY2tlZFVudGlsXSA9IHVzZVN0YXRlKE51bWJlcihsb2NhbFN0b3JhZ2UuZ2V0SXRlbSgna25vc2hvcDpsb2NrLXVudGlsJykgPz8gMCkpOwogIGNvbnN0IFtlcnJvciwgc2V0RXJyb3JdID0gdXNlU3RhdGU8c3RyaW5nPigpOwogIGNvbnN0IFtidXN5LCBzZXRCdXN5XSA9IHVzZVN0YXRlKGZhbHNlKTsKCiAgdXNlRWZmZWN0KCgpID0+IHsKICAgIGFwaS5tZSgpLnRoZW4oKCkgPT4gbmF2aWdhdGUoJy8nLCB7IHJlcGxhY2U6IHRydWUgfSkpLmNhdGNoKCgpID0+IHVuZGVmaW5lZCk7CiAgICBhcGkuc2V0dXBTdGF0dXMoKS50aGVuKChzdGF0dXMpID0+IHsgaWYgKCFzdGF0dXMuaW5pdGlhbGl6ZWQpIG5hdmlnYXRlKCcvc2V0dXAnLCB7IHJlcGxhY2U6IHRydWUgfSk7IH0pLmNhdGNoKCgpID0+IHVuZGVmaW5lZCk7CiAgfSwgW25hdmlnYXRlXSk7CgogIGNvbnN0IHJlbWFpbmluZyA9IE1hdGgubWF4KDAsIDUgLSBmYWlsdXJlcyk7CgogIHJldHVybiAoCiAgICA8ZGl2IHN0eWxlPXt7IG1pbkhlaWdodDogJzEwMHZoJywgZGlzcGxheTogJ2dyaWQnLCBwbGFjZUl0ZW1zOiAnY2VudGVyJywgYmFja2dyb3VuZDogJyNmMWY1ZjknIH19PgogICAgICA8Q2FyZCB0aXRsZT0i55m75b2VIGtub3Nob3AiIHN0eWxlPXt7IHdpZHRoOiA0MDAgfX0+CiAgICAgICAge2xvY2tlZFVudGlsID4gRGF0ZS5ub3coKSA/ICgKICAgICAgICAgIDxBbGVydCB0eXBlPSJlcnJvciIgc2hvd0ljb24gbWVzc2FnZT17YOi0puWPt+W3sumUgeWumu+8jOivtyAke01hdGguY2VpbCgobG9ja2VkVW50aWwgLSBEYXRlLm5vdygpKSAvIDYwMDAwKX0g5YiG6ZKf5ZCO5YaN6K+VYH0gLz4KICAgICAgICApIDogKAogICAgICAgICAgPEZvcm0KICAgICAgICAgICAgbGF5b3V0PSJ2ZXJ0aWNhbCIKICAgICAgICAgICAgb25GaW5pc2g9e2FzeW5jICh2YWx1ZXMpID0+IHsKICAgICAgICAgICAgICBzZXRCdXN5KHRydWUpOwogICAgICAgICAgICAgIHNldEVycm9yKHVuZGVmaW5lZCk7CiAgICAgICAgICAgICAgdHJ5IHsKICAgICAgICAgICAgICAgIGF3YWl0IGFwaS5sb2dpbih7IHVzZXJuYW1lOiB2YWx1ZXMudXNlcm5hbWUsIHBhc3N3b3JkOiB2YWx1ZXMucGFzc3dvcmQgfSk7CiAgICAgICAgICAgICAgICBsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbShMT0NLX0tFWSk7CiAgICAgICAgICAgICAgICBsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbSgna25vc2hvcDpsb2NrLXVudGlsJyk7CiAgICAgICAgICAgICAgICBuYXZpZ2F0ZSgnLycsIHsgcmVwbGFjZTogdHJ1ZSB9KTsKICAgICAgICAgICAgICB9IGNhdGNoIChjYXVnaHQpIHsKICAgICAgICAgICAgICAgIGNvbnN0IG5leHQgPSBmYWlsdXJlcyArIDE7CiAgICAgICAgICAgICAgICBzZXRGYWlsdXJlcyhuZXh0KTsKICAgICAgICAgICAgICAgIGxvY2FsU3RvcmFnZS5zZXRJdGVtKExPQ0tfS0VZLCBTdHJpbmcobmV4dCkpOwogICAgICAgICAgICAgICAgaWYgKG5leHQgPj0gNSkgewogICAgICAgICAgICAgICAgICBjb25zdCB1bnRpbCA9IERhdGUubm93KCkgKyA1ICogNjBfMDAwOwogICAgICAgICAgICAgICAgICBzZXRMb2NrZWRVbnRpbCh1bnRpbCk7CiAgICAgICAgICAgICAgICAgIGxvY2FsU3RvcmFnZS5zZXRJdGVtKCdrbm9zaG9wOmxvY2stdW50aWwnLCBTdHJpbmcodW50aWwpKTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHNldEVycm9yKGNhdWdodCBpbnN0YW5jZW9mIFJlcXVlc3RFcnJvciA/IGNhdWdodC5tZXNzYWdlIDogU3RyaW5nKGNhdWdodCkpOwogICAgICAgICAgICAgIH0gZmluYWxseSB7CiAgICAgICAgICAgICAgICBzZXRCdXN5KGZhbHNlKTsKICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH19CiAgICAgICAgICA+CiAgICAgICAgICAgIHtlcnJvciA/IDxBbGVydCB0eXBlPSJlcnJvciIgc2hvd0ljb24gbWVzc2FnZT17ZXJyb3J9IGRlc2NyaXB0aW9uPXtg5Ymp5L2Z5bCd6K+V5qyh5pWw77yaJHtyZW1haW5pbmd9YH0gc3R5bGU9e3sgbWFyZ2luQm90dG9tOiAxNiB9fSAvPiA6IG51bGx9CiAgICAgICAgICAgIDxGb3JtLkl0ZW0gbmFtZT0idXNlcm5hbWUiIGxhYmVsPSLotKblj7ciIHJ1bGVzPXtbeyByZXF1aXJlZDogdHJ1ZSB9XX0+PElucHV0IGF1dG9Db21wbGV0ZT0idXNlcm5hbWUiIC8+PC9Gb3JtLkl0ZW0+CiAgICAgICAgICAgIDxGb3JtLkl0ZW0gbmFtZT0icGFzc3dvcmQiIGxhYmVsPSLlr4bnoIEiIHJ1bGVzPXtbeyByZXF1aXJlZDogdHJ1ZSB9XX0+PElucHV0LlBhc3N3b3JkIGF1dG9Db21wbGV0ZT0iY3VycmVudC1wYXNzd29yZCIgLz48L0Zvcm0uSXRlbT4KICAgICAgICAgICAgPEZvcm0uSXRlbSBuYW1lPSJyZW1lbWJlciIgdmFsdWVQcm9wTmFtZT0iY2hlY2tlZCI+PENoZWNrYm94PuiusOS9j+aIkTwvQ2hlY2tib3g+PC9Gb3JtLkl0ZW0+CiAgICAgICAgICAgIDxCdXR0b24gdHlwZT0icHJpbWFyeSIgaHRtbFR5cGU9InN1Ym1pdCIgYmxvY2sgbG9hZGluZz17YnVzeX0gZGlzYWJsZWQ9e2xvY2tlZFVudGlsID4gRGF0ZS5ub3coKX0+55m75b2VPC9CdXR0b24+CiAgICAgICAgICAgIDxUeXBvZ3JhcGh5LlBhcmFncmFwaCB0eXBlPSJzZWNvbmRhcnkiIHN0eWxlPXt7IG1hcmdpblRvcDogMTYsIG1hcmdpbkJvdHRvbTogMCB9fT4KICAgICAgICAgICAgICDov57nu63lpLHotKUgNSDmrKHlsIbplIHlrpogNSDliIbpkp/jgIIKICAgICAgICAgICAgPC9UeXBvZ3JhcGh5LlBhcmFncmFwaD4KICAgICAgICAgIDwvRm9ybT4KICAgICAgICApfQogICAgICA8L0NhcmQ+CiAgICA8L2Rpdj4KICApOwp9Cg==
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Alert, Button, Card, Checkbox, Form, Input, Typography } from 'antd';
+import { CheckCircleOutlined, CloudServerOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { api, RequestError } from '../../services/api';
+import { AuthShell } from '../../components/AuthShell';
+
+const LOCK_KEY = 'knoshop:login-failures';
+
+export function LoginPage() {
+  const navigate = useNavigate();
+  const [failures, setFailures] = useState(Number(localStorage.getItem(LOCK_KEY) ?? 0));
+  const [lockedUntil, setLockedUntil] = useState(Number(localStorage.getItem('knoshop:lock-until') ?? 0));
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api.me().then(() => navigate('/', { replace: true })).catch(() => undefined);
+    api.setupStatus().then((status) => { if (!status.initialized) navigate('/setup', { replace: true }); }).catch(() => undefined);
+  }, [navigate]);
+
+  const remaining = Math.max(0, 5 - failures);
+  const locked = lockedUntil > Date.now();
+
+  return (
+    <AuthShell
+      brand="KNOSHOP · 执行体控制台"
+      title="让每台机器，都按同一份契约部署"
+      description="集中管理服务包、SSH 目标机与安装作业；解析、校验、执行全过程可追踪。"
+      features={[
+        { icon: <CloudServerOutlined />, text: '本机与远程目标机统一管理' },
+        { icon: <ThunderboltOutlined />, text: '作业状态实时推送，日志在线查看' },
+        { icon: <CheckCircleOutlined />, text: '脚本 sha256 校验，拒绝不可信产物' }
+      ]}
+      terminal={[
+        '$ knoshop status',
+        '  › catalog ........ connected',
+        '  › local node ..... ready',
+        '  › policy ......... verified'
+      ]}
+    >
+      <Card className="auth-card" title="登录控制台">
+        {locked ? (
+          <Alert type="error" showIcon title={`账号已锁定，请 ${Math.ceil((lockedUntil - Date.now()) / 60000)} 分钟后再试`} />
+        ) : (
+          <Form
+            layout="vertical"
+            requiredMark={false}
+            onFinish={async (values) => {
+              setBusy(true);
+              setError(undefined);
+              try {
+                await api.login({ username: values.username, password: values.password });
+                localStorage.removeItem(LOCK_KEY);
+                localStorage.removeItem('knoshop:lock-until');
+                navigate('/', { replace: true });
+              } catch (caught) {
+                const next = failures + 1;
+                setFailures(next);
+                localStorage.setItem(LOCK_KEY, String(next));
+                if (next >= 5) {
+                  const until = Date.now() + 5 * 60_000;
+                  setLockedUntil(until);
+                  localStorage.setItem('knoshop:lock-until', String(until));
+                }
+                setError(caught instanceof RequestError ? caught.message : String(caught));
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {error ? <Alert type="error" showIcon title={error} description={`剩余尝试次数：${remaining}`} style={{ marginBottom: 16 }} /> : null}
+            <Form.Item name="username" label="账号" rules={[{ required: true }]}><Input size="large" autoComplete="username" placeholder="请输入管理员账号" /></Form.Item>
+            <Form.Item name="password" label="密码" rules={[{ required: true }]}><Input.Password size="large" autoComplete="current-password" placeholder="请输入密码" /></Form.Item>
+            <Form.Item name="remember" valuePropName="checked"><Checkbox>记住我</Checkbox></Form.Item>
+            <Button type="primary" htmlType="submit" block size="large" loading={busy} disabled={locked}>登录控制台</Button>
+            <Typography.Paragraph className="auth-card__hint">
+              连续失败 5 次将锁定 5 分钟。首次使用请先完成初始化。
+            </Typography.Paragraph>
+          </Form>
+        )}
+      </Card>
+    </AuthShell>
+  );
+}
