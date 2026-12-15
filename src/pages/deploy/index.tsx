@@ -1,14 +1,30 @@
 import { useCallback, useEffect, useState } from 'react';
-import { App, Button, Empty, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, Tag, Typography } from 'antd';
+import { App, Button, Collapse, Empty, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
 import { CloudUploadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
-import type { CreateDeployAppRequest, DeployAppInfo, DeployProjectType, ServerInfo } from '../../types';
+import type { CreateDeployAppRequest, DeployAppInfo, DeployMirrorChoice, DeployProjectType, ServerInfo } from '../../types';
 import { api } from '../../services/api';
 import { AppError } from '../../components/AppError';
 import { JobLogDrawer } from '../../components/JobLogDrawer';
 
-const typeLabel: Record<DeployProjectType, string> = { backend: 'Java 后端', frontend: 'Node 前端' };
+const typeLabel: Record<DeployProjectType, string> = { backend: 'Java 后端', kotlin: 'Kotlin 后端', frontend: 'Node 前端' };
+const isServerSide = (type: DeployProjectType) => type !== 'frontend';
+
+const gradleMirrorOptions = [
+  { value: 'official', label: 'Gradle 官网' },
+  { value: 'tencent', label: '腾讯云镜像' }
+];
+const javaRepoMirrorOptions = [
+  { value: 'official', label: '官方源（Maven Central）' },
+  { value: 'tencent', label: '腾讯云镜像' },
+  { value: 'aliyun', label: '阿里云镜像' }
+];
+const npmRegistryMirrorOptions = [
+  { value: 'official', label: 'npm 官方源' },
+  { value: 'npmmirror', label: 'npmmirror（淘宝）' },
+  { value: 'tencent', label: '腾讯云镜像' }
+];
 
 export function DeployPage() {
   const { message } = App.useApp();
@@ -43,7 +59,7 @@ export function DeployPage() {
 
   const refreshStatuses = useCallback((list: DeployAppInfo[]) => {
     list
-      .filter((app) => app.projectType === 'backend')
+      .filter((app) => isServerSide(app.projectType))
       .forEach((app) => {
         api.deployAppStatus(app.id)
           .then((status) => setStatuses((prev) => ({ ...prev, [app.id]: status })))
@@ -125,7 +141,7 @@ export function DeployPage() {
     {
       title: '运行状态', key: 'status', width: 110,
       render: (_: unknown, row) => {
-        if (row.projectType !== 'backend') return <Tag>静态站点</Tag>;
+        if (!isServerSide(row.projectType)) return <Tag>静态站点</Tag>;
         const status = statuses[row.id];
         if (!status) return <Tag>未知</Tag>;
         return status.running
@@ -138,7 +154,7 @@ export function DeployPage() {
       render: (_: unknown, row) => (
         <Space size={0} wrap>
           <Button type="link" size="small" icon={<CloudUploadOutlined />} onClick={() => runAction(row, 'deploy')}>部署</Button>
-          {row.projectType === 'backend' ? (
+          {isServerSide(row.projectType) ? (
             <>
               <Button type="link" size="small" onClick={() => runAction(row, 'start')}>启动</Button>
               <Button type="link" size="small" danger onClick={() => runAction(row, 'stop')}>停止</Button>
@@ -222,6 +238,7 @@ export function DeployPage() {
                   onChange={(value: DeployProjectType) => setProjectType(value)}
                   options={[
                     { value: 'backend', label: 'Java 后端' },
+                    { value: 'kotlin', label: 'Kotlin 后端' },
                     { value: 'frontend', label: 'Node 前端' }
                   ]}
                 />
@@ -247,14 +264,14 @@ export function DeployPage() {
               <Input placeholder="/app" />
             </Form.Item>
 
-            {projectType === 'backend' ? (
+            {isServerSide(projectType) ? (
               <>
                 <Space size={16} style={{ display: 'flex' }}>
                   <Form.Item name="logPath" label="日志目录" style={{ flex: 1 }}>
                     <Input placeholder="/var/backend/logs" />
                   </Form.Item>
                   <Form.Item name="springProfile" label="Spring 运行环境" style={{ width: 200 }}>
-                    <Input placeholder="dev,local" />
+                    <Input placeholder="prod" />
                   </Form.Item>
                 </Space>
                 <Form.Item name="appConfigFile" label="外部配置文件路径（可选，application-secret.yml 等，不进 Git）">
@@ -262,10 +279,10 @@ export function DeployPage() {
                 </Form.Item>
                 <Space size={16} style={{ display: 'flex' }}>
                   <Form.Item name="jvmXms" label="JVM 初始堆" style={{ width: 140 }}>
-                    <Input placeholder="256m" />
+                    <Input placeholder="留空用 JVM 默认" />
                   </Form.Item>
                   <Form.Item name="jvmXmx" label="JVM 最大堆" style={{ width: 140 }}>
-                    <Input placeholder="1024m" />
+                    <Input placeholder="留空用 JVM 默认" />
                   </Form.Item>
                   <Form.Item name="javaHome" label="JAVA_HOME（可选）" style={{ flex: 1 }}>
                     <Input placeholder="/usr/lib/jvm/temurin-21" />
@@ -274,6 +291,28 @@ export function DeployPage() {
                 <Form.Item name="jvmExtraOpts" label="JVM 额外参数">
                   <Input placeholder="-XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError" />
                 </Form.Item>
+                <Collapse
+                  ghost
+                  items={[{
+                    key: 'more',
+                    label: '更多配置（JDK 版本与构建镜像）',
+                    children: (
+                      <>
+                        <Space size={16} style={{ display: 'flex' }}>
+                          <Form.Item name="jdkVersion" label="JDK 版本" style={{ width: 140 }} extra="留空用目标机 java；指定后目标机缺失会自动安装 Temurin">
+                            <Input placeholder="如 21 / 26" />
+                          </Form.Item>
+                          <Form.Item name="gradleMirror" label="Gradle 发行版镜像" style={{ width: 180 }}>
+                            <Select allowClear placeholder="默认官网" options={gradleMirrorOptions} />
+                          </Form.Item>
+                          <Form.Item name="javaRepoMirror" label="依赖仓库镜像" style={{ width: 200 }}>
+                            <Select allowClear placeholder="默认 Maven Central" options={javaRepoMirrorOptions} />
+                          </Form.Item>
+                        </Space>
+                      </>
+                    )
+                  }]}
+                />
               </>
             ) : (
               <>
@@ -292,6 +331,28 @@ export function DeployPage() {
                 <Form.Item name="nodeHome" label="Node 路径（可选，留空用系统默认）">
                   <Input placeholder="/usr/local" />
                 </Form.Item>
+                <Collapse
+                  ghost
+                  items={[{
+                    key: 'more',
+                    label: '更多配置（Node / 包管理器版本与镜像）',
+                    children: (
+                      <>
+                        <Space size={16} style={{ display: 'flex' }}>
+                          <Form.Item name="nodeVersion" label="Node 版本" style={{ width: 160 }} extra="留空用目标机 node；指定后目标机缺失会自动安装">
+                            <Input placeholder="如 22.14.0" />
+                          </Form.Item>
+                          <Form.Item name="pkgVersion" label="pnpm/yarn 版本" style={{ width: 160 }} extra="留空用目标机已有版本；缺失自动通过 npm 安装">
+                            <Input placeholder="如 10.12.1" />
+                          </Form.Item>
+                          <Form.Item name="npmRegistryMirror" label="npm registry 镜像" style={{ width: 200 }}>
+                            <Select allowClear placeholder="默认 npm 官方源" options={npmRegistryMirrorOptions} />
+                          </Form.Item>
+                        </Space>
+                      </>
+                    )
+                  }]}
+                />
               </>
             )}
           </Form>

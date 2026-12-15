@@ -211,8 +211,9 @@ export interface AppSettings {
   security: { sessionTtlHours: number; loginRateLimit: string; allowRemoteWithoutTls: boolean };
 }
 
-export type DeployProjectType = 'backend' | 'frontend';
+export type DeployProjectType = 'backend' | 'kotlin' | 'frontend';
 export type DeployAction = 'deploy' | 'start' | 'stop' | 'restart';
+export type DeployMirrorChoice = 'official' | 'tencent' | 'aliyun' | 'npmmirror';
 
 export interface DeployAppInfo {
   id: string;
@@ -230,9 +231,15 @@ export interface DeployAppInfo {
   jvmXmx?: string;
   jvmExtraOpts?: string;
   appConfigFile?: string;
+  jdkVersion?: string;
+  gradleMirror?: DeployMirrorChoice;
+  javaRepoMirror?: DeployMirrorChoice;
   nodeHome?: string;
   pkgManager?: string;
   distDir?: string;
+  nodeVersion?: string;
+  pkgVersion?: string;
+  npmRegistryMirror?: DeployMirrorChoice;
   createdAt: string;
   updatedAt: string;
 }
@@ -252,9 +259,15 @@ export interface CreateDeployAppRequest {
   jvmXmx?: string;
   jvmExtraOpts?: string;
   appConfigFile?: string;
+  jdkVersion?: string;
+  gradleMirror?: DeployMirrorChoice;
+  javaRepoMirror?: DeployMirrorChoice;
   nodeHome?: string;
   pkgManager?: string;
   distDir?: string;
+  nodeVersion?: string;
+  pkgVersion?: string;
+  npmRegistryMirror?: DeployMirrorChoice;
 }
 
 export interface DeployAppStatus {
