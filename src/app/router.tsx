@@ -8,6 +8,7 @@ import { LoginPage } from '../pages/login';
 import { DashboardPage } from '../pages/dashboard';
 import { MarketplacePage } from '../pages/marketplace';
 import { JobsPage } from '../pages/jobs';
+import { DeployPage } from '../pages/deploy';
 import { ServersPage } from '../pages/servers';
 import { SettingsPage } from '../pages/settings';
 
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
       { index: true, element: <DashboardPage /> },
       { path: 'marketplace', element: <MarketplacePage /> },
       { path: 'jobs', element: <JobsPage /> },
+      { path: 'deploy', element: <DeployPage /> },
       { path: 'servers', element: <ServersPage /> },
       { path: 'settings', element: <SettingsPage /> }
     ]

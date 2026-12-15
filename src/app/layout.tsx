@@ -4,6 +4,7 @@ import { ProLayout } from '@ant-design/pro-components';
 import { Avatar, Button, Dropdown, message } from 'antd';
 import {
   AppstoreOutlined,
+  CloudUploadOutlined,
   ClusterOutlined,
   DashboardOutlined,
   LogoutOutlined,
@@ -18,6 +19,7 @@ const menuItems = [
   { path: '/', name: '工作台', icon: <DashboardOutlined /> },
   { path: '/marketplace', name: '服务包市场', icon: <AppstoreOutlined /> },
   { path: '/jobs', name: '作业中心', icon: <UnorderedListOutlined /> },
+  { path: '/deploy', name: '应用部署', icon: <CloudUploadOutlined /> },
   { path: '/servers', name: '服务器管理', icon: <ClusterOutlined /> },
   { path: '/settings', name: '系统设置', icon: <SettingOutlined /> }
 ];

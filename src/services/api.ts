@@ -1,9 +1,12 @@
 import type {
   ApiErrorBody,
   AppSettings,
+  CreateDeployAppRequest,
   CreateJobRequest,
   CreateServerRequest,
   CurrentUser,
+  DeployAppInfo,
+  DeployAppStatus,
   JobInfo,
   LogEvent,
   PackDetail,
@@ -92,6 +95,16 @@ export const api = {
   logs: (id: string, after = 0) => request<LogEvent[]>(`/jobs/${id}/logs?after=${after}`),
   createJob: (data: CreateJobRequest) => request<JobInfo>('/jobs', { method: 'POST', ...body(data) }),
   cancelJob: (id: string) => request<JobInfo>(`/jobs/${id}/cancel`, { method: 'POST' }),
+
+  deployApps: () => request<DeployAppInfo[]>('/deploy/apps'),
+  createDeployApp: (data: CreateDeployAppRequest) =>
+    request<DeployAppInfo>('/deploy/apps', { method: 'POST', ...body(data) }),
+  updateDeployApp: (id: string, data: CreateDeployAppRequest) =>
+    request<DeployAppInfo>(`/deploy/apps/${id}`, { method: 'PATCH', ...body(data) }),
+  deleteDeployApp: (id: string) => request<{ ok: boolean }>(`/deploy/apps/${id}`, { method: 'DELETE' }),
+  deployAppAction: (id: string, action: string) =>
+    request<JobInfo>(`/deploy/apps/${id}/actions`, { method: 'POST', ...body({ action }) }),
+  deployAppStatus: (id: string) => request<DeployAppStatus>(`/deploy/apps/${id}/status`),
 
   systemInfo: () => request<SystemInfo>('/system/info'),
   settings: () => request<AppSettings>('/settings'),
