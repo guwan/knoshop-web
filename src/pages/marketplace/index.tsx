@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { App, Button, Card, Col, Empty, Input, List, Modal, Row, Space, Tag, Typography } from 'antd';
+import { App, Button, Card, Col, Empty, Form, Input, List, Modal, Popconfirm, Row, Space, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
-import { SearchOutlined } from '@ant-design/icons';
+import { CopyOutlined, SearchOutlined } from '@ant-design/icons';
 import type { PackDetail, PackSummary, ResolvedItem } from '../../types';
 import { api, currentServerId } from '../../services/api';
 import { AppError } from '../../components/AppError';
@@ -13,6 +13,10 @@ function versionText(item: ResolvedItem): string {
   if (item.method === 'apt') return 'apt 源最新';
   if (item.method === 'bundled') return '随 node 附带';
   return '—';
+}
+
+function rewriteCode(yaml: string, code: string): string {
+  return yaml.replace(/^code:\s*.*$/m, `code: ${code}`);
 }
 
 export function MarketplacePage() {
@@ -26,6 +30,11 @@ export function MarketplacePage() {
   const [server, setServer] = useState(currentServerId());
   const [keyword, setKeyword] = useState('');
   const [availability, setAvailability] = useState<'all' | 'ready' | 'unresolved'>('all');
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingPack, setEditingPack] = useState<PackSummary>();
+  const [editorCode, setEditorCode] = useState('');
+  const [editorYaml, setEditorYaml] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const load = () => {
     setLoading(true);
@@ -33,6 +42,53 @@ export function MarketplacePage() {
     api.packs(server).then(setPacks).catch(setError).finally(() => setLoading(false));
   };
   useEffect(load, [server]);
+
+  const openCopy = async (pack: PackSummary) => {
+    try {
+      const { yaml } = await api.packYaml(pack.code);
+      setEditingPack(undefined);
+      setEditorCode(`${pack.code}-copy`);
+      setEditorYaml(rewriteCode(yaml, `${pack.code}-copy`));
+      setEditorOpen(true);
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    }
+  };
+
+  const openEdit = (pack: PackSummary) => {
+    setEditingPack(pack);
+    setEditorCode(pack.code);
+    setEditorYaml('');
+    api.packYaml(pack.code)
+      .then(({ yaml }) => setEditorYaml(yaml))
+      .catch((caught) => message.error(caught instanceof Error ? caught.message : String(caught)));
+    setEditorOpen(true);
+  };
+
+  const saveEditor = async () => {
+    setSaving(true);
+    try {
+      await api.saveCustomPack({ code: editorCode.trim(), yaml: editorYaml });
+      message.success('已保存');
+      setEditorOpen(false);
+      load();
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const removePack = async (pack: PackSummary) => {
+    if (!pack.customId) return;
+    try {
+      await api.deleteCustomPack(pack.customId);
+      message.success('已删除');
+      load();
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    }
+  };
 
   const normalized = keyword.trim().toLowerCase();
   const visiblePacks = packs.filter((pack) => {
@@ -87,23 +143,35 @@ export function MarketplacePage() {
         {visiblePacks.map((pack) => (
           <Col xs={24} md={12} lg={8} key={pack.code}>
             <Card
-              title={<Space><span>{pack.name}</span><Tag color="blue">{pack.code}</Tag></Space>}
+              title={<Space><span>{pack.name}</span><Tag color="blue">{pack.code}</Tag>{pack.custom ? <Tag color="purple">自定义</Tag> : null}</Space>}
               extra={
-                <Button
-                  type="primary"
-                  disabled={pack.unresolved}
-                  onClick={async () => {
-                    try {
-                      const loaded = await api.pack(pack.code, server);
-                      setDetail(loaded);
-                      setVersions(Object.fromEntries(loaded.items.map((item) => [item.key, item.version])));
-                    } catch (caught) {
-                      message.error(caught instanceof Error ? caught.message : String(caught));
-                    }
-                  }}
-                >
-                  {pack.unresolved ? '版本不可用' : '安装'}
-                </Button>
+                <Space size={0}>
+                  <Button
+                    type="primary"
+                    size="small"
+                    disabled={pack.unresolved}
+                    onClick={async () => {
+                      try {
+                        const loaded = await api.pack(pack.code, server);
+                        setDetail(loaded);
+                        setVersions(Object.fromEntries(loaded.items.map((item) => [item.key, item.version])));
+                      } catch (caught) {
+                        message.error(caught instanceof Error ? caught.message : String(caught));
+                      }
+                    }}
+                  >
+                    {pack.unresolved ? '版本不可用' : '安装'}
+                  </Button>
+                  <Button type="link" size="small" icon={<CopyOutlined />} onClick={() => openCopy(pack)}>复制</Button>
+                  {pack.custom ? (
+                    <>
+                      <Button type="link" size="small" onClick={() => openEdit(pack)}>编辑</Button>
+                      <Popconfirm title={`删除 ${pack.name}？`} onConfirm={() => removePack(pack)}>
+                        <Button type="link" size="small" danger>删除</Button>
+                      </Popconfirm>
+                    </>
+                  ) : null}
+                </Space>
               }
             >
               <Typography.Paragraph type="secondary">{pack.description ?? '暂无描述'}</Typography.Paragraph>
@@ -192,6 +260,39 @@ export function MarketplacePage() {
             </Typography.Paragraph>
           </>
         ) : null}
+      </Modal>
+      <Modal
+        title={editingPack ? `编辑服务包：${editingPack.code}` : '复制/新建服务包'}
+        open={editorOpen}
+        onCancel={() => setEditorOpen(false)}
+        onOk={saveEditor}
+        okText="保存"
+        okButtonProps={{ loading: saving }}
+        width={720}
+        destroyOnHidden
+      >
+        <Form layout="vertical" requiredMark={false}>
+          <Form.Item label="包代码（唯一标识，小写字母/数字/连字符）" required>
+            <Input
+              value={editorCode}
+              disabled={Boolean(editingPack)}
+              onChange={(event) => setEditorCode(event.target.value)}
+              placeholder="例如：standard-jdk21"
+            />
+          </Form.Item>
+          <Form.Item
+            label="包定义 YAML（items 可任意增删改；脚本复用内置标准安装器，按 method 分发）"
+            required
+            extra={editingPack ? undefined : '保存后 YAML 中的 code 会与上面保持一致（保存时校验）'}
+          >
+            <Input.TextArea
+              value={editorYaml}
+              onChange={(event) => setEditorYaml(event.target.value)}
+              rows={18}
+              style={{ fontFamily: 'monospace', fontSize: 12 }}
+            />
+          </Form.Item>
+        </Form>
       </Modal>
       </Space>
     </PageContainer>

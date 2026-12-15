@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { App, Button, Empty, Form, Input, InputNumber, Modal, Select, Space, Table, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
-import { SearchOutlined } from '@ant-design/icons';
+import { SearchOutlined, CopyOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import type { CreateServerRequest, ServerInfo, TestServerResult } from '../../types';
 import { api } from '../../services/api';
@@ -35,6 +35,20 @@ export function ServersPage() {
     setOpen(true);
   };
 
+  const copyServer = (server: ServerInfo) => {
+    edit();
+    form.setFieldsValue({
+      name: `${server.name}-copy`,
+      kind: server.kind,
+      host: server.host,
+      port: server.port,
+      username: server.username,
+      authType: server.authType,
+      sudoMode: server.sudoMode,
+      hostKeyFp: server.hostKeyFp
+    });
+  };
+
   const columns: ColumnsType<ServerInfo> = [
     { title: '名称', dataIndex: 'name', render: (value: string) => <Typography.Text strong>{value}</Typography.Text> },
     { title: '类型', dataIndex: 'kind', render: (value: string) => <Tag color={value === 'local' ? 'blue' : 'default'}>{value === 'local' ? '本机' : 'SSH'}</Tag> },
@@ -66,6 +80,7 @@ export function ServersPage() {
               message.error(caught instanceof Error ? caught.message : String(caught));
             }
           }}>测试连接</Button>
+          {row.kind !== 'local' ? <Button type="link" onClick={() => copyServer(row)}>复制</Button> : null}
           {row.kind !== 'local' ? (
             <Button type="link" danger onClick={() => modal.confirm({
               title: `删除 ${row.name}？`,

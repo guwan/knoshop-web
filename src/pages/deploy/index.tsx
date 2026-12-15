@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { App, Button, Collapse, Empty, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
-import { CloudUploadOutlined } from '@ant-design/icons';
+import { CloudUploadOutlined, CopyOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import type { CreateDeployAppRequest, DeployAppInfo, DeployMirrorChoice, DeployProjectType, ServerInfo } from '../../types';
 import { api } from '../../services/api';
@@ -96,6 +96,15 @@ export function DeployPage() {
     setOpen(true);
   };
 
+  const copyApp = (app: DeployAppInfo) => {
+    setEditing(undefined);
+    setProjectType(app.projectType);
+    form.resetFields();
+    setAutoPath(false);
+    form.setFieldsValue({ ...app, name: `${app.name}-copy` });
+    setOpen(true);
+  };
+
   const runAction = async (app: DeployAppInfo, action: string) => {
     try {
       const job = await api.deployAppAction(app.id, action);
@@ -161,6 +170,7 @@ export function DeployPage() {
               <Button type="link" size="small" onClick={() => runAction(row, 'restart')}>重启</Button>
             </>
           ) : null}
+          <Button type="link" size="small" icon={<CopyOutlined />} onClick={() => copyApp(row)}>复制</Button>
           <Button type="link" size="small" onClick={() => edit(row)}>编辑</Button>
           <Popconfirm title={`删除 ${row.name}？`} description="仅删除部署配置，不影响已部署的应用。" onConfirm={() => remove(row)}>
             <Button type="link" size="small" danger>删除</Button>

@@ -5,12 +5,14 @@ import type {
   CreateJobRequest,
   CreateServerRequest,
   CurrentUser,
+  CustomPackInfo,
   DeployAppInfo,
   DeployAppStatus,
   JobInfo,
   LogEvent,
   PackDetail,
   PackSummary,
+  SaveCustomPackRequest,
   ServerInfo,
   SetupStatus,
   SystemInfo,
@@ -89,6 +91,10 @@ export const api = {
   packs: (serverId = currentServerId()) => request<PackSummary[]>(`/packs?serverId=${encodeURIComponent(serverId)}`),
   pack: (code: string, serverId = currentServerId()) =>
     request<PackDetail>(`/packs/${encodeURIComponent(code)}?serverId=${encodeURIComponent(serverId)}`),
+  packYaml: (code: string) => request<{ yaml: string }>(`/packs/${encodeURIComponent(code)}/yaml`),
+  saveCustomPack: (data: SaveCustomPackRequest) =>
+    request<CustomPackInfo>('/packs/custom', { method: 'POST', ...body(data) }),
+  deleteCustomPack: (id: string) => request<{ ok: boolean }>(`/packs/custom/${id}`, { method: 'DELETE' }),
 
   jobs: () => request<JobInfo[]>('/jobs'),
   job: (id: string) => request<JobInfo>(`/jobs/${id}`),
