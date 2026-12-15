@@ -20,7 +20,9 @@ export function DeployPage() {
   const [editing, setEditing] = useState<DeployAppInfo>();
   const [projectType, setProjectType] = useState<DeployProjectType>('backend');
   const [logJobId, setLogJobId] = useState<string>();
+  const [autoPath, setAutoPath] = useState(true);
   const [form] = Form.useForm<CreateDeployAppRequest>();
+  const appName = Form.useWatch('name', form);
 
   const load = useCallback(() => {
     setError(undefined);
@@ -28,6 +30,16 @@ export function DeployPage() {
     api.servers().then(setServers).catch(() => undefined);
   }, []);
   useEffect(load, [load]);
+
+  // 新建时，部署/日志目录随应用名自动生成（用户手动改过则不再覆盖）
+  useEffect(() => {
+    if (!open || editing || !autoPath) return;
+    const trimmed = (appName ?? '').trim();
+    form.setFieldsValue({
+      appHome: trimmed ? `/app/${trimmed}` : '/app',
+      logPath: trimmed ? `/var/backend/logs/${trimmed}` : '/var/backend/logs'
+    });
+  }, [appName, open, editing, autoPath, form]);
 
   const refreshStatuses = useCallback((list: DeployAppInfo[]) => {
     list
@@ -49,6 +61,7 @@ export function DeployPage() {
     const type = app?.projectType ?? 'backend';
     setProjectType(type);
     form.resetFields();
+    setAutoPath(true);
     if (app) {
       form.setFieldsValue({ ...app });
     } else {
@@ -59,9 +72,7 @@ export function DeployPage() {
         codePath: type === 'backend' ? '/data/codes/backend' : '/data/codes/frontend',
         appHome: '/app',
         logPath: '/var/backend/logs',
-        springProfile: 'dev,local',
-        jvmXms: '256m',
-        jvmXmx: '1024m',
+        springProfile: 'prod',
         pkgManager: 'pnpm',
         distDir: 'dist'
       });
@@ -193,7 +204,14 @@ export function DeployPage() {
           width={640}
           destroyOnHidden
         >
-          <Form form={form} layout="vertical" requiredMark={false}>
+          <Form
+            form={form}
+            layout="vertical"
+            requiredMark={false}
+            onValuesChange={(changed) => {
+              if ('appHome' in changed || 'logPath' in changed) setAutoPath(false);
+            }}
+          >
             <Space size={16} style={{ display: 'flex' }}>
               <Form.Item name="name" label="应用名称" rules={[{ required: true }]} style={{ flex: 1 }}>
                 <Input placeholder="例如：tongkey-backend" />

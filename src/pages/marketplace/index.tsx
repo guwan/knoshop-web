@@ -3,10 +3,17 @@ import { useNavigate } from 'react-router-dom';
 import { App, Button, Card, Col, Empty, Input, List, Modal, Row, Space, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
 import { SearchOutlined } from '@ant-design/icons';
-import type { PackDetail, PackSummary } from '../../types';
+import type { PackDetail, PackSummary, ResolvedItem } from '../../types';
 import { api, currentServerId } from '../../services/api';
 import { AppError } from '../../components/AppError';
 import { ServerSwitcher } from '../../components/ServerSwitcher';
+
+function versionText(item: ResolvedItem): string {
+  if (item.version) return item.version;
+  if (item.method === 'apt') return 'apt 源最新';
+  if (item.method === 'bundled') return '随 node 附带';
+  return '—';
+}
 
 export function MarketplacePage() {
   const navigate = useNavigate();
@@ -15,6 +22,7 @@ export function MarketplacePage() {
   const [error, setError] = useState<unknown>();
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState<PackDetail>();
+  const [versions, setVersions] = useState<Record<string, string>>({});
   const [server, setServer] = useState(currentServerId());
   const [keyword, setKeyword] = useState('');
   const [availability, setAvailability] = useState<'all' | 'ready' | 'unresolved'>('all');
@@ -86,7 +94,9 @@ export function MarketplacePage() {
                   disabled={pack.unresolved}
                   onClick={async () => {
                     try {
-                      setDetail(await api.pack(pack.code, server));
+                      const loaded = await api.pack(pack.code, server);
+                      setDetail(loaded);
+                      setVersions(Object.fromEntries(loaded.items.map((item) => [item.key, item.version])));
                     } catch (caught) {
                       message.error(caught instanceof Error ? caught.message : String(caught));
                     }
@@ -105,7 +115,7 @@ export function MarketplacePage() {
                     <Space style={{ width: '100%', justifyContent: 'space-between' }}>
                       <Typography.Text strong>{item.key}</Typography.Text>
                       <Space>
-                        <Typography.Text code>{item.version}</Typography.Text>
+                        <Typography.Text code>{versionText(item)}</Typography.Text>
                         <Tag>{item.method}</Tag>
                         <Typography.Text type="secondary">{item.source}</Typography.Text>
                       </Space>
@@ -125,8 +135,15 @@ export function MarketplacePage() {
         okText="确认安装"
         onOk={async () => {
           if (!detail) return;
+          const overrides: Record<string, string> = {};
+          detail.items.forEach((item) => {
+            const value = (versions[item.key] ?? '').trim();
+            if (item.method === 'tarball' && value && value !== item.version) {
+              overrides[`${item.key}.version`] = value;
+            }
+          });
           try {
-            const job = await api.createJob({ serverId: server, packCode: detail.code });
+            const job = await api.createJob({ serverId: server, packCode: detail.code, overrides });
             setDetail(undefined);
             message.success(`作业 ${job.id.slice(0, 8)} 已创建`);
             navigate('/jobs');
@@ -147,9 +164,23 @@ export function MarketplacePage() {
               renderItem={(item) => (
                 <List.Item>
                   <Space style={{ width: '100%', justifyContent: 'space-between' }}>
-                    <span>{item.key}</span>
+                    <span>
+                      {item.key}
+                      {item.method === 'apt' ? <Typography.Text type="secondary">（apt 源最新）</Typography.Text> : null}
+                      {item.method === 'bundled' ? <Typography.Text type="secondary">（随 node 附带）</Typography.Text> : null}
+                    </span>
                     <Space>
-                      <Typography.Text code>{item.version}</Typography.Text>
+                      {item.method === 'tarball' ? (
+                        <Input
+                          size="small"
+                          style={{ width: 140 }}
+                          value={versions[item.key] ?? item.version}
+                          onChange={(event) => setVersions((prev) => ({ ...prev, [item.key]: event.target.value }))}
+                          placeholder={item.version || '版本号'}
+                        />
+                      ) : (
+                        <Typography.Text code>{item.version || item.method}</Typography.Text>
+                      )}
                       {item.alternatives.length > 0 ? <Typography.Text type="secondary">可选：{item.alternatives.join(', ')}</Typography.Text> : null}
                     </Space>
                   </Space>
@@ -157,7 +188,7 @@ export function MarketplacePage() {
               )}
             />
             <Typography.Paragraph type="secondary" style={{ marginTop: 12 }}>
-              脚本：{detail.script.repo} @ {detail.script.ref} · sha256 {detail.script.sha256.slice(0, 12)}…
+              脚本：{detail.script.repo} @ {detail.script.ref} · sha256 {detail.script.sha256.slice(0, 12)}… · tarball 项可在安装前修改版本号
             </Typography.Paragraph>
           </>
         ) : null}
