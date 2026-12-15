@@ -133,7 +133,7 @@ export function ComponentsPage() {
 
   const openDrawer = (component: ManagedComponent) => {
     const initial: Record<string, string> = { ...component.config };
-    for (const field of component.configSchema) {
+    for (const field of component.configSchema ?? []) {
       if (!initial[field.key] && field.default) initial[field.key] = field.default;
     }
     form.setFieldsValue(initial);
@@ -328,9 +328,9 @@ export function ComponentsPage() {
               <Descriptions.Item label="上次探测">{selected.state?.checkedAt ? new Date(selected.state.checkedAt).toLocaleString() : '—'}</Descriptions.Item>
             </Descriptions>
 
-            {selected.configSchema.length > 0 ? (
+            {(selected.configSchema ?? []).length > 0 ? (
               <Form form={form} layout="vertical" size="small">
-                {selected.configSchema.map((field) => (
+                {(selected.configSchema ?? []).map((field) => (
                   <Form.Item
                     key={field.key}
                     name={field.key}
