@@ -85,7 +85,12 @@ export function JobsPage() {
           locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无作业记录" /> }}
           scroll={{ x: 1000 }}
         />
-        <JobLogDrawer jobId={selected} open={Boolean(selected)} onClose={() => setSelected(undefined)} />
+        <JobLogDrawer
+          jobId={selected}
+          open={Boolean(selected)}
+          onClose={() => { setSelected(undefined); load(); }}
+          onChanged={load}
+        />
       </Space>
     </PageContainer>
   );

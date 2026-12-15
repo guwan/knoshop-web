@@ -248,6 +248,7 @@ export function DashboardPage() {
         jobId={probeJob}
         open={probeOpen}
         onClose={() => { setProbeOpen(false); loadOverview(current); }}
+        onChanged={() => loadOverview(current)}
       />
     </PageContainer>
   );

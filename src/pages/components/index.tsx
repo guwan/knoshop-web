@@ -377,6 +377,7 @@ export function ComponentsPage() {
         jobId={jobId}
         open={jobOpen}
         onClose={() => { setJobOpen(false); load(); }}
+        onChanged={load}
       />
     </PageContainer>
   );

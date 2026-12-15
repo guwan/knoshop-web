@@ -221,7 +221,12 @@ export function DeployPage() {
           locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="还没有部署应用，点击右上角新建" /> }}
           scroll={{ x: 1100 }}
         />
-        <JobLogDrawer jobId={logJobId} open={Boolean(logJobId)} onClose={() => { setLogJobId(undefined); load(); }} />
+        <JobLogDrawer
+          jobId={logJobId}
+          open={Boolean(logJobId)}
+          onClose={() => { setLogJobId(undefined); load(); }}
+          onChanged={load}
+        />
 
         <Modal
           title={editing ? `编辑部署应用：${editing.name}` : '新建部署应用'}

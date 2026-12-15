@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Drawer, Space, Tag, Typography } from 'antd';
+import { App, Button, Drawer, Space, Tag, Typography } from 'antd';
 import type { JobInfo, LogEvent } from '../types';
 import { api, streamJobLogs } from '../services/api';
 
@@ -10,15 +10,22 @@ const statusColor: Record<string, string> = {
 export function JobLogDrawer({
   jobId,
   open,
-  onClose
+  onClose,
+  onChanged
 }: {
   jobId?: string;
   open: boolean;
   onClose: () => void;
+  onChanged?: () => void;
 }) {
+  const { message } = App.useApp();
   const [lines, setLines] = useState<LogEvent[]>([]);
   const [job, setJob] = useState<JobInfo>();
+  const [cancelling, setCancelling] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  // 父页面每次渲染都会重建回调，用 ref 保存，避免 SSE 订阅因依赖变化反复重连。
+  const onChangedRef = useRef(onChanged);
+  onChangedRef.current = onChanged;
 
   useEffect(() => {
     if (!open || !jobId) return;
@@ -27,10 +34,28 @@ export function JobLogDrawer({
     const source = streamJobLogs(
       jobId,
       (line) => setLines((prev) => [...prev.slice(-4999), line]),
-      () => api.job(jobId).then(setJob).catch(() => undefined)
+      (state) => {
+        api.job(jobId).then(setJob).catch(() => undefined);
+        if (['succeeded', 'failed', 'cancelled'].includes(state.status)) onChangedRef.current?.();
+      }
     );
     return () => source.close();
   }, [jobId, open]);
+
+  const cancel = async () => {
+    if (!jobId) return;
+    setCancelling(true);
+    try {
+      const updated = await api.cancelJob(jobId);
+      setJob(updated);
+      onChangedRef.current?.();
+      message.success('作业已取消');
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -50,7 +75,7 @@ export function JobLogDrawer({
       onClose={onClose}
       extra={
         job && ['failed', 'queued', 'running'].includes(job.status) ? (
-          <Button danger={job.status === 'running'} onClick={() => jobId && api.cancelJob(jobId).then(setJob)}>
+          <Button danger={job.status === 'running'} loading={cancelling} onClick={cancel}>
             取消作业
           </Button>
         ) : null
