@@ -1,6 +1,7 @@
 import type {
   ApiErrorBody,
   AppSettings,
+  ComponentActionRequest,
   CreateDeployAppRequest,
   CreateJobRequest,
   CreateServerRequest,
@@ -10,10 +11,13 @@ import type {
   DeployAppStatus,
   JobInfo,
   LogEvent,
+  ManagedComponent,
   PackDetail,
   PackSummary,
+  SaveComponentConfigRequest,
   SaveCustomPackRequest,
   ServerInfo,
+  ServerOverview,
   SetupStatus,
   SystemInfo,
   TestServerResult
@@ -113,6 +117,27 @@ export const api = {
   deployAppAction: (id: string, action: string) =>
     request<JobInfo>(`/deploy/apps/${id}/actions`, { method: 'POST', ...body({ action }) }),
   deployAppStatus: (id: string) => request<DeployAppStatus>(`/deploy/apps/${id}/status`),
+
+  components: (serverId = currentServerId()) =>
+    request<ManagedComponent[]>(`/components?serverId=${encodeURIComponent(serverId)}`),
+  component: (key: string, serverId = currentServerId()) =>
+    request<ManagedComponent>(`/components/${encodeURIComponent(key)}?serverId=${encodeURIComponent(serverId)}`),
+  componentVersions: (item: string) =>
+    request<string[]>(`/components/${encodeURIComponent(item)}/versions`),
+  componentAction: (key: string, data: ComponentActionRequest, serverId = currentServerId()) =>
+    request<JobInfo>(`/components/${encodeURIComponent(key)}/actions?serverId=${encodeURIComponent(serverId)}`, {
+      method: 'POST',
+      ...body(data)
+    }),
+  saveComponentConfig: (key: string, data: SaveComponentConfigRequest, serverId = currentServerId()) =>
+    request<{ ok: boolean }>(`/components/${encodeURIComponent(key)}?serverId=${encodeURIComponent(serverId)}`, {
+      method: 'PATCH',
+      ...body(data)
+    }),
+  overview: (serverId = currentServerId()) =>
+    request<ServerOverview>(`/overview?serverId=${encodeURIComponent(serverId)}`),
+  overviewProbe: (serverId = currentServerId()) =>
+    request<JobInfo>(`/overview/probe?serverId=${encodeURIComponent(serverId)}`, { method: 'POST' }),
 
   systemInfo: () => request<SystemInfo>('/system/info'),
   settings: () => request<AppSettings>('/settings'),

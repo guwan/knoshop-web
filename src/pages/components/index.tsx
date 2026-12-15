@@ -1,0 +1,383 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Alert,
+  App,
+  AutoComplete,
+  Button,
+  Descriptions,
+  Drawer,
+  Form,
+  Input,
+  Popconfirm,
+  Select,
+  Space,
+  Table,
+  Tabs,
+  Tag,
+  Typography
+} from 'antd';
+import { PageContainer } from '@ant-design/pro-components';
+import {
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  QuestionCircleOutlined,
+  ReloadOutlined,
+  ToolOutlined
+} from '@ant-design/icons';
+import type {
+  ComponentAction,
+  ComponentCategory,
+  ComponentConfigField,
+  JobInfo,
+  ManagedComponent
+} from '../../types';
+import { api, currentServerId } from '../../services/api';
+import { AppError } from '../../components/AppError';
+import { JobLogDrawer } from '../../components/JobLogDrawer';
+import { ServerSwitcher } from '../../components/ServerSwitcher';
+
+const actionLabels: Record<ComponentAction, string> = {
+  probe: '探测状态',
+  install: '安装',
+  uninstall: '卸载',
+  'switch-version': '切换版本',
+  start: '启动',
+  stop: '停止',
+  restart: '重启',
+  enable: '启用',
+  disable: '禁用',
+  'allow-port': '放行端口',
+  'deny-ip': '封禁 IP',
+  'ban-ip': '封禁 IP',
+  'unban-ip': '解封 IP',
+  'set-option': '设置参数',
+  select: '应用 Shell'
+};
+
+const categoryLabels: Record<ComponentCategory, string> = {
+  runtime: '运行时',
+  service: '系统服务',
+  shell: 'Shell'
+};
+
+const categoryColors: Record<ComponentCategory, string> = {
+  runtime: 'blue',
+  service: 'gold',
+  shell: 'purple'
+};
+
+function stateTag(component: ManagedComponent) {
+  const state = component.state;
+  if (!state) return <Tag icon={<QuestionCircleOutlined />}>未探测</Tag>;
+  if (state.error) return <Tag color="error" icon={<CloseCircleOutlined />}>{state.error}</Tag>;
+  if (state.installed) {
+    return (
+      <Tag color={state.running === false ? 'default' : 'success'} icon={<CheckCircleOutlined />}>
+        {state.running === false ? '已安装·未运行' : '已安装'}
+      </Tag>
+    );
+  }
+  return <Tag>未安装</Tag>;
+}
+
+function fieldControl(field: ComponentConfigField, versions: string[]) {
+  if (field.type === 'select') {
+    return (
+      <Select
+        allowClear
+        placeholder={field.placeholder}
+        options={field.options?.map((option) => ({ value: option.value, label: option.label }))}
+      />
+    );
+  }
+  if (field.key === 'version' && versions.length > 0) {
+    return (
+      <AutoComplete
+        options={versions.map((version) => ({ value: version }))}
+        filterOption={(input, option) => (option?.value ?? '').includes(input)}
+        placeholder={field.placeholder}
+      />
+    );
+  }
+  return <Input placeholder={field.placeholder} />;
+}
+
+export function ComponentsPage() {
+  const { message, modal } = App.useApp();
+  const serverId = currentServerId();
+  const [components, setComponents] = useState<ManagedComponent[]>([]);
+  const [error, setError] = useState<Error>();
+  const [loading, setLoading] = useState(false);
+  const [category, setCategory] = useState<ComponentCategory>('runtime');
+  const [drawerKey, setDrawerKey] = useState<string>();
+  const [versions, setVersions] = useState<string[]>([]);
+  const [jobId, setJobId] = useState<string>();
+  const [jobOpen, setJobOpen] = useState(false);
+  const [form] = Form.useForm<Record<string, string>>();
+
+  const load = useCallback(() => {
+    setLoading(true);
+    setError(undefined);
+    api.components(serverId)
+      .then(setComponents)
+      .catch((caught: unknown) => setError(caught instanceof Error ? caught : new Error(String(caught))))
+      .finally(() => setLoading(false));
+  }, [serverId]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const selected = useMemo(
+    () => components.find((component) => component.key === drawerKey),
+    [components, drawerKey]
+  );
+
+  const openDrawer = (component: ManagedComponent) => {
+    const initial: Record<string, string> = { ...component.config };
+    for (const field of component.configSchema) {
+      if (!initial[field.key] && field.default) initial[field.key] = field.default;
+    }
+    form.setFieldsValue(initial);
+    setDrawerKey(component.key);
+    setVersions([]);
+    if (component.key === 'node' || component.key === 'jdk') {
+      api.componentVersions(component.key)
+        .then(setVersions)
+        .catch(() => setVersions([]));
+    }
+  };
+
+  const runAction = async (component: ManagedComponent, action: ComponentAction) => {
+    try {
+      const needsForm = [
+        'install', 'switch-version', 'allow-port', 'deny-ip', 'ban-ip', 'unban-ip', 'set-option', 'select'
+      ].includes(action);
+      const values = needsForm ? await form.validateFields() : form.getFieldsValue();
+      const params: Record<string, string> = {};
+      switch (action) {
+        case 'install':
+        case 'switch-version':
+          params.version = values.version ?? '';
+          break;
+        case 'allow-port':
+          params.port = values.port ?? '';
+          break;
+        case 'deny-ip':
+        case 'ban-ip':
+        case 'unban-ip':
+          params.ip = values.ip ?? '';
+          if (values.jail) params.jail = values.jail;
+          break;
+        case 'set-option':
+          params.option = values.option ?? '';
+          params.value = values.value ?? '';
+          if (values.jail) params.jail = values.jail;
+          break;
+        case 'select':
+          params.shell = values.shell ?? '';
+          await api.saveComponentConfig(component.key, { config: params }, serverId);
+          break;
+        default:
+          break;
+      }
+      const job: JobInfo = await api.componentAction(component.key, { action, params }, serverId);
+      setJobId(job.id);
+      setJobOpen(true);
+      message.success(`${actionLabels[action]}作业已下发`);
+      window.setTimeout(load, 2500);
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    }
+  };
+
+  const saveConfig = async (component: ManagedComponent) => {
+    try {
+      const values = await form.validateFields();
+      await api.saveComponentConfig(component.key, { config: values }, serverId);
+      message.success('配置已保存');
+      load();
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    }
+  };
+
+  const waitForJob = async (id: string) => {
+    for (let attempt = 0; attempt < 90; attempt += 1) {
+      const job = await api.job(id);
+      if (['succeeded', 'failed', 'cancelled'].includes(job.status)) return job.status;
+      await new Promise((resolve) => window.setTimeout(resolve, 800));
+    }
+    return 'running';
+  };
+
+  // 同一服务器同时只允许 1 个作业，因此逐个等待完成后再下发下一个探测。
+  const probeAll = async () => {
+    const probeable = components.filter((component) => component.capabilities.includes('probe'));
+    try {
+      let done = 0;
+      for (const component of probeable) {
+        const job = await api.componentAction(component.key, { action: 'probe' }, serverId);
+        if (await waitForJob(job.id) === 'succeeded') done += 1;
+      }
+      message.success(`探测完成 ${done}/${probeable.length} 项`);
+      load();
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    }
+  };
+
+  const visible = components.filter((component) => component.category === category);
+  const tabs = (Object.keys(categoryLabels) as ComponentCategory[]).map((key) => ({
+    key,
+    label: `${categoryLabels[key]} (${components.filter((component) => component.category === key).length})`
+  }));
+
+  const primaryActions: ComponentAction[] = [
+    'install',
+    'switch-version',
+    'allow-port',
+    'deny-ip',
+    'ban-ip',
+    'unban-ip',
+    'set-option',
+    'select'
+  ];
+
+  return (
+    <PageContainer
+      header={{
+        title: '组件管理',
+        extra: [
+          <ServerSwitcher key="switcher" compact />,
+          <Button key="refresh" icon={<ReloadOutlined />} onClick={load}>刷新</Button>,
+          <Button key="probe" type="primary" icon={<ToolOutlined />} onClick={probeAll}>全部探测</Button>
+        ]
+      }}
+      subTitle={`当前节点 ${serverId === 'local' ? '本机' : serverId.slice(0, 8)} · 统一管理已安装应用与系统服务`}
+      content="运行时与系统服务共用同一套契约；安装/卸载/配置经作业管道执行，可查看实时日志与审计。"
+    >
+      <AppError error={error} onRetry={load} />
+      <Alert
+        type="info"
+        showIcon
+        style={{ marginBottom: 16 }}
+        message="Shell 与作业解释器"
+        description="Shell 配置按服务器保存；管理组件脚本支持 bash/sh/dash/zsh，fish 自动回退 sh。内置服务包与应用部署脚本固定使用 bash 以保证兼容。"
+      />
+      <Tabs
+        activeKey={category}
+        onChange={(key) => setCategory(key as ComponentCategory)}
+        items={tabs.map((tab) => ({
+          key: tab.key,
+          label: tab.label,
+          children: (
+            <Table<ManagedComponent>
+              rowKey="key"
+              loading={loading}
+              dataSource={visible}
+              columns={[
+                { title: '组件', dataIndex: 'name', key: 'name', width: 180, render: (_: string, row) => (
+                  <Space orientation="vertical" size={0}>
+                    <Typography.Text strong>{row.name}</Typography.Text>
+                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>{row.key}</Typography.Text>
+                  </Space>
+                ) },
+                { title: '状态', key: 'status', width: 150, render: (_: unknown, row) => stateTag(row) },
+                { title: '版本', key: 'version', width: 180, render: (_: unknown, row) => row.state?.version ?? '—' },
+                { title: '详情', key: 'detail', render: (_: unknown, row) => row.state?.detail || row.state?.path || '—' },
+                {
+                  title: '操作',
+                  key: 'actions',
+                  width: 170,
+                  render: (_: unknown, row) => (
+                    <Space size={4} wrap>
+                      <Button type="link" size="small" onClick={() => openDrawer(row)}>管理</Button>
+                      {row.capabilities.includes('uninstall') && row.state?.installed ? (
+                        <Popconfirm title={`确认卸载 ${row.name}？`} onConfirm={() => runAction(row, 'uninstall')}>
+                          <Button type="link" size="small" danger>卸载</Button>
+                        </Popconfirm>
+                      ) : null}
+                    </Space>
+                  )
+                }
+              ]}
+              pagination={false}
+              scroll={{ x: 860 }}
+            />
+          )
+        }))}
+      />
+
+      <Drawer
+        title={selected ? `${selected.name} · 管理` : '组件管理'}
+        width={620}
+        open={Boolean(selected)}
+        onClose={() => setDrawerKey(undefined)}
+        extra={selected?.capabilities.includes('probe') ? (
+          <Button icon={<ReloadOutlined />} onClick={() => runAction(selected, 'probe')}>探测</Button>
+        ) : null}
+      >
+        {selected ? (
+          <Space orientation="vertical" size={16} style={{ width: '100%' }}>
+            <Descriptions column={1} size="small" bordered>
+              <Descriptions.Item label="组件标识">{selected.key}</Descriptions.Item>
+              <Descriptions.Item label="说明">{selected.description}</Descriptions.Item>
+              <Descriptions.Item label="当前状态">{stateTag(selected)}</Descriptions.Item>
+              <Descriptions.Item label="版本 / 路径">
+                {selected.state?.version || '—'} {selected.state?.path ? `/ ${selected.state.path}` : ''}
+              </Descriptions.Item>
+              <Descriptions.Item label="上次探测">{selected.state?.checkedAt ? new Date(selected.state.checkedAt).toLocaleString() : '—'}</Descriptions.Item>
+            </Descriptions>
+
+            {selected.configSchema.length > 0 ? (
+              <Form form={form} layout="vertical" size="small">
+                {selected.configSchema.map((field) => (
+                  <Form.Item
+                    key={field.key}
+                    name={field.key}
+                    label={field.label}
+                    rules={field.required ? [{ required: true, message: `请填写${field.label}` }] : []}
+                    extra={field.help}
+                  >
+                    {fieldControl(field, versions)}
+                  </Form.Item>
+                ))}
+                <Button onClick={() => saveConfig(selected)}>仅保存配置</Button>
+              </Form>
+            ) : (
+              <Typography.Text type="secondary">该组件没有可配置参数。</Typography.Text>
+            )}
+
+            <Space orientation="vertical" size={8} style={{ width: '100%' }}>
+              <Typography.Text strong>可用操作</Typography.Text>
+              <Space wrap>
+                {selected.capabilities
+                  .filter((action) => action !== 'probe' && !primaryActions.includes(action) && action !== 'uninstall')
+                  .map((action) => (
+                    <Button key={action} onClick={() => runAction(selected, action)}>{actionLabels[action]}</Button>
+                  ))}
+                {primaryActions
+                  .filter((action) => selected.capabilities.includes(action))
+                  .map((action) => (
+                    <Button
+                      key={action}
+                      type={action === 'select' || action === 'install' ? 'primary' : 'default'}
+                      danger={action === 'uninstall'}
+                      onClick={() => runAction(selected, action)}
+                    >
+                      {actionLabels[action]}
+                    </Button>
+                  ))}
+              </Space>
+            </Space>
+          </Space>
+        ) : null}
+      </Drawer>
+
+      <JobLogDrawer
+        jobId={jobId}
+        open={jobOpen}
+        onClose={() => { setJobOpen(false); load(); }}
+      />
+    </PageContainer>
+  );
+}

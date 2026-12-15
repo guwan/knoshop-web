@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, Col, Empty, Row, Space, Statistic, Tag, Typography } from 'antd';
+import { Button, Card, Col, Descriptions, Empty, Row, Space, Statistic, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
 import {
   AppstoreOutlined,
@@ -10,8 +10,9 @@ import {
   PlusOutlined,
   UnorderedListOutlined
 } from '@ant-design/icons';
-import type { JobInfo, JobStatus, ServerInfo, SystemInfo } from '../../types';
+import type { JobInfo, JobStatus, ServerInfo, ServerOverview, SystemInfo } from '../../types';
 import { api, currentServerId, setCurrentServerId } from '../../services/api';
+import { JobLogDrawer } from '../../components/JobLogDrawer';
 import { ServerSwitcher } from '../../components/ServerSwitcher';
 
 const statusLabel: Record<JobStatus, string> = {
@@ -37,6 +38,13 @@ export function DashboardPage() {
   const [jobs, setJobs] = useState<JobInfo[]>([]);
   const [jobStats, setJobStats] = useState({ total: 0, failed: 0 });
   const [current, setCurrent] = useState(currentServerId());
+  const [overview, setOverview] = useState<ServerOverview>();
+  const [probeJob, setProbeJob] = useState<string>();
+  const [probeOpen, setProbeOpen] = useState(false);
+
+  const loadOverview = (serverId: string) => {
+    api.overview(serverId).then(setOverview).catch(() => undefined);
+  };
 
   useEffect(() => {
     api.systemInfo().then(setSystem).catch(() => undefined);
@@ -45,11 +53,35 @@ export function DashboardPage() {
       setJobs(list.slice(0, 6));
       setJobStats({ total: list.length, failed: list.filter((job) => job.status === 'failed').length });
     }).catch(() => undefined);
-  }, []);
+    loadOverview(current);
+    const onServerChange = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      setCurrent(id);
+      loadOverview(id);
+    };
+    window.addEventListener('knoshop:server-changed', onServerChange);
+    return () => window.removeEventListener('knoshop:server-changed', onServerChange);
+  }, [current]);
+
+  const refreshMetrics = async () => {
+    try {
+      const job = await api.overviewProbe(current);
+      setProbeJob(job.id);
+      setProbeOpen(true);
+    } catch {
+      // 概况卡片保留上次缓存数据
+    }
+  };
+
+  const uptime = overview?.uptimeSeconds ?? 0;
+  const uptimeText = uptime >= 86400
+    ? `${Math.floor(uptime / 86400)} 天 ${Math.floor((uptime % 86400) / 3600)} 小时`
+    : `${Math.floor(uptime / 3600)} 小时 ${Math.floor((uptime % 3600) / 60)} 分`;
 
   const online = servers.filter((server) => server.status === 'online').length;
   const shortcuts = [
     { title: '安装服务包', desc: '从市场选择版本并下发', icon: <AppstoreOutlined />, to: '/marketplace' },
+    { title: '管理已安装组件', desc: 'Node/JDK 版本、防火墙与 Fail2Ban', icon: <AppstoreOutlined />, to: '/components' },
     { title: '添加服务器', desc: '接入本机或 SSH 目标机', icon: <PlusOutlined />, to: '/servers' },
     { title: '查看作业日志', desc: '跟踪执行步骤与错误', icon: <UnorderedListOutlined />, to: '/jobs' }
   ];
@@ -74,6 +106,45 @@ export function DashboardPage() {
           当前节点 {system?.hostname ?? '—'} · knoshop {system?.knoshopVersion ?? '—'} · {system ? `${system.family} ${system.version} / ${system.arch}` : '系统信息加载中'}
         </p>
       </div>
+
+      <Card
+        title={`服务器概况 · ${current === 'local' ? '本机' : current.slice(0, 8)}`}
+        extra={
+          <Space>
+            {overview?.stale ? <Tag color="warning">尚未采集指标</Tag> : null}
+            <Button size="small" onClick={refreshMetrics}>刷新指标</Button>
+          </Space>
+        }
+        style={{ marginBottom: 16 }}
+      >
+        <Descriptions column={{ xs: 1, sm: 2, lg: 4 }} size="small">
+          <Descriptions.Item label="主机名">{overview?.hostname || '—'}</Descriptions.Item>
+          <Descriptions.Item label="操作系统">
+            {overview ? `${overview.os.family} ${overview.os.version} / ${overview.os.arch}` : '—'}
+          </Descriptions.Item>
+          <Descriptions.Item label="Shell">{overview?.shell || '—'}</Descriptions.Item>
+          <Descriptions.Item label="运行时长">{uptime ? uptimeText : '—'}</Descriptions.Item>
+          <Descriptions.Item label="负载 (1 分钟)">{overview?.load1 ?? '—'}</Descriptions.Item>
+          <Descriptions.Item label="内存">
+            {overview?.memUsedMb != null && overview?.memTotalMb != null
+              ? `${overview.memUsedMb} / ${overview.memTotalMb} MB`
+              : '—'}
+          </Descriptions.Item>
+          <Descriptions.Item label="根分区磁盘">
+            {overview?.diskUsedGb != null && overview?.diskTotalGb != null
+              ? `${overview.diskUsedGb} / ${overview.diskTotalGb} GB`
+              : '—'}
+          </Descriptions.Item>
+          <Descriptions.Item label="已安装组件">
+            {overview ? `${overview.installedCount} / ${overview.componentCount}` : '—'}
+          </Descriptions.Item>
+        </Descriptions>
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          {overview?.checkedAt
+            ? `指标采集于 ${new Date(overview.checkedAt).toLocaleString()}`
+            : '点击“刷新指标”采集 CPU 负载、内存、磁盘与运行时长'}
+        </Typography.Text>
+      </Card>
 
       <Row gutter={[16, 16]}>
         <Col xs={24} sm={12} lg={6}>
@@ -172,6 +243,12 @@ export function DashboardPage() {
           </Card>
         </Col>
       </Row>
+
+      <JobLogDrawer
+        jobId={probeJob}
+        open={probeOpen}
+        onClose={() => { setProbeOpen(false); loadOverview(current); }}
+      />
     </PageContainer>
   );
 }

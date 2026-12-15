@@ -55,10 +55,8 @@ a { color: var(--app-brand); }
 .app-content-shell .ant-table-cell .ant-btn-link { padding-inline: 4px; }
 .app-content-shell .ant-btn { font-weight: 500; }
 
-.app-brand-mark {
-  display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 10px;
-  color: #fff; font-weight: 700; font-size: 17px; line-height: 1; letter-spacing: -0.02em;
-  background: linear-gradient(135deg, var(--app-brand), #60a5fa);
+.app-brand-logo {
+  display: block; flex: none; width: 32px; height: 32px; border-radius: 10px;
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
 }
 .app-user-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 10px; }

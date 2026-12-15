@@ -9,6 +9,7 @@ import {
   DashboardOutlined,
   LogoutOutlined,
   SettingOutlined,
+  ToolOutlined,
   UnorderedListOutlined,
   UserOutlined
 } from '@ant-design/icons';
@@ -20,6 +21,7 @@ const menuItems = [
   { path: '/marketplace', name: '服务包市场', icon: <AppstoreOutlined /> },
   { path: '/jobs', name: '作业中心', icon: <UnorderedListOutlined /> },
   { path: '/deploy', name: '应用部署', icon: <CloudUploadOutlined /> },
+  { path: '/components', name: '组件管理', icon: <ToolOutlined /> },
   { path: '/servers', name: '服务器管理', icon: <ClusterOutlined /> },
   { path: '/settings', name: '系统设置', icon: <SettingOutlined /> }
 ];
@@ -37,7 +39,7 @@ export function AppLayout() {
         layout="mix"
         fixedHeader
         fixSiderbar
-        logo={<span className="app-brand-mark">K</span>}
+        logo={<img src="/favicon.svg" alt="knoshop" className="app-brand-logo" />}
         location={{ pathname: location.pathname }}
         collapsed={collapsed}
         onCollapse={setCollapsed}
