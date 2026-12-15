@@ -320,7 +320,7 @@ export function DeployPage() {
                     children: (
                       <>
                         <Space size={16} style={{ display: 'flex' }}>
-                          <Form.Item name="jdkVersion" label="JDK 版本" style={{ width: 140 }} extra="留空用目标机 java；指定后目标机缺失会自动安装 Temurin">
+                          <Form.Item name="jdkVersion" label="JDK 版本" style={{ width: 140 }}>
                             <Input placeholder="如 21 / 26" />
                           </Form.Item>
                           <Form.Item name="gradleMirror" label="Gradle 发行版镜像" style={{ width: 180 }}>
@@ -330,6 +330,9 @@ export function DeployPage() {
                             <Select allowClear placeholder="默认 Maven Central" options={javaRepoMirrorOptions} />
                           </Form.Item>
                         </Space>
+                        <Typography.Paragraph type="secondary" style={{ marginBottom: 0, fontSize: 12 }}>
+                          JDK 版本留空用目标机 java；指定后若目标机缺失会自动安装对应版本 Temurin（JAVA_HOME 引用）。镜像仅对 Gradle/Maven 构建生效。
+                        </Typography.Paragraph>
                       </>
                     )
                   }]}
@@ -359,17 +362,20 @@ export function DeployPage() {
                     label: '更多配置（Node / 包管理器版本与镜像）',
                     children: (
                       <>
-                        <Space size={16} style={{ display: 'flex' }}>
-                          <Form.Item name="nodeVersion" label="Node 版本" style={{ width: 160 }} extra="留空用目标机 node；指定后目标机缺失会自动安装">
+                        <Space size={16} style={{ display: 'flex' }} wrap>
+                          <Form.Item name="nodeVersion" label="Node 版本" style={{ width: 160 }}>
                             <Input placeholder="如 22.14.0" />
                           </Form.Item>
-                          <Form.Item name="pkgVersion" label="pnpm/yarn 版本" style={{ width: 160 }} extra="留空用目标机已有版本；缺失自动通过 npm 安装">
+                          <Form.Item name="pkgVersion" label="pnpm/yarn 版本" style={{ width: 160 }}>
                             <Input placeholder="如 10.12.1" />
                           </Form.Item>
                           <Form.Item name="npmRegistryMirror" label="npm registry 镜像" style={{ width: 200 }}>
                             <Select allowClear placeholder="默认 npm 官方源" options={npmRegistryMirrorOptions} />
                           </Form.Item>
                         </Space>
+                        <Typography.Paragraph type="secondary" style={{ marginBottom: 0, fontSize: 12 }}>
+                          版本留空用目标机已有；缺失时自动安装（Node 经 PATH 前置引用，pnpm/yarn 经 npm -g 安装）。npm 镜像对包管理器与项目依赖安装同时生效。
+                        </Typography.Paragraph>
                       </>
                     )
                   }]}
