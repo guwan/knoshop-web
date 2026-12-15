@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { App, AutoComplete, Button, Card, Col, Empty, Form, Input, List, Modal, Popconfirm, Row, Space, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
 import { CopyOutlined, SearchOutlined } from '@ant-design/icons';
-import type { PackDetail, PackSummary, ResolvedItem } from '../../types';
+import type { JobInfo, PackDetail, PackSummary, ResolvedItem } from '../../types';
 import { api, currentServerId } from '../../services/api';
 import { AppError } from '../../components/AppError';
 import { ServerSwitcher } from '../../components/ServerSwitcher';
@@ -43,6 +43,25 @@ export function MarketplacePage() {
     api.packs(server).then(setPacks).catch(setError).finally(() => setLoading(false));
   };
   useEffect(load, [server]);
+
+  // 当前目标机的服务包安装状态：进行中 → “安装中”；最近一次成功 → “已安装”（含时间）。
+  const [jobs, setJobs] = useState<JobInfo[]>([]);
+  const installState = useMemo(() => {
+    const byPack = new Map<string, { running: boolean; succeededAt?: string }>();
+    for (const job of jobs) {
+      if (job.serverId !== server) continue;
+      const entry = byPack.get(job.packCode) ?? { running: false };
+      if (['queued', 'running'].includes(job.status)) entry.running = true;
+      if (job.status === 'succeeded' && (!entry.succeededAt || job.createdAt > entry.succeededAt)) {
+        entry.succeededAt = job.createdAt;
+      }
+      byPack.set(job.packCode, entry);
+    }
+    return byPack;
+  }, [jobs, server]);
+  useEffect(() => {
+    api.jobs().then(setJobs).catch(() => undefined);
+  }, [server]);
 
   const openCopy = async (pack: PackSummary) => {
     try {
@@ -144,7 +163,19 @@ export function MarketplacePage() {
         {visiblePacks.map((pack) => (
           <Col xs={24} md={12} lg={8} key={pack.code}>
             <Card
-              title={<Space><span>{pack.name}</span><Tag color="blue">{pack.code}</Tag>{pack.custom ? <Tag color="purple">自定义</Tag> : null}</Space>}
+              title={(
+                <Space wrap size={4}>
+                  <span>{pack.name}</span>
+                  <Tag color="blue">{pack.code}</Tag>
+                  {pack.custom ? <Tag color="purple">自定义</Tag> : null}
+                  {installState.get(pack.code)?.running ? <Tag color="processing">安装中</Tag> : null}
+                  {!installState.get(pack.code)?.running && installState.get(pack.code)?.succeededAt ? (
+                    <Tag color="success" title={new Date(installState.get(pack.code)!.succeededAt!).toLocaleString()}>
+                      已安装
+                    </Tag>
+                  ) : null}
+                </Space>
+              )}
               extra={
                 <Space size={0}>
                   <Button

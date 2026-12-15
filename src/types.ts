@@ -227,9 +227,10 @@ export interface AppSettings {
   catalog: { baseUrl: string; timeoutMs: number; cacheTtlSeconds: number; offlineFallback: boolean };
   scripts: { baseUrl: string; ref: string; verifySha256: boolean };
   security: { sessionTtlHours: number; loginRateLimit: string; allowRemoteWithoutTls: boolean };
+  notify: { webhookUrl: string; webhookKind: string };
 }
 
-export type DeployProjectType = 'backend' | 'kotlin' | 'frontend';
+export type DeployProjectType = 'backend' | 'kotlin' | 'go' | 'python' | 'frontend';
 export type DeployAction = 'deploy' | 'start' | 'stop' | 'restart' | 'nginx';
 export type DeployMirrorChoice = 'official' | 'tencent' | 'aliyun' | 'npmmirror';
 
@@ -357,6 +358,15 @@ export interface ManagedComponent {
   state?: ComponentState;
 }
 
+export interface ComponentUpdateCheck {
+  key: string;
+  installedVersion?: string;
+  latestVersion?: string;
+  upToDate?: boolean;
+  source: string;
+  note?: string;
+}
+
 export interface ComponentActionRequest {
   action: ComponentAction;
   params?: Record<string, string>;
@@ -366,7 +376,17 @@ export interface SaveComponentConfigRequest {
   config: Record<string, string>;
 }
 
+export interface OverviewTrendPoint {
+  ts: string;
+  load1?: number;
+  memUsedMb?: number;
+  memTotalMb?: number;
+  diskUsedGb?: number;
+  diskTotalGb?: number;
+}
+
 export interface ServerOverview {
+
   serverId: string;
   hostname: string;
   os: OsFingerprint;

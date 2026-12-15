@@ -22,12 +22,15 @@ import {
   CloseCircleOutlined,
   QuestionCircleOutlined,
   ReloadOutlined,
-  ToolOutlined
+  SyncOutlined,
+  ToolOutlined,
+  ArrowUpOutlined
 } from '@ant-design/icons';
 import type {
   ComponentAction,
   ComponentCategory,
   ComponentConfigField,
+  ComponentUpdateCheck,
   JobInfo,
   ManagedComponent
 } from '../../types';
@@ -111,6 +114,8 @@ export function ComponentsPage() {
   const [category, setCategory] = useState<ComponentCategory>('runtime');
   const [drawerKey, setDrawerKey] = useState<string>();
   const [versions, setVersions] = useState<string[]>([]);
+  const [updateCheck, setUpdateCheck] = useState<ComponentUpdateCheck>();
+  const [checking, setChecking] = useState(false);
   const [jobId, setJobId] = useState<string>();
   const [jobOpen, setJobOpen] = useState(false);
   const [form] = Form.useForm<Record<string, string>>();
@@ -139,11 +144,39 @@ export function ComponentsPage() {
     form.setFieldsValue(initial);
     setDrawerKey(component.key);
     setVersions([]);
+    setUpdateCheck(undefined);
     if (component.key === 'node' || component.key === 'jdk') {
       api.componentVersions(component.key)
         .then(setVersions)
         .catch(() => setVersions([]));
     }
+  };
+
+  const runUpdateCheck = (component: ManagedComponent) => {
+    setChecking(true);
+    api.checkComponentUpdate(component.key, serverId)
+      .then((result) => {
+        setUpdateCheck(result);
+        if (result.upToDate === undefined) {
+          message.info(result.note || '无法比较版本');
+        } else if (result.upToDate) {
+          message.success(`${component.name} 已是最新版本`);
+        } else {
+          message.warning(`${component.name} 有新版本 ${result.latestVersion}`);
+        }
+      })
+      .catch((caught: unknown) => {
+        message.error(caught instanceof Error ? caught.message : String(caught));
+        setUpdateCheck(undefined);
+      })
+      .finally(() => setChecking(false));
+  };
+
+  // 用检查结果中的最新版本回填表单并下发安装/切换作业。
+  const upgradeTo = (component: ManagedComponent, version: string) => {
+    form.setFieldsValue({ version });
+    const action: ComponentAction = component.state?.installed ? 'switch-version' : 'install';
+    runAction(component, action);
   };
 
   const runAction = async (component: ManagedComponent, action: ComponentAction) => {
@@ -312,9 +345,20 @@ export function ComponentsPage() {
         width={620}
         open={Boolean(selected)}
         onClose={() => setDrawerKey(undefined)}
-        extra={selected?.capabilities.includes('probe') ? (
-          <Button icon={<ReloadOutlined />} onClick={() => runAction(selected, 'probe')}>探测</Button>
-        ) : null}
+        extra={(
+          <Space size={4}>
+            {selected?.capabilities.includes('probe') ? (
+              <Button icon={<ReloadOutlined />} onClick={() => runAction(selected, 'probe')}>探测</Button>
+            ) : null}
+            <Button
+              icon={<SyncOutlined spin={checking} />}
+              loading={checking}
+              onClick={() => { if (selected) runUpdateCheck(selected); }}
+            >
+              检查更新
+            </Button>
+          </Space>
+        )}
       >
         {selected ? (
           <Space orientation="vertical" size={16} style={{ width: '100%' }}>
@@ -326,6 +370,40 @@ export function ComponentsPage() {
                 {selected.state?.version || '—'} {selected.state?.path ? `/ ${selected.state.path}` : ''}
               </Descriptions.Item>
               <Descriptions.Item label="上次探测">{selected.state?.checkedAt ? new Date(selected.state.checkedAt).toLocaleString() : '—'}</Descriptions.Item>
+              <Descriptions.Item label="更新检查">
+                {updateCheck ? (
+                  <Space size={8} wrap>
+                    {updateCheck.upToDate === true ? (
+                      <Tag color="success" icon={<CheckCircleOutlined />}>已最新{updateCheck.latestVersion ? `（${updateCheck.latestVersion}）` : ''}</Tag>
+                    ) : updateCheck.upToDate === false ? (
+                      <>
+                        <Tag color="warning" icon={<ArrowUpOutlined />}>
+                          可升级到 {updateCheck.latestVersion}
+                        </Tag>
+                        {selected.capabilities.includes('install') || selected.capabilities.includes('switch-version') ? (
+                          <Button
+                            type="primary"
+                            size="small"
+                            icon={<ArrowUpOutlined />}
+                            onClick={() => upgradeTo(selected, updateCheck.latestVersion ?? '')}
+                          >
+                            升级
+                          </Button>
+                        ) : null}
+                      </>
+                    ) : (
+                      <Typography.Text type="secondary">{updateCheck.note || '无法比较版本'}</Typography.Text>
+                    )}
+                    {updateCheck.installedVersion ? (
+                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                        已装 {updateCheck.installedVersion}
+                      </Typography.Text>
+                    ) : null}
+                  </Space>
+                ) : (
+                  <Typography.Text type="secondary">点击右上角「检查更新」比对官方最新版本</Typography.Text>
+                )}
+              </Descriptions.Item>
             </Descriptions>
 
             {(selected.configSchema ?? []).length > 0 ? (

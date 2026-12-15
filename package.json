@@ -15,6 +15,8 @@
     "@ant-design/icons": "6.3.4",
     "@ant-design/pro-components": "3.1.16-0",
     "@tanstack/react-query": "^5.108.4",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
     "antd": "^6.7.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

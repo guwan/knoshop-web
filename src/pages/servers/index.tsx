@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { App, Button, Empty, Form, Input, InputNumber, Modal, Select, Space, Table, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
-import { SearchOutlined, CopyOutlined } from '@ant-design/icons';
+import { SearchOutlined, CopyOutlined, CodeOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import type { CreateServerRequest, ServerInfo, TestServerResult } from '../../types';
 import { api } from '../../services/api';
 import { AppError } from '../../components/AppError';
+import { TerminalDrawer } from '../../components/TerminalDrawer';
 
 export function ServersPage() {
   const { message, modal } = App.useApp();
@@ -15,6 +16,7 @@ export function ServersPage() {
   const [kindFilter, setKindFilter] = useState<'all' | 'local' | 'ssh'>('all');
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<ServerInfo>();
+  const [terminal, setTerminal] = useState<ServerInfo>();
   const [form] = Form.useForm<CreateServerRequest>();
 
   const load = () => {
@@ -59,6 +61,7 @@ export function ServersPage() {
       title: '操作', key: 'actions',
       render: (_: unknown, row) => (
         <Space size={0}>
+          <Button type="link" icon={<CodeOutlined />} onClick={() => setTerminal(row)}>终端</Button>
           {row.kind !== 'local' ? <Button type="link" onClick={() => edit(row)}>编辑</Button> : null}
           <Button type="link" onClick={async () => {
             try {
@@ -180,6 +183,8 @@ export function ServersPage() {
             <Form.Item name="hostKeyFp" label="Host Key 指纹"><Input placeholder="SHA256:..." /></Form.Item>
           </Form>
         </Modal>
+
+        <TerminalDrawer server={terminal} open={Boolean(terminal)} onClose={() => setTerminal(undefined)} />
       </Space>
     </PageContainer>
   );

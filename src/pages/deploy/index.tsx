@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import { App, Button, Collapse, Empty, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, Tag, Typography } from 'antd';
+import { App, Button, Collapse, Drawer, Empty, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Switch, Table, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
-import { CloudUploadOutlined, CopyOutlined } from '@ant-design/icons';
+import { CloudUploadOutlined, CopyOutlined, FileTextOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import type { CreateDeployAppRequest, DeployAppInfo, DeployMirrorChoice, DeployProjectType, ServerInfo } from '../../types';
 import { api } from '../../services/api';
 import { AppError } from '../../components/AppError';
 import { JobLogDrawer } from '../../components/JobLogDrawer';
 
-const typeLabel: Record<DeployProjectType, string> = { backend: 'Java 后端', kotlin: 'Kotlin 后端', frontend: 'Node 前端' };
+const typeLabel: Record<DeployProjectType, string> = { backend: 'Java 后端', kotlin: 'Kotlin 后端', go: 'Go 服务', python: 'Python 服务', frontend: 'Node 前端' };
 const isServerSide = (type: DeployProjectType) => type !== 'frontend';
+const isJavaType = (type: DeployProjectType) => type === 'backend' || type === 'kotlin';
 
 const gradleMirrorOptions = [
   { value: 'official', label: 'Gradle 官网' },
@@ -36,6 +37,10 @@ export function DeployPage() {
   const [editing, setEditing] = useState<DeployAppInfo>();
   const [projectType, setProjectType] = useState<DeployProjectType>('backend');
   const [logJobId, setLogJobId] = useState<string>();
+  const [logApp, setLogApp] = useState<DeployAppInfo>();
+  const [logContent, setLogContent] = useState<string>('');
+  const [logFile, setLogFile] = useState<string>('');
+  const [autoRefresh, setAutoRefresh] = useState(true);
   const [autoPath, setAutoPath] = useState(true);
   const [form] = Form.useForm<CreateDeployAppRequest>();
   const appName = Form.useWatch('name', form);
@@ -85,7 +90,7 @@ export function DeployPage() {
         projectType: type,
         serverId: 'local',
         gitBranch: 'main',
-        codePath: type === 'backend' ? '/data/codes/backend' : '/data/codes/frontend',
+        codePath: isServerSide(type) ? '/data/codes/backend' : '/data/codes/frontend',
         appHome: '/app',
         logPath: '/var/backend/logs',
         springProfile: 'prod',
@@ -125,6 +130,20 @@ export function DeployPage() {
       message.error(caught instanceof Error ? caught.message : String(caught));
     }
   };
+
+  const fetchAppLog = useCallback((app: DeployAppInfo) => {
+    api.deployAppLogs(app.id, 400)
+      .then((result) => { setLogFile(result.logFile); setLogContent(result.content); })
+      .catch((caught: unknown) => setLogContent(caught instanceof Error ? caught.message : String(caught)));
+  }, []);
+
+  // 抽屉打开期间自动轮询最新日志
+  useEffect(() => {
+    if (!logApp || !autoRefresh) return;
+    fetchAppLog(logApp);
+    const timer = setInterval(() => fetchAppLog(logApp), 3000);
+    return () => clearInterval(timer);
+  }, [logApp, autoRefresh, fetchAppLog]);
 
   const serverName = (serverId: string) => servers.find((server) => server.id === serverId)?.name ?? serverId;
 
@@ -168,6 +187,14 @@ export function DeployPage() {
               <Button type="link" size="small" onClick={() => runAction(row, 'start')}>启动</Button>
               <Button type="link" size="small" danger onClick={() => runAction(row, 'stop')}>停止</Button>
               <Button type="link" size="small" onClick={() => runAction(row, 'restart')}>重启</Button>
+              <Button
+                type="link"
+                size="small"
+                icon={<FileTextOutlined />}
+                onClick={() => { setLogApp(row); setLogContent(''); }}
+              >
+                日志
+              </Button>
             </>
           ) : null}
           <Button type="link" size="small" onClick={() => runAction(row, 'nginx')}>配置 Nginx</Button>
@@ -228,6 +255,40 @@ export function DeployPage() {
           onChanged={load}
         />
 
+        <Drawer
+          title={logApp ? `应用日志 · ${logApp.name}` : '应用日志'}
+          width={880}
+          open={Boolean(logApp)}
+          onClose={() => setLogApp(undefined)}
+          extra={(
+            <Space size={4}>
+              <Button icon={<ReloadOutlined />} onClick={() => logApp && fetchAppLog(logApp)}>刷新</Button>
+              <span style={{ fontSize: 12 }}>
+                <Switch
+                  size="small"
+                  checked={autoRefresh}
+                  onChange={setAutoRefresh}
+                  checkedChildren="自动"
+                  unCheckedChildren="手动"
+                />
+              </span>
+            </Space>
+          )}
+        >
+          <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginTop: 0 }}>
+            <Typography.Text code>{logFile || '…'}</Typography.Text>（tail 最近 400 行）
+          </Typography.Paragraph>
+          <pre
+            style={{
+              background: '#101828', color: '#d5f5e3', borderRadius: 8,
+              padding: 12, fontSize: 12, lineHeight: 1.6,
+              maxHeight: '62vh', overflow: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-all'
+            }}
+          >
+            {logContent || '暂无日志内容'}
+          </pre>
+        </Drawer>
+
         <Modal
           title={editing ? `编辑部署应用：${editing.name}` : '新建部署应用'}
           open={open}
@@ -255,6 +316,8 @@ export function DeployPage() {
                   options={[
                     { value: 'backend', label: 'Java 后端' },
                     { value: 'kotlin', label: 'Kotlin 后端' },
+                    { value: 'go', label: 'Go 服务' },
+                    { value: 'python', label: 'Python 服务' },
                     { value: 'frontend', label: 'Node 前端' }
                   ]}
                 />
@@ -276,7 +339,7 @@ export function DeployPage() {
                 <Input placeholder="/data/codes/backend" />
               </Form.Item>
             </Space>
-            <Form.Item name="appHome" label={projectType === 'backend' || projectType === 'kotlin' ? '应用部署目录' : '部署目录（Nginx root）'} rules={[{ required: true }]}>
+            <Form.Item name="appHome" label={isServerSide(projectType) ? '应用部署目录' : '部署目录（Nginx root）'} rules={[{ required: true }]}>
               <Input placeholder="/app" />
             </Form.Item>
             <Form.Item name="domain" label="域名 / IP（Nginx server_name，留空匹配所有）">
@@ -285,28 +348,66 @@ export function DeployPage() {
 
             {isServerSide(projectType) ? (
               <>
-                <Space size={16} style={{ display: 'flex' }}>
-                  <Form.Item name="logPath" label="日志目录" style={{ flex: 1 }}>
-                    <Input placeholder="/var/backend/logs" />
-                  </Form.Item>
-                  <Form.Item name="springProfile" label="Spring 运行环境" style={{ width: 200 }}>
-                    <Input placeholder="prod" />
-                  </Form.Item>
-                </Space>
-                <Form.Item name="appConfigFile" label="外部配置文件路径（可选，application-secret.yml 等，不进 Git）">
-                  <Input placeholder="/app/your-app/application-secret.yml" />
+                <Form.Item name="logPath" label="日志目录" style={{ maxWidth: 420 }}>
+                  <Input placeholder="/var/backend/logs" />
                 </Form.Item>
-                <Space size={16} style={{ display: 'flex' }}>
-                  <Form.Item name="jvmXms" label="JVM 初始堆" style={{ width: 140 }}>
-                    <Input placeholder="留空用 JVM 默认" />
-                  </Form.Item>
-                  <Form.Item name="jvmXmx" label="JVM 最大堆" style={{ width: 140 }}>
-                    <Input placeholder="留空用 JVM 默认" />
-                  </Form.Item>
-                  <Form.Item name="javaHome" label="JAVA_HOME（可选）" style={{ flex: 1 }}>
-                    <Input placeholder="/usr/lib/jvm/temurin-21" />
-                  </Form.Item>
-                </Space>
+                {isJavaType(projectType) ? (
+                  <>
+                    <Space size={16} style={{ display: 'flex' }}>
+                      <Form.Item name="springProfile" label="Spring 运行环境" style={{ width: 200 }}>
+                        <Input placeholder="prod" />
+                      </Form.Item>
+                      <Form.Item name="appConfigFile" label="外部配置文件路径（可选，application-secret.yml 等，不进 Git）" style={{ flex: 1 }}>
+                        <Input placeholder="/app/your-app/application-secret.yml" />
+                      </Form.Item>
+                    </Space>
+                    <Space size={16} style={{ display: 'flex' }}>
+                      <Form.Item name="jvmXms" label="JVM 初始堆" style={{ width: 140 }}>
+                        <Input placeholder="留空用 JVM 默认" />
+                      </Form.Item>
+                      <Form.Item name="jvmXmx" label="JVM 最大堆" style={{ width: 140 }}>
+                        <Input placeholder="留空用 JVM 默认" />
+                      </Form.Item>
+                      <Form.Item name="javaHome" label="JAVA_HOME（可选）" style={{ flex: 1 }}>
+                        <Input placeholder="/usr/lib/jvm/temurin-21" />
+                      </Form.Item>
+                    </Space>
+                    <Form.Item name="jvmExtraOpts" label="JVM 额外参数">
+                      <Input placeholder="-XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError" />
+                    </Form.Item>
+                    <Collapse
+                      ghost
+                      items={[{
+                        key: 'more',
+                        label: '更多配置（JDK 版本与构建镜像）',
+                        children: (
+                          <>
+                            <Space size={16} style={{ display: 'flex' }}>
+                              <Form.Item name="jdkVersion" label="JDK 版本" style={{ width: 140 }}>
+                                <Input placeholder="如 21 / 26" />
+                              </Form.Item>
+                              <Form.Item name="gradleMirror" label="Gradle 发行版镜像" style={{ width: 180 }}>
+                                <Select allowClear placeholder="默认官网" options={gradleMirrorOptions} />
+                              </Form.Item>
+                              <Form.Item name="javaRepoMirror" label="依赖仓库镜像" style={{ width: 200 }}>
+                                <Select allowClear placeholder="默认 Maven Central" options={javaRepoMirrorOptions} />
+                              </Form.Item>
+                            </Space>
+                            <Typography.Paragraph type="secondary" style={{ marginBottom: 0, fontSize: 12 }}>
+                              JDK 版本留空用目标机 java；指定后若目标机缺失会自动安装对应版本 Temurin（JAVA_HOME 引用）。镜像仅对 Gradle/Maven 构建生效。
+                            </Typography.Paragraph>
+                          </>
+                        )
+                      }]}
+                    />
+                  </>
+                ) : (
+                  <Typography.Paragraph type="secondary" style={{ marginBottom: 0 }}>
+                    {projectType === 'go'
+                      ? 'Go 服务约定：仓库根目录需含 go.mod；deploy 时自动 go build 产出 ${APP_HOME}/<应用名> 二进制并以环境变量 PORT=应用端口 启动。'
+                      : 'Python 服务约定：仓库根目录需含 requirements.txt（可选）与入口脚本 main.py / app.py / run.py / manage.py；deploy 时自动 pip 安装依赖后守护入口脚本。'}
+                  </Typography.Paragraph>
+                )}
                 <Form.Item
                   name="appPort"
                   label="应用监听端口（Nginx 反向代理目标）"
@@ -314,34 +415,6 @@ export function DeployPage() {
                 >
                   <InputNumber min={1} max={65535} style={{ width: 220 }} placeholder="例如 8080" />
                 </Form.Item>
-                <Form.Item name="jvmExtraOpts" label="JVM 额外参数">
-                  <Input placeholder="-XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError" />
-                </Form.Item>
-                <Collapse
-                  ghost
-                  items={[{
-                    key: 'more',
-                    label: '更多配置（JDK 版本与构建镜像）',
-                    children: (
-                      <>
-                        <Space size={16} style={{ display: 'flex' }}>
-                          <Form.Item name="jdkVersion" label="JDK 版本" style={{ width: 140 }}>
-                            <Input placeholder="如 21 / 26" />
-                          </Form.Item>
-                          <Form.Item name="gradleMirror" label="Gradle 发行版镜像" style={{ width: 180 }}>
-                            <Select allowClear placeholder="默认官网" options={gradleMirrorOptions} />
-                          </Form.Item>
-                          <Form.Item name="javaRepoMirror" label="依赖仓库镜像" style={{ width: 200 }}>
-                            <Select allowClear placeholder="默认 Maven Central" options={javaRepoMirrorOptions} />
-                          </Form.Item>
-                        </Space>
-                        <Typography.Paragraph type="secondary" style={{ marginBottom: 0, fontSize: 12 }}>
-                          JDK 版本留空用目标机 java；指定后若目标机缺失会自动安装对应版本 Temurin（JAVA_HOME 引用）。镜像仅对 Gradle/Maven 构建生效。
-                        </Typography.Paragraph>
-                      </>
-                    )
-                  }]}
-                />
               </>
             ) : (
               <>

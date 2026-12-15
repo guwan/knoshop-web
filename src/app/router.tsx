@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { Spin } from 'antd';
 import { api } from '../services/api';
@@ -6,12 +6,27 @@ import { AppLayout } from './layout';
 import { SetupPage } from '../pages/setup';
 import { LoginPage } from '../pages/login';
 import { DashboardPage } from '../pages/dashboard';
-import { MarketplacePage } from '../pages/marketplace';
-import { JobsPage } from '../pages/jobs';
-import { DeployPage } from '../pages/deploy';
-import { ComponentsPage } from '../pages/components';
-import { ServersPage } from '../pages/servers';
-import { SettingsPage } from '../pages/settings';
+
+// 非首屏页面路由级懒加载（手册首屏预算 <600KB gzip）：xterm 等重组件随页面分包。
+const MarketplacePage = lazy(() => import('../pages/marketplace').then((m) => ({ default: m.MarketplacePage })));
+const JobsPage = lazy(() => import('../pages/jobs').then((m) => ({ default: m.JobsPage })));
+const DeployPage = lazy(() => import('../pages/deploy').then((m) => ({ default: m.DeployPage })));
+const ComponentsPage = lazy(() => import('../pages/components').then((m) => ({ default: m.ComponentsPage })));
+const ServersPage = lazy(() => import('../pages/servers').then((m) => ({ default: m.ServersPage })));
+const SettingsPage = lazy(() => import('../pages/settings').then((m) => ({ default: m.SettingsPage })));
+const HelpPage = lazy(() => import('../pages/help').then((m) => ({ default: m.HelpPage })));
+
+function LazyFallback() {
+  return <div style={{ display: 'grid', placeItems: 'center', minHeight: '60vh' }}><Spin size="large" /></div>;
+}
+
+function lazyElement(node: ReactNode) {
+  return (
+    <Suspense fallback={<LazyFallback />}>
+      {node}
+    </Suspense>
+  );
+}
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const [state, setState] = useState<'loading' | 'ok' | 'no'>('loading');
@@ -26,17 +41,18 @@ function RequireAuth({ children }: { children: ReactNode }) {
 export const router = createBrowserRouter([
   { path: '/setup', element: <SetupPage /> },
   { path: '/login', element: <LoginPage /> },
+  { path: '/help', element: lazyElement(<HelpPage />) },
   {
     path: '/',
     element: <RequireAuth><AppLayout /></RequireAuth>,
     children: [
       { index: true, element: <DashboardPage /> },
-      { path: 'marketplace', element: <MarketplacePage /> },
-      { path: 'jobs', element: <JobsPage /> },
-      { path: 'deploy', element: <DeployPage /> },
-      { path: 'components', element: <ComponentsPage /> },
-      { path: 'servers', element: <ServersPage /> },
-      { path: 'settings', element: <SettingsPage /> }
+      { path: 'marketplace', element: lazyElement(<MarketplacePage />) },
+      { path: 'jobs', element: lazyElement(<JobsPage />) },
+      { path: 'deploy', element: lazyElement(<DeployPage />) },
+      { path: 'components', element: lazyElement(<ComponentsPage />) },
+      { path: 'servers', element: lazyElement(<ServersPage />) },
+      { path: 'settings', element: lazyElement(<SettingsPage />) }
     ]
   }
 ]);

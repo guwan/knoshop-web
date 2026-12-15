@@ -124,6 +124,11 @@ a { color: var(--app-brand); }
 .job-line__spacer { flex: 1; }
 .job-line__time { color: var(--app-muted); font-size: 12px; }
 
+.help-page { max-width: 920px; margin: 0 auto; padding: 32px 24px; }
+.help-page section { margin-bottom: 8px; }
+.help-page h4.ant-typography { margin-top: 20px; }
+.help-page .ant-card[id] { scroll-margin-top: 16px; }
+
 @media (max-width: 900px) {
   .auth-shell { grid-template-columns: 1fr; }
   .auth-hero { display: none; }

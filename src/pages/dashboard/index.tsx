@@ -10,9 +10,10 @@ import {
   PlusOutlined,
   UnorderedListOutlined
 } from '@ant-design/icons';
-import type { JobInfo, JobStatus, ServerInfo, ServerOverview, SystemInfo } from '../../types';
+import type { JobInfo, JobStatus, OverviewTrendPoint, ServerInfo, ServerOverview, SystemInfo } from '../../types';
 import { api, currentServerId, setCurrentServerId } from '../../services/api';
 import { JobLogDrawer } from '../../components/JobLogDrawer';
+import { ResourceTrend } from '../../components/ResourceTrend';
 import { ServerSwitcher } from '../../components/ServerSwitcher';
 
 const statusLabel: Record<JobStatus, string> = {
@@ -39,11 +40,13 @@ export function DashboardPage() {
   const [jobStats, setJobStats] = useState({ total: 0, failed: 0 });
   const [current, setCurrent] = useState(currentServerId());
   const [overview, setOverview] = useState<ServerOverview>();
+  const [trend, setTrend] = useState<OverviewTrendPoint[]>([]);
   const [probeJob, setProbeJob] = useState<string>();
   const [probeOpen, setProbeOpen] = useState(false);
 
   const loadOverview = (serverId: string) => {
     api.overview(serverId).then(setOverview).catch(() => undefined);
+    api.overviewHistory(serverId, 60).then(setTrend).catch(() => setTrend([]));
   };
 
   useEffect(() => {
@@ -54,13 +57,18 @@ export function DashboardPage() {
       setJobStats({ total: list.length, failed: list.filter((job) => job.status === 'failed').length });
     }).catch(() => undefined);
     loadOverview(current);
+    // 概况 GET 会触发 ≥60s 限流的资源采样；轮询让趋势曲线持续积累。
+    const metricsTimer = setInterval(() => loadOverview(current), 60_000);
     const onServerChange = (event: Event) => {
       const id = (event as CustomEvent<string>).detail;
       setCurrent(id);
       loadOverview(id);
     };
     window.addEventListener('knoshop:server-changed', onServerChange);
-    return () => window.removeEventListener('knoshop:server-changed', onServerChange);
+    return () => {
+      window.removeEventListener('knoshop:server-changed', onServerChange);
+      clearInterval(metricsTimer);
+    };
   }, [current]);
 
   const refreshMetrics = async () => {
@@ -72,6 +80,7 @@ export function DashboardPage() {
       // 概况卡片保留上次缓存数据
     }
   };
+  const refreshAll = () => loadOverview(current);
 
   const uptime = overview?.uptimeSeconds ?? 0;
   const uptimeText = uptime >= 86400
@@ -144,6 +153,10 @@ export function DashboardPage() {
             ? `指标采集于 ${new Date(overview.checkedAt).toLocaleString()}`
             : '点击“刷新指标”采集 CPU 负载、内存、磁盘与运行时长'}
         </Typography.Text>
+      </Card>
+
+      <Card title="资源趋势（最近 60 个采样）" style={{ marginBottom: 16 }}>
+        <ResourceTrend points={trend} />
       </Card>
 
       <Row gutter={[16, 16]}>
@@ -247,8 +260,8 @@ export function DashboardPage() {
       <JobLogDrawer
         jobId={probeJob}
         open={probeOpen}
-        onClose={() => { setProbeOpen(false); loadOverview(current); }}
-        onChanged={() => loadOverview(current)}
+        onClose={() => { setProbeOpen(false); refreshAll(); }}
+        onChanged={() => refreshAll()}
       />
     </PageContainer>
   );

@@ -2,11 +2,13 @@ import type {
   ApiErrorBody,
   AppSettings,
   ComponentActionRequest,
+  ComponentUpdateCheck,
   CreateDeployAppRequest,
   CreateJobRequest,
   CreateServerRequest,
   CurrentUser,
   CustomPackInfo,
+  OverviewTrendPoint,
   DeployAppInfo,
   DeployAppStatus,
   JobInfo,
@@ -117,6 +119,8 @@ export const api = {
   deployAppAction: (id: string, action: string) =>
     request<JobInfo>(`/deploy/apps/${id}/actions`, { method: 'POST', ...body({ action }) }),
   deployAppStatus: (id: string) => request<DeployAppStatus>(`/deploy/apps/${id}/status`),
+  deployAppLogs: (id: string, lines = 200) =>
+    request<{ logFile: string; content: string }>(`/deploy/apps/${id}/logs?lines=${lines}`),
 
   components: (serverId = currentServerId()) =>
     request<ManagedComponent[]>(`/components?serverId=${encodeURIComponent(serverId)}`),
@@ -124,6 +128,8 @@ export const api = {
     request<ManagedComponent>(`/components/${encodeURIComponent(key)}?serverId=${encodeURIComponent(serverId)}`),
   componentVersions: (item: string) =>
     request<string[]>(`/components/${encodeURIComponent(item)}/versions`),
+  checkComponentUpdate: (key: string, serverId = currentServerId()) =>
+    request<ComponentUpdateCheck>(`/components/${encodeURIComponent(key)}/check-update?serverId=${encodeURIComponent(serverId)}`),
   componentAction: (key: string, data: ComponentActionRequest, serverId = currentServerId()) =>
     request<JobInfo>(`/components/${encodeURIComponent(key)}/actions?serverId=${encodeURIComponent(serverId)}`, {
       method: 'POST',
@@ -136,6 +142,8 @@ export const api = {
     }),
   overview: (serverId = currentServerId()) =>
     request<ServerOverview>(`/overview?serverId=${encodeURIComponent(serverId)}`),
+  overviewHistory: (serverId = currentServerId(), points = 60) =>
+    request<OverviewTrendPoint[]>(`/overview/history?serverId=${encodeURIComponent(serverId)}&points=${points}`),
   overviewProbe: (serverId = currentServerId()) =>
     request<JobInfo>(`/overview/probe?serverId=${encodeURIComponent(serverId)}`, { method: 'POST' }),
 

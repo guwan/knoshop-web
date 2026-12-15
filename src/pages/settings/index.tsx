@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, App, Button, Card, Col, Descriptions, Form, Input, InputNumber, Row, Switch, Tag, Typography } from 'antd';
+import { Alert, App, Button, Card, Col, Descriptions, Form, Input, InputNumber, Row, Select, Switch, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
 import type { AppSettings } from '../../types';
 import { api } from '../../services/api';
@@ -13,7 +13,11 @@ function formValues(settings: AppSettings) {
     catalogBaseUrl: settings.catalog.baseUrl,
     cacheTtlSeconds: settings.catalog.cacheTtlSeconds,
     sessionTtlHours: settings.security.sessionTtlHours,
-    allowRemoteWithoutTls: settings.security.allowRemoteWithoutTls
+    allowRemoteWithoutTls: settings.security.allowRemoteWithoutTls,
+    notifyWebhookUrl: settings.notify?.webhookUrl ?? '',
+    notifyWebhookKind: settings.notify?.webhookKind || 'raw',
+    scriptsBaseUrl: settings.scripts?.baseUrl ?? '',
+    scriptsRef: settings.scripts?.ref ?? ''
   };
 }
 
@@ -83,6 +87,37 @@ export function SettingsPage() {
                       <InputNumber min={1} max={720} style={{ width: '100%' }} />
                     </Form.Item>
                   </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="notifyWebhookKind" label="通知格式" extra="作业成功/失败时推送；raw 为通用 JSON">
+                      <Select
+                        options={[
+                          { value: 'raw', label: 'raw JSON（通用）' },
+                          { value: 'feishu', label: '飞书' },
+                          { value: 'dingtalk', label: '钉钉' },
+                          { value: 'wecom', label: '企业微信' }
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="notifyWebhookUrl" label="Webhook 地址" extra="留空关闭通知">
+                      <Input placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/…" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item
+                      name="scriptsBaseUrl"
+                      label="脚本仓库地址"
+                      extra="安装/部署脚本下载源；对应 bootstrap 的 KSHOP_SCRIPT_MIRROR，可指向镜像站点"
+                    >
+                      <Input placeholder="https://raw.githubusercontent.com/guwan/knoshop" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="scriptsRef" label="脚本 ref" extra="固定 ref + sha256 校验，防篡改；留空沿用内置默认">
+                      <Input placeholder="v0.4.2" />
+                    </Form.Item>
+                  </Col>
                 </Row>
                 <Form.Item name="allowRemoteWithoutTls" label="允许无 TLS 的远程安装" valuePropName="checked">
                   <Switch />
@@ -145,9 +180,13 @@ export function SettingsPage() {
                 { key: 'catalog', label: '中台地址', children: settings.catalog.baseUrl },
                 { key: 'cache', label: '缓存 TTL', children: `${settings.catalog.cacheTtlSeconds}s` },
                 { key: 'fallback', label: '离线回退', children: <Tag color={settings.catalog.offlineFallback ? 'success' : 'default'}>{settings.catalog.offlineFallback ? '开启' : '关闭'}</Tag> },
-                { key: 'script', label: '脚本 ref', children: settings.scripts.ref },
+                { key: 'script', label: '脚本 ref', children: settings.scripts?.ref ?? '-' },
+                { key: 'scriptUrl', label: '脚本仓库', children: <Typography.Text code style={{ fontSize: 12 }}>{settings.scripts?.baseUrl || '-'}</Typography.Text> },
                 { key: 'sha', label: 'sha256 校验', children: <Tag color={settings.scripts.verifySha256 ? 'success' : 'error'}>{settings.scripts.verifySha256 ? '开启' : '关闭'}</Tag> },
-                { key: 'rate', label: '登录限流', children: settings.security.loginRateLimit }
+                { key: 'rate', label: '登录限流', children: settings.security.loginRateLimit },
+                { key: 'notify', label: '作业通知', children: settings.notify?.webhookUrl
+                  ? <Tag color="blue">{settings.notify.webhookKind === 'raw' ? 'raw JSON' : settings.notify.webhookKind}</Tag>
+                  : <Tag>关闭</Tag> }
               ]} />
             ) : (
               <Typography.Text type="secondary">配置加载中…</Typography.Text>

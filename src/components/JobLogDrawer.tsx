@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { App, Button, Drawer, Space, Tag, Typography } from 'antd';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { App, Button, Drawer, Input, Space, Tag, Typography } from 'antd';
+import { DownloadOutlined, SearchOutlined } from '@ant-design/icons';
 import type { JobInfo, LogEvent } from '../types';
 import { api, streamJobLogs } from '../services/api';
 
@@ -22,10 +23,32 @@ export function JobLogDrawer({
   const [lines, setLines] = useState<LogEvent[]>([]);
   const [job, setJob] = useState<JobInfo>();
   const [cancelling, setCancelling] = useState(false);
+  const [keyword, setKeyword] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
   // 父页面每次渲染都会重建回调，用 ref 保存，避免 SSE 订阅因依赖变化反复重连。
   const onChangedRef = useRef(onChanged);
   onChangedRef.current = onChanged;
+
+  const normalized = keyword.trim().toLowerCase();
+  const visible = useMemo(
+    () => (normalized
+      ? lines.filter((line) => line.line.toLowerCase().includes(normalized))
+      : lines),
+    [lines, normalized]
+  );
+
+  // 导出当前缓冲的全部日志为 .txt（不受搜索过滤影响）。
+  const exportLog = () => {
+    if (!jobId || lines.length === 0) return;
+    const text = lines.map((line) => `${line.seq}\t${line.stream}\t${line.line}`).join('\n');
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `knoshop-job-${jobId}.log.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
+    message.success('日志已导出');
+  };
 
   useEffect(() => {
     if (!open || !jobId) return;
@@ -74,16 +97,35 @@ export function JobLogDrawer({
       open={open}
       onClose={onClose}
       extra={
-        job && ['failed', 'queued', 'running'].includes(job.status) ? (
-          <Button danger={job.status === 'running'} loading={cancelling} onClick={cancel}>
-            取消作业
+        <Space size={4}>
+          <Button icon={<DownloadOutlined />} disabled={lines.length === 0} onClick={exportLog}>
+            导出
           </Button>
-        ) : null
+          {job && ['failed', 'queued', 'running'].includes(job.status) ? (
+            <Button danger={job.status === 'running'} loading={cancelling} onClick={cancel}>
+              取消作业
+            </Button>
+          ) : null}
+        </Space>
       }
     >
       {job?.error ? <Typography.Text type="danger">{job.error}</Typography.Text> : null}
+      <Space.Compact style={{ width: '100%', marginBottom: 8 }}>
+        <Input
+          allowClear
+          prefix={<SearchOutlined />}
+          placeholder="搜索日志关键字（不区分大小写）"
+          value={keyword}
+          onChange={(event) => setKeyword(event.target.value)}
+        />
+      </Space.Compact>
+      {normalized ? (
+        <Typography.Paragraph type="secondary" style={{ fontSize: 12, margin: '0 0 8px' }}>
+          匹配 {visible.length} / {lines.length} 行
+        </Typography.Paragraph>
+      ) : null}
       <div style={{ background: '#0f172a', color: '#cbd5e1', padding: 12, borderRadius: 8, fontFamily: 'monospace', fontSize: 12, maxHeight: 520, overflow: 'auto' }}>
-        {lines.map((line) => (
+        {visible.map((line) => (
           <div key={line.seq} style={{ color: line.level === 'error' ? '#f87171' : line.stream === 'stderr' ? '#fbbf24' : undefined }}>
             <span style={{ opacity: 0.5 }}>#{line.seq} </span>{line.line}
           </div>
