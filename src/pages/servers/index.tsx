@@ -45,7 +45,7 @@ export function ServersPage() {
       title: '操作', key: 'actions',
       render: (_: unknown, row) => (
         <Space size={0}>
-          <Button type="link" onClick={() => edit(row)}>编辑</Button>
+          {row.kind !== 'local' ? <Button type="link" onClick={() => edit(row)}>编辑</Button> : null}
           <Button type="link" onClick={async () => {
             try {
               const result: TestServerResult = await api.testServer(row.id);
@@ -149,8 +149,8 @@ export function ServersPage() {
         >
           <Form form={form} layout="vertical" requiredMark={false}>
             <Form.Item name="name" label="名称" rules={[{ required: true }]}><Input placeholder="例如：生产节点 01" /></Form.Item>
-            <Form.Item name="kind" label="类型" rules={[{ required: true }]}>
-              <Select options={[{ value: 'ssh', label: 'SSH 远程机' }, { value: 'local', label: '本机' }]} />
+            <Form.Item name="kind" label="类型" rules={[{ required: true }]} initialValue="ssh">
+              <Select options={[{ value: 'ssh', label: 'SSH 远程机' }]} />
             </Form.Item>
             <Form.Item name="host" label="主机"><Input placeholder="10.0.0.5" /></Form.Item>
             <Form.Item name="port" label="SSH 端口"><InputNumber min={1} max={65535} style={{ width: '100%' }} /></Form.Item>
