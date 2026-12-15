@@ -170,6 +170,7 @@ export function DeployPage() {
               <Button type="link" size="small" onClick={() => runAction(row, 'restart')}>重启</Button>
             </>
           ) : null}
+          <Button type="link" size="small" onClick={() => runAction(row, 'nginx')}>配置 Nginx</Button>
           <Button type="link" size="small" icon={<CopyOutlined />} onClick={() => copyApp(row)}>复制</Button>
           <Button type="link" size="small" onClick={() => edit(row)}>编辑</Button>
           <Popconfirm title={`删除 ${row.name}？`} description="仅删除部署配置，不影响已部署的应用。" onConfirm={() => remove(row)}>
@@ -270,8 +271,11 @@ export function DeployPage() {
                 <Input placeholder="/data/codes/backend" />
               </Form.Item>
             </Space>
-            <Form.Item name="appHome" label={projectType === 'backend' ? '应用部署目录' : '部署目录（Nginx root）'} rules={[{ required: true }]}>
+            <Form.Item name="appHome" label={projectType === 'backend' || projectType === 'kotlin' ? '应用部署目录' : '部署目录（Nginx root）'} rules={[{ required: true }]}>
               <Input placeholder="/app" />
+            </Form.Item>
+            <Form.Item name="domain" label="域名 / IP（Nginx server_name，留空匹配所有）">
+              <Input placeholder="api.example.com 或 1.2.3.4" />
             </Form.Item>
 
             {isServerSide(projectType) ? (
@@ -298,6 +302,13 @@ export function DeployPage() {
                     <Input placeholder="/usr/lib/jvm/temurin-21" />
                   </Form.Item>
                 </Space>
+                <Form.Item
+                  name="appPort"
+                  label="应用监听端口（Nginx 反向代理目标）"
+                  extra="填写后可通过“配置 Nginx”一键生成反向代理站点（含 WebSocket）"
+                >
+                  <InputNumber min={1} max={65535} style={{ width: 220 }} placeholder="例如 8080" />
+                </Form.Item>
                 <Form.Item name="jvmExtraOpts" label="JVM 额外参数">
                   <Input placeholder="-XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError" />
                 </Form.Item>
