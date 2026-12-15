@@ -92,6 +92,8 @@ export const api = {
   pack: (code: string, serverId = currentServerId()) =>
     request<PackDetail>(`/packs/${encodeURIComponent(code)}?serverId=${encodeURIComponent(serverId)}`),
   packYaml: (code: string) => request<{ yaml: string }>(`/packs/${encodeURIComponent(code)}/yaml`),
+  packVersions: (item: string) =>
+    request<string[]>(`/packs/versions/${encodeURIComponent(item)}`),
   saveCustomPack: (data: SaveCustomPackRequest) =>
     request<CustomPackInfo>('/packs/custom', { method: 'POST', ...body(data) }),
   deleteCustomPack: (id: string) => request<{ ok: boolean }>(`/packs/custom/${id}`, { method: 'DELETE' }),

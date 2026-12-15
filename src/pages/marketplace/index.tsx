@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { App, Button, Card, Col, Empty, Form, Input, List, Modal, Popconfirm, Row, Space, Tag, Typography } from 'antd';
+import { App, AutoComplete, Button, Card, Col, Empty, Form, Input, List, Modal, Popconfirm, Row, Space, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
 import { CopyOutlined, SearchOutlined } from '@ant-design/icons';
 import type { PackDetail, PackSummary, ResolvedItem } from '../../types';
@@ -27,6 +27,7 @@ export function MarketplacePage() {
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState<PackDetail>();
   const [versions, setVersions] = useState<Record<string, string>>({});
+  const [versionOptions, setVersionOptions] = useState<Record<string, string[]>>({});
   const [server, setServer] = useState(currentServerId());
   const [keyword, setKeyword] = useState('');
   const [availability, setAvailability] = useState<'all' | 'ready' | 'unresolved'>('all');
@@ -150,15 +151,24 @@ export function MarketplacePage() {
                     type="primary"
                     size="small"
                     disabled={pack.unresolved}
-                    onClick={async () => {
-                      try {
-                        const loaded = await api.pack(pack.code, server);
-                        setDetail(loaded);
-                        setVersions(Object.fromEntries(loaded.items.map((item) => [item.key, item.version])));
-                      } catch (caught) {
-                        message.error(caught instanceof Error ? caught.message : String(caught));
-                      }
-                    }}
+                  onClick={async () => {
+                    try {
+                      const loaded = await api.pack(pack.code, server);
+                      setDetail(loaded);
+                      setVersions(Object.fromEntries(loaded.items.map((item) => [item.key, item.version])));
+                      // tarball 项懒加载官方版本候选（node/java），失败静默回退纯手输
+                      loaded.items
+                        .filter((item) => item.method === 'tarball')
+                        .forEach((item) => {
+                          if (versionOptions[item.key]) return;
+                          api.packVersions(item.key)
+                            .then((list) => setVersionOptions((prev) => ({ ...prev, [item.key]: list })))
+                            .catch(() => undefined);
+                        });
+                    } catch (caught) {
+                      message.error(caught instanceof Error ? caught.message : String(caught));
+                    }
+                  }}
                   >
                     {pack.unresolved ? '版本不可用' : '安装'}
                   </Button>
@@ -239,11 +249,15 @@ export function MarketplacePage() {
                     </span>
                     <Space>
                       {item.method === 'tarball' ? (
-                        <Input
+                        <AutoComplete
                           size="small"
-                          style={{ width: 140 }}
+                          style={{ width: 150 }}
                           value={versions[item.key] ?? item.version}
-                          onChange={(event) => setVersions((prev) => ({ ...prev, [item.key]: event.target.value }))}
+                          onChange={(value) => setVersions((prev) => ({ ...prev, [item.key]: value }))}
+                          options={(versionOptions[item.key] ?? []).map((v) => ({ value: v }))}
+                          filterOption={(input, option) =>
+                            String(option?.value ?? '').toLowerCase().includes(input.toLowerCase())
+                          }
                           placeholder={item.version || '版本号'}
                         />
                       ) : (
@@ -256,7 +270,7 @@ export function MarketplacePage() {
               )}
             />
             <Typography.Paragraph type="secondary" style={{ marginTop: 12 }}>
-              脚本：{detail.script.repo} @ {detail.script.ref} · sha256 {detail.script.sha256.slice(0, 12)}… · tarball 项可在安装前修改版本号
+              脚本：{detail.script.repo} @ {detail.script.ref} · sha256 {detail.script.sha256.slice(0, 12)}… · tarball 项版本可搜索官方版本列表或手动输入
             </Typography.Paragraph>
           </>
         ) : null}
