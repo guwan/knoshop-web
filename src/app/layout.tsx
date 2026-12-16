@@ -3,14 +3,11 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ProLayout } from '@ant-design/pro-components';
 import { Avatar, Button, Dropdown, message } from 'antd';
 import {
-  AppstoreOutlined,
   CloudUploadOutlined,
   ClusterOutlined,
   DashboardOutlined,
   LogoutOutlined,
   SettingOutlined,
-  ToolOutlined,
-  UnorderedListOutlined,
   UserOutlined
 } from '@ant-design/icons';
 import { api } from '../services/api';
@@ -18,12 +15,35 @@ import { ServerSwitcher } from '../components/ServerSwitcher';
 
 const menuItems = [
   { path: '/', name: '工作台', icon: <DashboardOutlined /> },
-  { path: '/marketplace', name: '服务包市场', icon: <AppstoreOutlined /> },
-  { path: '/jobs', name: '作业中心', icon: <UnorderedListOutlined /> },
-  { path: '/deploy', name: '应用部署', icon: <CloudUploadOutlined /> },
-  { path: '/components', name: '组件管理', icon: <ToolOutlined /> },
-  { path: '/servers', name: '服务器管理', icon: <ClusterOutlined /> },
-  { path: '/settings', name: '系统设置', icon: <SettingOutlined /> }
+  {
+    path: '/delivery',
+    name: '交付中心',
+    icon: <CloudUploadOutlined />,
+    routes: [
+      { path: '/marketplace', name: '服务包市场' },
+      { path: '/deploy', name: '应用部署' },
+      { path: '/jobs', name: '作业中心' }
+    ]
+  },
+  {
+    path: '/ops',
+    name: '运维中心',
+    icon: <ClusterOutlined />,
+    routes: [
+      { path: '/components', name: '组件管理' },
+      { path: '/servers', name: '服务器管理' }
+    ]
+  },
+  {
+    path: '/system',
+    name: '系统',
+    icon: <SettingOutlined />,
+    routes: [
+      { path: '/system/runtime', name: '运行配置' },
+      { path: '/system/mirrors', name: '镜像源' },
+      { path: '/system/security', name: '账号安全' }
+    ]
+  }
 ];
 
 export function AppLayout() {
@@ -52,7 +72,7 @@ export function AppLayout() {
             trigger={['click']}
             menu={{
               items: [
-                { key: 'profile', icon: <UserOutlined />, label: '账号与安全', onClick: () => navigate('/settings') },
+                { key: 'profile', icon: <UserOutlined />, label: '账号与安全', onClick: () => navigate('/system/security') },
                 { type: 'divider' },
                 {
                   key: 'logout',

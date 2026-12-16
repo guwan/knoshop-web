@@ -13,7 +13,9 @@ const JobsPage = lazy(() => import('../pages/jobs').then((m) => ({ default: m.Jo
 const DeployPage = lazy(() => import('../pages/deploy').then((m) => ({ default: m.DeployPage })));
 const ComponentsPage = lazy(() => import('../pages/components').then((m) => ({ default: m.ComponentsPage })));
 const ServersPage = lazy(() => import('../pages/servers').then((m) => ({ default: m.ServersPage })));
-const SettingsPage = lazy(() => import('../pages/settings').then((m) => ({ default: m.SettingsPage })));
+const SystemRuntimePage = lazy(() => import('../pages/system/runtime').then((m) => ({ default: m.SystemRuntimePage })));
+const SystemMirrorsPage = lazy(() => import('../pages/system/mirrors').then((m) => ({ default: m.SystemMirrorsPage })));
+const SystemSecurityPage = lazy(() => import('../pages/system/security').then((m) => ({ default: m.SystemSecurityPage })));
 const HelpPage = lazy(() => import('../pages/help').then((m) => ({ default: m.HelpPage })));
 
 function LazyFallback() {
@@ -52,7 +54,11 @@ export const router = createBrowserRouter([
       { path: 'deploy', element: lazyElement(<DeployPage />) },
       { path: 'components', element: lazyElement(<ComponentsPage />) },
       { path: 'servers', element: lazyElement(<ServersPage />) },
-      { path: 'settings', element: lazyElement(<SettingsPage />) }
+      { path: 'system/runtime', element: lazyElement(<SystemRuntimePage />) },
+      { path: 'system/mirrors', element: lazyElement(<SystemMirrorsPage />) },
+      { path: 'system/security', element: lazyElement(<SystemSecurityPage />) },
+      // 旧入口兼容：/settings 重定向到系统-运行配置
+      { path: 'settings', element: <Navigate to="/system/runtime" replace /> }
     ]
   }
 ]);
