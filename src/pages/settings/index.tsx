@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, App, Button, Card, Col, Descriptions, Form, Input, InputNumber, Row, Select, Switch, Tag, Typography } from 'antd';
+import { Alert, App, Button, Card, Col, Descriptions, Form, Input, InputNumber, Popconfirm, Row, Select, Switch, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
 import type { AppSettings } from '../../types';
 import { api } from '../../services/api';
@@ -17,7 +17,10 @@ function formValues(settings: AppSettings) {
     notifyWebhookUrl: settings.notify?.webhookUrl ?? '',
     notifyWebhookKind: settings.notify?.webhookKind || 'raw',
     scriptsBaseUrl: settings.scripts?.baseUrl ?? '',
-    scriptsRef: settings.scripts?.ref ?? ''
+    scriptsRef: settings.scripts?.ref ?? '',
+    gradleMirror: settings.mirrors?.gradle ?? 'official',
+    javaRepoMirror: settings.mirrors?.javaRepo ?? 'official',
+    npmRegistryMirror: settings.mirrors?.npmRegistry ?? 'official'
   };
 }
 
@@ -118,6 +121,39 @@ export function SettingsPage() {
                       <Input placeholder="v0.4.2" />
                     </Form.Item>
                   </Col>
+                  <Col xs={24} md={8}>
+                    <Form.Item name="gradleMirror" label="Gradle 发行版镜像" extra="新部署应用的默认值">
+                      <Select
+                        options={[
+                          { value: 'official', label: 'Gradle 官网' },
+                          { value: 'tencent', label: '腾讯云镜像' },
+                          { value: 'aliyun', label: '阿里云镜像' }
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={8}>
+                    <Form.Item name="javaRepoMirror" label="Java 依赖仓库镜像" extra="新部署应用的默认值">
+                      <Select
+                        options={[
+                          { value: 'official', label: 'Maven Central' },
+                          { value: 'tencent', label: '腾讯云镜像' },
+                          { value: 'aliyun', label: '阿里云镜像' }
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={8}>
+                    <Form.Item name="npmRegistryMirror" label="npm registry 镜像" extra="新部署应用的默认值">
+                      <Select
+                        options={[
+                          { value: 'official', label: 'npm 官方源' },
+                          { value: 'npmmirror', label: 'npmmirror（淘宝）' },
+                          { value: 'tencent', label: '腾讯云镜像' }
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
                 </Row>
                 <Form.Item name="allowRemoteWithoutTls" label="允许无 TLS 的远程安装" valuePropName="checked">
                   <Switch />
@@ -126,6 +162,26 @@ export function SettingsPage() {
                 <Button style={{ marginLeft: 12 }} onClick={() => settings && form.setFieldsValue(formValues(settings))}>
                   恢复已保存值
                 </Button>
+                <Popconfirm
+                  title="一键切换镜像"
+                  description="把当前表单中的三个镜像值批量应用到全部部署应用，未修改的值也会按当前选中项覆盖。"
+                  onConfirm={async () => {
+                    const values = form.getFieldsValue();
+                    const payload: Record<string, string> = {};
+                    if (values.gradleMirror) payload.gradleMirror = values.gradleMirror;
+                    if (values.javaRepoMirror) payload.javaRepoMirror = values.javaRepoMirror;
+                    if (values.npmRegistryMirror) payload.npmRegistryMirror = values.npmRegistryMirror;
+                    try {
+                      const result = await api.applyAllMirrors(payload);
+                      message.success(`已切换 ${result.updated} 个部署应用的镜像源`);
+                      await api.updateSettings(payload);
+                    } catch (caught) {
+                      message.error(caught instanceof Error ? caught.message : String(caught));
+                    }
+                  }}
+                >
+                  <Button style={{ marginLeft: 12 }}>一键应用到全部部署应用</Button>
+                </Popconfirm>
               </Form>
             </Card>
           ) : (
@@ -186,7 +242,10 @@ export function SettingsPage() {
                 { key: 'rate', label: '登录限流', children: settings.security.loginRateLimit },
                 { key: 'notify', label: '作业通知', children: settings.notify?.webhookUrl
                   ? <Tag color="blue">{settings.notify.webhookKind === 'raw' ? 'raw JSON' : settings.notify.webhookKind}</Tag>
-                  : <Tag>关闭</Tag> }
+                  : <Tag>关闭</Tag> },
+                { key: 'mirrors', label: '镜像默认值', children: settings.mirrors
+                  ? <Tag color="blue">Gradle {settings.mirrors.gradle} / 依赖 {settings.mirrors.javaRepo} / npm {settings.mirrors.npmRegistry}</Tag>
+                  : <Tag>official（默认）</Tag> }
               ]} />
             ) : (
               <Typography.Text type="secondary">配置加载中…</Typography.Text>

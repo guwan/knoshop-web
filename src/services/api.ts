@@ -150,7 +150,9 @@ export const api = {
   systemInfo: () => request<SystemInfo>('/system/info'),
   settings: () => request<AppSettings>('/settings'),
   updateSettings: (data: Record<string, unknown>) =>
-    request<{ ok: boolean; restartRequired: boolean }>('/settings', { method: 'PATCH', ...body(data) })
+    request<{ ok: boolean; restartRequired: boolean }>('/settings', { method: 'PATCH', ...body(data) }),
+  applyAllMirrors: (data: Record<string, unknown>) =>
+    request<{ ok: boolean; updated: number }>('/settings/mirrors/apply-all', { method: 'POST', ...body(data) })
 };
 
 export function streamJobLogs(jobId: string, onLog: (line: LogEvent) => void, onState: (state: { status: string }) => void): EventSource {

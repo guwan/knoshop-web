@@ -228,6 +228,7 @@ export interface AppSettings {
   scripts: { baseUrl: string; ref: string; verifySha256: boolean };
   security: { sessionTtlHours: number; loginRateLimit: string; allowRemoteWithoutTls: boolean };
   notify: { webhookUrl: string; webhookKind: string };
+  mirrors?: { gradle: DeployMirrorChoice; javaRepo: DeployMirrorChoice; npmRegistry: DeployMirrorChoice };
 }
 
 export type DeployProjectType = 'backend' | 'kotlin' | 'go' | 'python' | 'frontend';
