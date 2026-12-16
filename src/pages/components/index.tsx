@@ -9,6 +9,7 @@ import {
   Form,
   Input,
   Popconfirm,
+  Progress,
   Select,
   Space,
   Table,
@@ -20,6 +21,7 @@ import { PageContainer } from '@ant-design/pro-components';
 import {
   CheckCircleOutlined,
   CloseCircleOutlined,
+  LoadingOutlined,
   QuestionCircleOutlined,
   ReloadOutlined,
   SyncOutlined,
@@ -243,18 +245,26 @@ export function ComponentsPage() {
   };
 
   // 同一服务器同时只允许 1 个作业，因此逐个等待完成后再下发下一个探测。
+  const [probeState, setProbeState] = useState<{ current: string; done: number; total: number }>();
+
   const probeAll = async () => {
     const probeable = components.filter((component) => component.capabilities.includes('probe'));
+    if (probeState) return;
+    setProbeState({ current: '', done: 0, total: probeable.length });
     try {
       let done = 0;
       for (const component of probeable) {
+        setProbeState((state) => (state ? { ...state, current: component.name } : state));
         const job = await api.componentAction(component.key, { action: 'probe' }, serverId);
         if (await waitForJob(job.id) === 'succeeded') done += 1;
+        setProbeState((state) => (state ? { ...state, done: state.done + 1 } : state));
       }
       message.success(`探测完成 ${done}/${probeable.length} 项`);
       load();
     } catch (caught) {
       message.error(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setProbeState(undefined);
     }
   };
 
@@ -282,13 +292,39 @@ export function ComponentsPage() {
         extra: [
           <ServerSwitcher key="switcher" compact />,
           <Button key="refresh" icon={<ReloadOutlined />} onClick={load}>刷新</Button>,
-          <Button key="probe" type="primary" icon={<ToolOutlined />} onClick={probeAll}>全部探测</Button>
+          <Button
+            key="probe"
+            type="primary"
+            icon={probeState ? <LoadingOutlined /> : <ToolOutlined />}
+            onClick={probeAll}
+            disabled={!!probeState}
+          >
+            {probeState ? `探测中 ${probeState.done}/${probeState.total}` : '全部探测'}
+          </Button>
         ]
       }}
       subTitle={`当前节点 ${serverId === 'local' ? '本机' : serverId.slice(0, 8)} · 统一管理已安装应用与系统服务`}
       content="运行时与系统服务共用同一套契约；安装/卸载/配置经作业管道执行，可查看实时日志与审计。"
     >
       <AppError error={error} onRetry={load} />
+      {probeState && (
+        <Alert
+          type="info"
+          showIcon
+          icon={<LoadingOutlined />}
+          style={{ marginBottom: 16 }}
+          message={`正在探测：${probeState.current || '准备中'}（${probeState.done}/${probeState.total}）`}
+          description="同一服务器同时只允许一个作业，探测按组件逐个执行；请在下方表格关注当前组件状态。"
+        />
+      )}
+      {probeState && (
+        <Progress
+          percent={Math.round((probeState.done / Math.max(probeState.total, 1)) * 100)}
+          size="small"
+          style={{ marginBottom: 16 }}
+          status="active"
+        />
+      )}
       <Alert
         type="info"
         showIcon
@@ -314,7 +350,11 @@ export function ComponentsPage() {
                     <Typography.Text type="secondary" style={{ fontSize: 12 }}>{row.key}</Typography.Text>
                   </Space>
                 ) },
-                { title: '状态', key: 'status', width: 150, render: (_: unknown, row) => stateTag(row) },
+                { title: '状态', key: 'status', width: 150, render: (_: unknown, row) => (
+                  probeState && probeState.current === row.name
+                    ? <Tag icon={<LoadingOutlined />} color="processing">探测中</Tag>
+                    : stateTag(row)
+                ) },
                 { title: '版本', key: 'version', width: 180, render: (_: unknown, row) => row.state?.version ?? '—' },
                 { title: '详情', key: 'detail', render: (_: unknown, row) => row.state?.detail || row.state?.path || '—' },
                 {

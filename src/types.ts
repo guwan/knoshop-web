@@ -231,6 +231,35 @@ export interface AppSettings {
   mirrors?: { gradle: DeployMirrorChoice; javaRepo: DeployMirrorChoice; npmRegistry: DeployMirrorChoice };
 }
 
+export type SslCa = 'letsencrypt' | 'zerossl';
+
+export interface SslCertInfo {
+  id: string;
+  serverId: string;
+  domain: string;
+  ca: SslCa;
+  email: string;
+  appPort: number;
+  autoRenew: boolean;
+  certPath?: string;
+  expiresAt?: string;
+  issuer?: string;
+  lastCheckedAt?: string;
+  lastJobId?: string;
+  createdAt: string;
+}
+
+export interface CreateSslCertRequest {
+  serverId: string;
+  domain: string;
+  ca: SslCa;
+  email: string;
+  eabKid?: string;
+  eabHmacKey?: string;
+  appPort?: number;
+  autoRenew?: boolean;
+}
+
 export type DeployProjectType = 'backend' | 'kotlin' | 'go' | 'python' | 'frontend';
 export type DeployAction = 'deploy' | 'start' | 'stop' | 'restart' | 'nginx';
 export type DeployMirrorChoice = 'official' | 'tencent' | 'aliyun' | 'npmmirror';

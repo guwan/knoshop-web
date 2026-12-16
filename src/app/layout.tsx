@@ -31,7 +31,8 @@ const menuItems = [
     icon: <ClusterOutlined />,
     routes: [
       { path: '/components', name: '组件管理' },
-      { path: '/servers', name: '服务器管理' }
+      { path: '/servers', name: '服务器管理' },
+      { path: '/certs', name: 'SSL 证书' }
     ]
   },
   {

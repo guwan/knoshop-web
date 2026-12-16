@@ -21,6 +21,8 @@ import type {
   ServerInfo,
   ServerOverview,
   SetupStatus,
+  SslCertInfo,
+  CreateSslCertRequest,
   SystemInfo,
   TestServerResult
 } from '../types';
@@ -152,7 +154,17 @@ export const api = {
   updateSettings: (data: Record<string, unknown>) =>
     request<{ ok: boolean; restartRequired: boolean }>('/settings', { method: 'PATCH', ...body(data) }),
   applyAllMirrors: (data: Record<string, unknown>) =>
-    request<{ ok: boolean; updated: number }>('/settings/mirrors/apply-all', { method: 'POST', ...body(data) })
+    request<{ ok: boolean; updated: number }>('/settings/mirrors/apply-all', { method: 'POST', ...body(data) }),
+  sslCerts: (serverId = currentServerId()) =>
+    request<SslCertInfo[]>(`/ssl/certs?serverId=${encodeURIComponent(serverId)}`),
+  createSslCert: (data: CreateSslCertRequest) =>
+    request<JobInfo>('/ssl/certs', { method: 'POST', ...body(data) }),
+  sslCertAction: (id: string, action: string, data?: Record<string, unknown>) =>
+    request<JobInfo>(`/ssl/certs/${encodeURIComponent(id)}/${action}`, { method: 'POST', ...body(data ?? {}) }),
+  patchSslCert: (id: string, data: { autoRenew: boolean }) =>
+    request<{ ok: boolean }>(`/ssl/certs/${encodeURIComponent(id)}`, { method: 'PATCH', ...body(data) }),
+  deleteSslCert: (id: string) =>
+    request<{ ok: boolean }>(`/ssl/certs/${encodeURIComponent(id)}`, { method: 'DELETE' })
 };
 
 export function streamJobLogs(jobId: string, onLog: (line: LogEvent) => void, onState: (state: { status: string }) => void): EventSource {
