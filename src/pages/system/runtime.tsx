@@ -108,7 +108,12 @@ export function SystemRuntimePage() {
                   </Form.Item>
                 </Col>
               </Row>
-              <Form.Item name="allowRemoteWithoutTls" label="允许无 TLS 的远程安装" valuePropName="checked">
+              <Form.Item
+                name="allowRemoteWithoutTls"
+                label="允许远程明文登录"
+                valuePropName="checked"
+                extra="默认拒绝非 HTTPS/非回环的远程登录；配置 server.tlsCert/tlsKey 或前置 HTTPS 反代即可放开。仅限内网明文场景。"
+              >
                 <Switch />
               </Form.Item>
               <Button type="primary" htmlType="submit">保存配置</Button>
@@ -144,8 +149,8 @@ export function SystemRuntimePage() {
               type={settings?.security.allowRemoteWithoutTls ? 'warning' : 'success'}
               showIcon
               title={settings?.security.allowRemoteWithoutTls
-                ? '当前允许无 TLS 的远程安装，传输内容可能被窃听。'
-                : '远程安装要求 TLS，连接凭据不会明文传输。'}
+                ? '当前允许远程明文登录，凭据与数据可能被窃听或篡改；建议配置 TLS。'
+                : '远程明文登录已被拒绝（TLS/回环/反代透传除外）；请见 doc/安全边界.md。'}
               description="修改监听端口需要重启执行体后生效。"
             />
           </Card>
