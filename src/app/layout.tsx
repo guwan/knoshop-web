@@ -30,7 +30,9 @@ const menuItems = [
     name: '运维中心',
     icon: <ClusterOutlined />,
     routes: [
-      { path: '/components', name: '组件管理' },
+      { path: '/components/runtime', name: '运行时组件' },
+      { path: '/components/service', name: '系统服务' },
+      { path: '/components/shell', name: 'Shell' },
       { path: '/servers', name: '服务器管理' },
       { path: '/certs', name: 'SSL 证书' }
     ]

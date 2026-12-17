@@ -228,7 +228,13 @@ export function ComponentConfigPage() {
       header={{
         title: component ? `${component.name} · 组件配置` : '组件配置',
         extra: [
-          <Button key="back" icon={<ArrowLeftOutlined />} onClick={() => navigate('/components')}>返回列表</Button>,
+          <Button
+            key="back"
+            icon={<ArrowLeftOutlined />}
+            onClick={() => navigate(component ? `/components/${component.category}` : '/components/runtime')}
+          >
+            返回列表
+          </Button>,
           <Button key="refresh" icon={<ReloadOutlined />} onClick={load}>刷新</Button>
         ]
       }}

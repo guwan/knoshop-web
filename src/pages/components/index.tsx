@@ -14,7 +14,6 @@ import {
   Select,
   Space,
   Table,
-  Tabs,
   Tag,
   Typography
 } from 'antd';
@@ -73,16 +72,16 @@ const actionLabels: Record<ComponentAction, string> = {
   'delete-site': '删除站点'
 };
 
-const categoryLabels: Record<ComponentCategory, string> = {
-  runtime: '运行时',
+const categoryTitles: Record<ComponentCategory, string> = {
+  runtime: '运行时组件',
   service: '系统服务',
   shell: 'Shell'
 };
 
-const categoryColors: Record<ComponentCategory, string> = {
-  runtime: 'blue',
-  service: 'gold',
-  shell: 'purple'
+const categorySubtitles: Record<ComponentCategory, string> = {
+  runtime: '安装、切换与多版本管理（node/jdk/python/git 等）',
+  service: '启停、端口放行、IP 封禁与参数调整（nginx/ufw/fail2ban/journald 等）',
+  shell: '作业解释器选择（按服务器保存）'
 };
 
 function stateTag(component: ManagedComponent) {
@@ -122,14 +121,13 @@ function fieldControl(field: ComponentConfigField, versions: string[]) {
   return <Input placeholder={field.placeholder} />;
 }
 
-export function ComponentsPage() {
+export function ComponentsPage({ category }: { category: ComponentCategory }) {
   const { message } = App.useApp();
   const navigate = useNavigate();
   const serverId = currentServerId();
   const [components, setComponents] = useState<ManagedComponent[]>([]);
   const [error, setError] = useState<Error>();
   const [loading, setLoading] = useState(false);
-  const [category, setCategory] = useState<ComponentCategory>('runtime');
   const [drawerKey, setDrawerKey] = useState<string>();
   const [versions, setVersions] = useState<string[]>([]);
   const [installedVersions, setInstalledVersions] = useState<InstalledComponentVersion[]>([]);
@@ -283,7 +281,9 @@ export function ComponentsPage() {
   const [probeState, setProbeState] = useState<{ current: string; done: number; total: number }>();
 
   const probeAll = async () => {
-    const probeable = components.filter((component) => component.capabilities.includes('probe'));
+    const probeable = components.filter(
+      (component) => component.category === category && component.capabilities.includes('probe')
+    );
     if (probeState) return;
     setProbeState({ current: '', done: 0, total: probeable.length });
     try {
@@ -309,10 +309,6 @@ export function ComponentsPage() {
   };
 
   const visible = components.filter((component) => component.category === category);
-  const tabs = (Object.keys(categoryLabels) as ComponentCategory[]).map((key) => ({
-    key,
-    label: `${categoryLabels[key]} (${components.filter((component) => component.category === key).length})`
-  }));
 
   const primaryActions: ComponentAction[] = [
     'install',
@@ -328,7 +324,7 @@ export function ComponentsPage() {
   return (
     <PageContainer
       header={{
-        title: '组件管理',
+        title: categoryTitles[category],
         extra: [
           <ServerSwitcher key="switcher" compact />,
           <Button key="refresh" icon={<ReloadOutlined />} onClick={load}>刷新</Button>,
@@ -343,8 +339,8 @@ export function ComponentsPage() {
           </Button>
         ]
       }}
-      subTitle={`当前节点 ${serverId === 'local' ? '本机' : serverId.slice(0, 8)} · 统一管理已安装应用与系统服务`}
-      content="运行时与系统服务共用同一套契约；安装/卸载经作业管道执行；配置编辑在「配置详情」页（v2 渲染器 + 历史回滚）。"
+      subTitle={`当前节点 ${serverId === 'local' ? '本机' : serverId.slice(0, 8)} · ${categorySubtitles[category]}`}
+      content="安装/卸载/配置经作业管道执行，可查看实时日志与审计；配置编辑在「配置详情」页（v2 渲染器 + 历史回滚）。"
     >
       <AppError error={error} onRetry={load} />
       {probeState && (
@@ -372,18 +368,11 @@ export function ComponentsPage() {
         message="Shell 与作业解释器"
         description="Shell 配置按服务器保存；管理组件脚本支持 bash/sh/dash/zsh，fish 自动回退 sh。内置服务包与应用部署脚本固定使用 bash 以保证兼容。"
       />
-      <Tabs
-        activeKey={category}
-        onChange={(key) => setCategory(key as ComponentCategory)}
-        items={tabs.map((tab) => ({
-          key: tab.key,
-          label: tab.label,
-          children: (
-            <Table<ManagedComponent>
-              rowKey="key"
-              loading={loading}
-              dataSource={visible}
-              columns={[
+      <Table<ManagedComponent>
+        rowKey="key"
+        loading={loading}
+        dataSource={visible}
+        columns={[
                 { title: '组件', dataIndex: 'name', key: 'name', width: 180, render: (_: string, row) => (
                   <Space orientation="vertical" size={0}>
                     <Typography.Text strong>{row.name}</Typography.Text>
@@ -416,10 +405,7 @@ export function ComponentsPage() {
               ]}
               pagination={false}
               scroll={{ x: 860 }}
-            />
-          )
-        }))}
-      />
+        />
 
       <Drawer
         title={selected ? `${selected.name} · 管理` : '组件管理'}
