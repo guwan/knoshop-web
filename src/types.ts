@@ -441,7 +441,7 @@ export interface SchemaFieldV2 {
   default?: unknown;
   options?: Array<{ value: string; label: string }>;
   help?: string;
-  visibleWhen?: { field: string; equals?: unknown };
+  visibleWhen?: { field: string; equals?: unknown; in?: unknown[]; truthy?: boolean };
   item?: SchemaFieldV2;
   fields?: SchemaFieldV2[];
 }

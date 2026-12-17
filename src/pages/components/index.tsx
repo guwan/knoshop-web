@@ -33,6 +33,8 @@ import type {
   ComponentCategory,
   ComponentConfigField,
   ComponentConfigV2,
+  ComponentConfigView,
+  ComponentSchemaV2,
   ComponentUpdateCheck,
   InstalledComponentVersion,
   JobInfo,
@@ -44,6 +46,7 @@ import { AppError } from '../../components/AppError';
 import { JobLogDrawer } from '../../components/JobLogDrawer';
 import { ServerSwitcher } from '../../components/ServerSwitcher';
 import { NginxSiteEditor } from './NginxSiteEditor';
+import { GenericConfigEditor } from './GenericConfigEditor';
 
 const actionLabels: Record<ComponentAction, string> = {
   probe: '探测状态',
@@ -121,6 +124,15 @@ function fieldControl(field: ComponentConfigField, versions: string[]) {
   return <Input placeholder={field.placeholder} />;
 }
 
+// 用 schema 默认值补齐配置文档中缺失的顶层字段（列表项默认值由编辑器内部处理）。
+function withDefaults(schema: ComponentSchemaV2, config: ComponentConfigV2): Record<string, unknown> {
+  const result: Record<string, unknown> = { ...config };
+  for (const field of schema.fields) {
+    if (result[field.key] === undefined && field.default !== undefined) result[field.key] = field.default;
+  }
+  return result;
+}
+
 export function ComponentsPage() {
   const { message, modal } = App.useApp();
   const serverId = currentServerId();
@@ -135,6 +147,10 @@ export function ComponentsPage() {
   const [nginxPreview, setNginxPreview] = useState<string>();
   const [nginxCerts, setNginxCerts] = useState<SslCertInfo[]>([]);
   const [nginxBusy, setNginxBusy] = useState(false);
+  const [genericView, setGenericView] = useState<ComponentConfigView>();
+  const [genericDraft, setGenericDraft] = useState<Record<string, unknown>>({});
+  const [genericPreview, setGenericPreview] = useState<string>();
+  const [genericBusy, setGenericBusy] = useState(false);
   const [updateCheck, setUpdateCheck] = useState<ComponentUpdateCheck>();
   const [checking, setChecking] = useState(false);
   const [jobId, setJobId] = useState<string>();
@@ -171,6 +187,18 @@ export function ComponentsPage() {
       .catch(() => setNginxCerts([]));
   }, [serverId]);
 
+  const loadGenericConfig = useCallback((key: string) => {
+    api.componentConfigView(key, serverId)
+      .then((view) => {
+        setGenericView(view);
+        setGenericDraft(withDefaults(view.schema, view.config));
+      })
+      .catch(() => {
+        setGenericView(undefined);
+        setGenericDraft({});
+      });
+  }, [serverId]);
+
   const selected = useMemo(
     () => components.find((component) => component.key === drawerKey),
     [components, drawerKey]
@@ -187,6 +215,9 @@ export function ComponentsPage() {
     setInstalledVersions([]);
     setNginxConfig(undefined);
     setNginxPreview(undefined);
+    setGenericView(undefined);
+    setGenericDraft({});
+    setGenericPreview(undefined);
     setUpdateCheck(undefined);
     if (component.key === 'node' || component.key === 'jdk') {
       api.componentVersions(component.key)
@@ -195,6 +226,7 @@ export function ComponentsPage() {
       loadInstalledVersions(component.key);
     }
     if (component.key === 'nginx') loadNginxConfig();
+    else loadGenericConfig(component.key);
   };
 
   const runUpdateCheck = (component: ManagedComponent) => {
@@ -229,7 +261,10 @@ export function ComponentsPage() {
       const needsForm = [
         'install', 'switch-version', 'allow-port', 'deny-ip', 'ban-ip', 'unban-ip', 'set-option', 'select'
       ].includes(action);
-      const values = needsForm ? await form.validateFields() : form.getFieldsValue();
+      // 通用渲染器接管抽屉表单时，参数从其草稿合并；否则回退旧版表单。
+      const values: Record<string, string> = needsForm && !genericView
+        ? await form.validateFields()
+        : ({ ...form.getFieldsValue(), ...genericDraft } as Record<string, string>);
       const params: Record<string, string> = {};
       switch (action) {
         case 'install':
@@ -345,6 +380,60 @@ export function ComponentsPage() {
     }
   };
 
+  const buildGenericConfig = (view: ComponentConfigView): ComponentConfigV2 => ({
+    ...genericDraft,
+    schemaVersion: view.schema.schemaVersion
+  });
+
+  const saveGeneric = async () => {
+    if (!selected || !genericView) return;
+    setGenericBusy(true);
+    try {
+      await api.saveComponentConfigV2(selected.key, buildGenericConfig(genericView), serverId);
+      message.success('配置已保存');
+      load();
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setGenericBusy(false);
+    }
+  };
+
+  const renderGeneric = async () => {
+    if (!selected || !genericView) return;
+    setGenericBusy(true);
+    try {
+      await api.saveComponentConfigV2(selected.key, buildGenericConfig(genericView), serverId);
+      const job = await api.renderComponentConfig(selected.key, serverId);
+      setJobId(job.id);
+      setJobOpen(true);
+      await waitForJob(job.id);
+      const finished = await api.job(job.id);
+      setGenericPreview(String(finished.result?.configText ?? ''));
+      message.success('渲染预览已生成');
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setGenericBusy(false);
+    }
+  };
+
+  const configureGeneric = async () => {
+    if (!selected || !genericView) return;
+    setGenericBusy(true);
+    try {
+      await api.saveComponentConfigV2(selected.key, buildGenericConfig(genericView), serverId);
+      const job = await api.componentAction(selected.key, { action: 'configure' }, serverId);
+      setJobId(job.id);
+      setJobOpen(true);
+      message.success('配置应用作业已下发');
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setGenericBusy(false);
+    }
+  };
+
   const runNginxSiteAction = (action: 'enable-site' | 'disable-site' | 'delete-site', site: string) => {
     api.componentAction('nginx', { action, params: { site } }, serverId)
       .then((job) => {
@@ -385,6 +474,7 @@ export function ComponentsPage() {
     load();
     if (drawerKey) loadInstalledVersions(drawerKey);
     if (drawerKey === 'nginx') loadNginxConfig();
+    else if (drawerKey) loadGenericConfig(drawerKey);
   };
 
   const visible = components.filter((component) => component.category === category);
@@ -657,6 +747,17 @@ export function ComponentsPage() {
                 onRender={renderNginx}
                 onConfigure={configureNginx}
                 onSiteAction={runNginxSiteAction}
+              />
+            ) : genericView && genericView.schema.fields.length > 0 ? (
+              <GenericConfigEditor
+                schema={genericView.schema}
+                value={genericDraft}
+                onChange={setGenericDraft}
+                busy={genericBusy}
+                preview={genericPreview}
+                onSave={saveGeneric}
+                onRender={renderGeneric}
+                onConfigure={configureGeneric}
               />
             ) : (selected.configSchema ?? []).length > 0 ? (
               <Form form={form} layout="vertical" size="small">
