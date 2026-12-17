@@ -1,12 +1,27 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { App, AutoComplete, Button, Card, Col, Empty, Form, Input, List, Modal, Popconfirm, Row, Space, Tag, Typography } from 'antd';
+import { App, AutoComplete, Button, Card, Col, Empty, Form, Input, List, Modal, Popconfirm, Row, Space, Tag, Tooltip, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
-import { CopyOutlined, SearchOutlined } from '@ant-design/icons';
+import { CopyOutlined, DeleteOutlined, EditOutlined, SearchOutlined } from '@ant-design/icons';
 import type { JobInfo, PackDetail, PackSummary, ResolvedItem } from '../../types';
 import { api, currentServerId } from '../../services/api';
 import { AppError } from '../../components/AppError';
 import { ServerSwitcher } from '../../components/ServerSwitcher';
+
+const methodMeta: Record<string, { label: string; color: string }> = {
+  apt: { label: 'apt', color: 'geekblue' },
+  tarball: { label: '二进制包', color: 'volcano' },
+  npm_global: { label: 'npm 全局', color: 'cyan' },
+  bundled: { label: '内置', color: 'default' }
+};
+
+const avatarPalette = ['#2f54eb', '#13c2c2', '#722ed1', '#fa8c16', '#389e0d', '#eb2f96', '#faad14', '#1677ff'];
+
+function avatarColor(code: string): string {
+  let hash = 0;
+  for (const ch of code) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return avatarPalette[hash % avatarPalette.length];
+}
 
 function versionText(item: ResolvedItem): string {
   if (item.version) return item.version;
@@ -110,6 +125,25 @@ export function MarketplacePage() {
     }
   };
 
+  const openInstall = async (pack: PackSummary) => {
+    try {
+      const loaded = await api.pack(pack.code, server);
+      setDetail(loaded);
+      setVersions(Object.fromEntries(loaded.items.map((item) => [item.key, item.version])));
+      // tarball 项懒加载官方版本候选（node/java），失败静默回退纯手输
+      loaded.items
+        .filter((item) => item.method === 'tarball')
+        .forEach((item) => {
+          if (versionOptions[item.key]) return;
+          api.packVersions(item.key)
+            .then((list) => setVersionOptions((prev) => ({ ...prev, [item.key]: list })))
+            .catch(() => undefined);
+        });
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    }
+  };
+
   const normalized = keyword.trim().toLowerCase();
   const visiblePacks = packs.filter((pack) => {
     const matchesKeyword = !normalized || `${pack.code} ${pack.name} ${pack.description ?? ''}`.toLowerCase().includes(normalized);
@@ -160,81 +194,93 @@ export function MarketplacePage() {
       ) : null}
 
       <Row gutter={[16, 16]}>
-        {visiblePacks.map((pack) => (
-          <Col xs={24} md={12} lg={8} key={pack.code}>
-            <Card
-              title={(
-                <Space wrap size={4}>
-                  <span>{pack.name}</span>
-                  <Tag color="blue">{pack.code}</Tag>
-                  {pack.custom ? <Tag color="purple">自定义</Tag> : null}
-                  {installState.get(pack.code)?.running ? <Tag color="processing">安装中</Tag> : null}
-                  {!installState.get(pack.code)?.running && installState.get(pack.code)?.succeededAt ? (
-                    <Tag color="success" title={new Date(installState.get(pack.code)!.succeededAt!).toLocaleString()}>
-                      已安装
-                    </Tag>
-                  ) : null}
-                </Space>
-              )}
-              extra={
-                <Space size={0}>
+        {visiblePacks.map((pack) => {
+          const install = installState.get(pack.code);
+          const method = methodMeta[pack.items[0]?.method ?? 'apt'] ?? methodMeta.apt;
+          return (
+            <Col xs={24} md={12} xl={8} key={pack.code}>
+              <Card
+                hoverable
+                className={pack.unresolved ? 'pack-card pack-card-unresolved' : 'pack-card'}
+                styles={{ body: { padding: 16, height: '100%', display: 'flex', flexDirection: 'column' } }}
+              >
+                <div className="pack-card-head">
+                  <Space size={8} align="center" style={{ minWidth: 0 }}>
+                    <span className="pack-avatar" style={{ background: avatarColor(pack.code) }}>
+                      {pack.name.slice(0, 1)}
+                    </span>
+                    <Space size={6} align="center" style={{ minWidth: 0 }}>
+                      <Typography.Text strong style={{ fontSize: 15 }}>{pack.name}</Typography.Text>
+                      <Typography.Text code className="pack-code">{pack.code}</Typography.Text>
+                    </Space>
+                  </Space>
+                  <Space size={4} style={{ flex: 'none' }}>
+                    {install?.running ? <Tag color="processing">安装中</Tag> : null}
+                    {!install?.running && install?.succeededAt ? (
+                      <Tooltip title={`安装于 ${new Date(install.succeededAt).toLocaleString()}`}>
+                        <Tag color="success">已安装</Tag>
+                      </Tooltip>
+                    ) : null}
+                    {pack.custom ? <Tag color="purple">自定义</Tag> : null}
+                  </Space>
+                </div>
+
+                <Typography.Paragraph type="secondary" className="pack-desc" ellipsis={{ rows: 2 }}>
+                  {pack.description ?? '暂无描述'}
+                </Typography.Paragraph>
+
+                <div className="pack-items">
+                  {pack.items.map((item) => {
+                    const meta = methodMeta[item.method] ?? methodMeta.apt;
+                    const tip = [item.package ? `apt 包名：${item.package}` : '', item.source ? `来源：${item.source}` : '']
+                      .filter(Boolean)
+                      .join(' · ');
+                    return (
+                      <div className="pack-item" key={item.key}>
+                        <Typography.Text strong className="pack-item-key">{item.key}</Typography.Text>
+                        <Tooltip title={tip || undefined}>
+                          <Typography.Text code ellipsis className="pack-item-version">
+                            {versionText(item)}
+                          </Typography.Text>
+                        </Tooltip>
+                        <Tag color={meta.color} style={{ marginRight: 0 }}>{meta.label}</Tag>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="pack-card-foot">
                   <Button
                     type="primary"
                     size="small"
                     disabled={pack.unresolved}
-                  onClick={async () => {
-                    try {
-                      const loaded = await api.pack(pack.code, server);
-                      setDetail(loaded);
-                      setVersions(Object.fromEntries(loaded.items.map((item) => [item.key, item.version])));
-                      // tarball 项懒加载官方版本候选（node/java），失败静默回退纯手输
-                      loaded.items
-                        .filter((item) => item.method === 'tarball')
-                        .forEach((item) => {
-                          if (versionOptions[item.key]) return;
-                          api.packVersions(item.key)
-                            .then((list) => setVersionOptions((prev) => ({ ...prev, [item.key]: list })))
-                            .catch(() => undefined);
-                        });
-                    } catch (caught) {
-                      message.error(caught instanceof Error ? caught.message : String(caught));
-                    }
-                  }}
+                    onClick={() => openInstall(pack)}
                   >
                     {pack.unresolved ? '版本不可用' : '安装'}
                   </Button>
-                  <Button type="link" size="small" icon={<CopyOutlined />} onClick={() => openCopy(pack)}>复制</Button>
+                  <Tooltip title="复制为自定义包">
+                    <Button size="small" icon={<CopyOutlined />} onClick={() => openCopy(pack)} />
+                  </Tooltip>
                   {pack.custom ? (
                     <>
-                      <Button type="link" size="small" onClick={() => openEdit(pack)}>编辑</Button>
+                      <Tooltip title="编辑 YAML">
+                        <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(pack)} />
+                      </Tooltip>
                       <Popconfirm title={`删除 ${pack.name}？`} onConfirm={() => removePack(pack)}>
-                        <Button type="link" size="small" danger>删除</Button>
+                        <Tooltip title="删除">
+                          <Button size="small" danger icon={<DeleteOutlined />} />
+                        </Tooltip>
                       </Popconfirm>
                     </>
                   ) : null}
-                </Space>
-              }
-            >
-              <Typography.Paragraph type="secondary">{pack.description ?? '暂无描述'}</Typography.Paragraph>
-              <List
-                size="small"
-                dataSource={pack.items}
-                renderItem={(item) => (
-                  <List.Item>
-                    <Space style={{ width: '100%', justifyContent: 'space-between' }}>
-                      <Typography.Text strong>{item.key}</Typography.Text>
-                      <Space>
-                        <Typography.Text code>{versionText(item)}</Typography.Text>
-                        <Tag>{item.method}</Tag>
-                        <Typography.Text type="secondary">{item.source}</Typography.Text>
-                      </Space>
-                    </Space>
-                  </List.Item>
-                )}
-              />
-            </Card>
-          </Col>
-        ))}
+                  <Typography.Text type="secondary" style={{ marginLeft: 'auto', fontSize: 12 }}>
+                    {method.label} · {pack.items.length} 项
+                  </Typography.Text>
+                </div>
+              </Card>
+            </Col>
+          );
+        })}
       </Row>
 
       <Modal
