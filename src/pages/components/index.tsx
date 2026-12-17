@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Alert,
   App,
@@ -24,6 +25,7 @@ import {
   LoadingOutlined,
   QuestionCircleOutlined,
   ReloadOutlined,
+  SettingOutlined,
   SyncOutlined,
   ToolOutlined,
   ArrowUpOutlined
@@ -32,22 +34,16 @@ import type {
   ComponentAction,
   ComponentCategory,
   ComponentConfigField,
-  ComponentConfigV2,
-  ComponentConfigView,
-  ComponentSchemaV2,
   ComponentUpdateCheck,
   InstalledComponentVersion,
   JobInfo,
-  ManagedComponent,
-  SslCertInfo
+  ManagedComponent
 } from '../../types';
 import { api, currentServerId } from '../../services/api';
 import { AppError } from '../../components/AppError';
 import { JobLogDrawer } from '../../components/JobLogDrawer';
 import { ServerSwitcher } from '../../components/ServerSwitcher';
-import { NginxSiteEditor } from './NginxSiteEditor';
-import { GenericConfigEditor } from './GenericConfigEditor';
-import { ConfigHistoryPanel } from './ConfigHistoryPanel';
+import { waitForJob } from './jobUtils';
 
 const actionLabels: Record<ComponentAction, string> = {
   probe: '探测状态',
@@ -113,7 +109,8 @@ function fieldControl(field: ComponentConfigField, versions: string[]) {
       />
     );
   }
-  if (field.key === 'version' && versions.length > 0) {
+  // node/jdk 的版本类字段：下拉候选 + 允许手输（AutoComplete）。
+  if ((field.key === 'version' || field.key === 'defaultVersion') && versions.length > 0) {
     return (
       <AutoComplete
         options={versions.map((version) => ({ value: version }))}
@@ -125,17 +122,9 @@ function fieldControl(field: ComponentConfigField, versions: string[]) {
   return <Input placeholder={field.placeholder} />;
 }
 
-// 用 schema 默认值补齐配置文档中缺失的顶层字段（列表项默认值由编辑器内部处理）。
-function withDefaults(schema: ComponentSchemaV2, config: ComponentConfigV2): Record<string, unknown> {
-  const result: Record<string, unknown> = { ...config };
-  for (const field of schema.fields) {
-    if (result[field.key] === undefined && field.default !== undefined) result[field.key] = field.default;
-  }
-  return result;
-}
-
 export function ComponentsPage() {
-  const { message, modal } = App.useApp();
+  const { message } = App.useApp();
+  const navigate = useNavigate();
   const serverId = currentServerId();
   const [components, setComponents] = useState<ManagedComponent[]>([]);
   const [error, setError] = useState<Error>();
@@ -144,15 +133,6 @@ export function ComponentsPage() {
   const [drawerKey, setDrawerKey] = useState<string>();
   const [versions, setVersions] = useState<string[]>([]);
   const [installedVersions, setInstalledVersions] = useState<InstalledComponentVersion[]>([]);
-  const [nginxConfig, setNginxConfig] = useState<ComponentConfigV2>();
-  const [nginxPreview, setNginxPreview] = useState<string>();
-  const [nginxCerts, setNginxCerts] = useState<SslCertInfo[]>([]);
-  const [nginxBusy, setNginxBusy] = useState(false);
-  const [genericView, setGenericView] = useState<ComponentConfigView>();
-  const [genericDraft, setGenericDraft] = useState<Record<string, unknown>>({});
-  const [genericPreview, setGenericPreview] = useState<string>();
-  const [genericBusy, setGenericBusy] = useState(false);
-  const [historyKey, setHistoryKey] = useState(0);
   const [updateCheck, setUpdateCheck] = useState<ComponentUpdateCheck>();
   const [checking, setChecking] = useState(false);
   const [jobId, setJobId] = useState<string>();
@@ -180,27 +160,6 @@ export function ComponentsPage() {
       .catch(() => setInstalledVersions([]));
   }, [serverId]);
 
-  const loadNginxConfig = useCallback(() => {
-    api.componentConfigView('nginx', serverId)
-      .then((view) => setNginxConfig(view.config))
-      .catch(() => setNginxConfig(undefined));
-    api.sslCerts(serverId)
-      .then(setNginxCerts)
-      .catch(() => setNginxCerts([]));
-  }, [serverId]);
-
-  const loadGenericConfig = useCallback((key: string) => {
-    api.componentConfigView(key, serverId)
-      .then((view) => {
-        setGenericView(view);
-        setGenericDraft(withDefaults(view.schema, view.config));
-      })
-      .catch(() => {
-        setGenericView(undefined);
-        setGenericDraft({});
-      });
-  }, [serverId]);
-
   const selected = useMemo(
     () => components.find((component) => component.key === drawerKey),
     [components, drawerKey]
@@ -215,11 +174,6 @@ export function ComponentsPage() {
     setDrawerKey(component.key);
     setVersions([]);
     setInstalledVersions([]);
-    setNginxConfig(undefined);
-    setNginxPreview(undefined);
-    setGenericView(undefined);
-    setGenericDraft({});
-    setGenericPreview(undefined);
     setUpdateCheck(undefined);
     if (component.key === 'node' || component.key === 'jdk') {
       api.componentVersions(component.key)
@@ -227,8 +181,6 @@ export function ComponentsPage() {
         .catch(() => setVersions([]));
       loadInstalledVersions(component.key);
     }
-    if (component.key === 'nginx') loadNginxConfig();
-    else loadGenericConfig(component.key);
   };
 
   const runUpdateCheck = (component: ManagedComponent) => {
@@ -263,10 +215,7 @@ export function ComponentsPage() {
       const needsForm = [
         'install', 'switch-version', 'allow-port', 'deny-ip', 'ban-ip', 'unban-ip', 'set-option', 'select'
       ].includes(action);
-      // 通用渲染器接管抽屉表单时，参数从其草稿合并；否则回退旧版表单。
-      const values: Record<string, string> = needsForm && !genericView
-        ? await form.validateFields()
-        : ({ ...form.getFieldsValue(), ...genericDraft } as Record<string, string>);
+      const values = needsForm ? await form.validateFields() : form.getFieldsValue();
       const params: Record<string, string> = {};
       switch (action) {
         case 'install':
@@ -330,124 +279,6 @@ export function ComponentsPage() {
     }
   };
 
-  const waitForJob = async (id: string) => {
-    for (let attempt = 0; attempt < 90; attempt += 1) {
-      const job = await api.job(id);
-      if (['succeeded', 'failed', 'cancelled'].includes(job.status)) return job.status;
-      await new Promise((resolve) => window.setTimeout(resolve, 800));
-    }
-    return 'running';
-  };
-
-  const saveNginx = async (config: ComponentConfigV2) => {
-    setNginxBusy(true);
-    try {
-      await api.saveComponentConfigV2('nginx', config, serverId);
-      setNginxConfig(config);
-      message.success('nginx 配置已保存');
-      load();
-    } finally {
-      setNginxBusy(false);
-    }
-  };
-
-  const renderNginx = async (config: ComponentConfigV2) => {
-    setNginxBusy(true);
-    try {
-      await api.saveComponentConfigV2('nginx', config, serverId);
-      setNginxConfig(config);
-      const job = await api.renderComponentConfig('nginx', serverId);
-      setJobId(job.id);
-      setJobOpen(true);
-      await waitForJob(job.id);
-      const finished = await api.job(job.id);
-      setNginxPreview(String(finished.result?.configText ?? ''));
-      message.success('渲染预览已生成');
-    } finally {
-      setNginxBusy(false);
-    }
-  };
-
-  const configureNginx = async (config: ComponentConfigV2) => {
-    setNginxBusy(true);
-    try {
-      await api.saveComponentConfigV2('nginx', config, serverId);
-      setNginxConfig(config);
-      const job = await api.componentAction('nginx', { action: 'configure' }, serverId);
-      setJobId(job.id);
-      setJobOpen(true);
-      message.success('nginx 配置应用作业已下发');
-    } finally {
-      setNginxBusy(false);
-    }
-  };
-
-  const buildGenericConfig = (view: ComponentConfigView): ComponentConfigV2 => ({
-    ...genericDraft,
-    schemaVersion: view.schema.schemaVersion
-  });
-
-  const saveGeneric = async () => {
-    if (!selected || !genericView) return;
-    setGenericBusy(true);
-    try {
-      await api.saveComponentConfigV2(selected.key, buildGenericConfig(genericView), serverId);
-      message.success('配置已保存');
-      load();
-    } catch (caught) {
-      message.error(caught instanceof Error ? caught.message : String(caught));
-    } finally {
-      setGenericBusy(false);
-    }
-  };
-
-  const renderGeneric = async () => {
-    if (!selected || !genericView) return;
-    setGenericBusy(true);
-    try {
-      await api.saveComponentConfigV2(selected.key, buildGenericConfig(genericView), serverId);
-      const job = await api.renderComponentConfig(selected.key, serverId);
-      setJobId(job.id);
-      setJobOpen(true);
-      await waitForJob(job.id);
-      const finished = await api.job(job.id);
-      setGenericPreview(String(finished.result?.configText ?? ''));
-      message.success('渲染预览已生成');
-    } catch (caught) {
-      message.error(caught instanceof Error ? caught.message : String(caught));
-    } finally {
-      setGenericBusy(false);
-    }
-  };
-
-  const configureGeneric = async () => {
-    if (!selected || !genericView) return;
-    setGenericBusy(true);
-    try {
-      await api.saveComponentConfigV2(selected.key, buildGenericConfig(genericView), serverId);
-      const job = await api.componentAction(selected.key, { action: 'configure' }, serverId);
-      setJobId(job.id);
-      setJobOpen(true);
-      message.success('配置应用作业已下发');
-    } catch (caught) {
-      message.error(caught instanceof Error ? caught.message : String(caught));
-    } finally {
-      setGenericBusy(false);
-    }
-  };
-
-  const runNginxSiteAction = (action: 'enable-site' | 'disable-site' | 'delete-site', site: string) => {
-    api.componentAction('nginx', { action, params: { site } }, serverId)
-      .then((job) => {
-        setJobId(job.id);
-        setJobOpen(true);
-        message.success(`${actionLabels[action]}作业已下发`);
-      })
-      .catch((caught: unknown) => {
-        message.error(caught instanceof Error ? caught.message : String(caught));
-      });
-  };
-
   // 同一服务器同时只允许 1 个作业，因此逐个等待完成后再下发下一个探测。
   const [probeState, setProbeState] = useState<{ current: string; done: number; total: number }>();
 
@@ -474,10 +305,7 @@ export function ComponentsPage() {
 
   const refreshAfterJob = () => {
     load();
-    setHistoryKey((key) => key + 1);
     if (drawerKey) loadInstalledVersions(drawerKey);
-    if (drawerKey === 'nginx') loadNginxConfig();
-    else if (drawerKey) loadGenericConfig(drawerKey);
   };
 
   const visible = components.filter((component) => component.category === category);
@@ -516,7 +344,7 @@ export function ComponentsPage() {
         ]
       }}
       subTitle={`当前节点 ${serverId === 'local' ? '本机' : serverId.slice(0, 8)} · 统一管理已安装应用与系统服务`}
-      content="运行时与系统服务共用同一套契约；安装/卸载/配置经作业管道执行，可查看实时日志与审计。"
+      content="运行时与系统服务共用同一套契约；安装/卸载经作业管道执行；配置编辑在「配置详情」页（v2 渲染器 + 历史回滚）。"
     >
       <AppError error={error} onRetry={load} />
       {probeState && (
@@ -572,10 +400,11 @@ export function ComponentsPage() {
                 {
                   title: '操作',
                   key: 'actions',
-                  width: 170,
+                  width: 220,
                   render: (_: unknown, row) => (
                     <Space size={4} wrap>
                       <Button type="link" size="small" onClick={() => openDrawer(row)}>管理</Button>
+                      <Button type="link" size="small" onClick={() => navigate(`/components/${row.key}/config`)}>配置</Button>
                       {row.capabilities.includes('uninstall') && row.state?.installed ? (
                         <Popconfirm title={`确认卸载 ${row.name}？`} onConfirm={() => runAction(row, 'uninstall')}>
                           <Button type="link" size="small" danger>卸载</Button>
@@ -739,56 +568,38 @@ export function ComponentsPage() {
               </Space>
             ) : null}
 
-            {selected.key === 'nginx' ? (
-              <NginxSiteEditor
-                config={nginxConfig}
-                certs={nginxCerts}
-                currentText={selected.state?.configText}
-                preview={nginxPreview}
-                busy={nginxBusy}
-                onSave={saveNginx}
-                onRender={renderNginx}
-                onConfigure={configureNginx}
-                onSiteAction={runNginxSiteAction}
-              />
-            ) : genericView && genericView.schema.fields.length > 0 ? (
-              <GenericConfigEditor
-                schema={genericView.schema}
-                value={genericDraft}
-                onChange={setGenericDraft}
-                busy={genericBusy}
-                preview={genericPreview}
-                currentText={selected.state?.configText}
-                onSave={saveGeneric}
-                onRender={renderGeneric}
-                onConfigure={configureGeneric}
-              />
-            ) : (selected.configSchema ?? []).length > 0 ? (
-              <Form form={form} layout="vertical" size="small">
-                {(selected.configSchema ?? []).map((field) => (
-                  <Form.Item
-                    key={field.key}
-                    name={field.key}
-                    label={field.label}
-                    rules={field.required ? [{ required: true, message: `请填写${field.label}` }] : []}
-                    extra={field.help}
-                  >
-                    {fieldControl(field, versions)}
-                  </Form.Item>
-                ))}
-                <Button onClick={() => saveConfig(selected)}>仅保存配置</Button>
-              </Form>
-            ) : (
-              <Typography.Text type="secondary">该组件没有可配置参数。</Typography.Text>
-            )}
-
-            <ConfigHistoryPanel
-              componentKey={selected.key}
-              serverId={serverId}
-              currentConfig={selected.key === 'nginx' ? nginxConfig : genericView?.config}
-              reloadKey={historyKey}
-              onJob={(job) => { setJobId(job.id); setJobOpen(true); }}
-            />
+            <Space orientation="vertical" size={8} style={{ width: '100%' }}>
+              <Space style={{ justifyContent: 'space-between', width: '100%' }}>
+                <Typography.Text strong>参数与配置</Typography.Text>
+                <Button
+                  size="small"
+                  icon={<SettingOutlined />}
+                  onClick={() => navigate(`/components/${selected.key}/config`)}
+                >
+                  配置详情
+                </Button>
+              </Space>
+              {(selected.configSchema ?? []).length > 0 ? (
+                <Form form={form} layout="vertical" size="small">
+                  {(selected.configSchema ?? []).map((field) => (
+                    <Form.Item
+                      key={field.key}
+                      name={field.key}
+                      label={field.label}
+                      rules={field.required ? [{ required: true, message: `请填写${field.label}` }] : []}
+                      extra={field.help}
+                    >
+                      {fieldControl(field, versions)}
+                    </Form.Item>
+                  ))}
+                  <Button onClick={() => saveConfig(selected)}>仅保存配置</Button>
+                </Form>
+              ) : (
+                <Typography.Text type="secondary">
+                  该组件没有操作参数；v2 配置文档（渲染/应用/回滚）请在「配置详情」页编辑。
+                </Typography.Text>
+              )}
+            </Space>
 
             <Space orientation="vertical" size={8} style={{ width: '100%' }}>
               <Typography.Text strong>可用操作</Typography.Text>

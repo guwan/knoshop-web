@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button, Card, Empty, Input, InputNumber, Select, Space, Switch, Typography } from 'antd';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import { AutoComplete } from 'antd';
 import type { ComponentSchemaV2, SchemaFieldV2 } from '../../types';
 import { lineDiff } from './lineDiff';
 
@@ -15,6 +16,8 @@ interface GenericConfigEditorProps {
   preview?: string;
   // 当前目标机上的生成配置（state.configText），用于渲染预览 diff。
   currentText?: string;
+  // 多版本组件（node/jdk）的版本候选：version/defaultVersion 字段渲染为可手输的下拉。
+  versionOptions?: string[];
   onSave: () => void;
   onRender: () => void;
   onConfigure: () => void;
@@ -105,7 +108,12 @@ function KeyValueInput({ value, onChange }: { value: unknown; onChange: (next: R
   );
 }
 
-function fieldControl(field: SchemaFieldV2, fieldValue: unknown, update: (next: unknown) => void): ReactNode {
+function fieldControl(
+  field: SchemaFieldV2,
+  fieldValue: unknown,
+  update: (next: unknown) => void,
+  versionOptions: string[]
+): ReactNode {
   switch (field.type) {
     case 'boolean':
       return <Switch checked={Boolean(fieldValue)} onChange={(checked) => update(checked)} />;
@@ -150,6 +158,18 @@ function fieldControl(field: SchemaFieldV2, fieldValue: unknown, update: (next: 
         />
       );
     default:
+      if ((field.key === 'version' || field.key === 'defaultVersion') && versionOptions.length > 0) {
+        return (
+          <AutoComplete
+            style={{ width: '100%' }}
+            value={fieldValue == null ? '' : String(fieldValue)}
+            options={versionOptions.map((option) => ({ value: option }))}
+            filterOption={(input, option) => (option?.value ?? '').includes(input)}
+            placeholder="从已装/可用版本选择，或直接输入"
+            onChange={(next) => update(next)}
+          />
+        );
+      }
       return (
         <Input
           value={fieldValue == null ? '' : String(fieldValue)}
@@ -170,7 +190,8 @@ function itemDefaults(item?: SchemaFieldV2): ConfigValues {
 function renderField(
   field: SchemaFieldV2,
   values: ConfigValues,
-  onValuesChange: (next: ConfigValues) => void
+  onValuesChange: (next: ConfigValues) => void,
+  versionOptions: string[]
 ): ReactNode {
   if (!isVisible(field, values)) return null;
   const update = (next: unknown) => onValuesChange({ ...values, [field.key]: next });
@@ -212,8 +233,8 @@ function renderField(
               {itemFields.map((sub) => (
                 <div key={sub.key}>
                   {renderField(sub, item, (next) =>
-                    update(items.map((entry, current) => (current === index ? { ...entry, ...next } : entry)))
-                  )}
+                    update(items.map((entry, current) => (current === index ? { ...entry, ...next } : entry))), versionOptions)
+                  }
                 </div>
               ))}
             </Space>
@@ -231,7 +252,7 @@ function renderField(
       <Card size="small" title={`${field.label ?? field.key}${field.required ? ' *' : ''}`}>
         <Space orientation="vertical" size={10} style={{ width: '100%' }}>
           {field.fields!.map((sub) => (
-            <div key={sub.key}>{renderField(sub, values, onValuesChange)}</div>
+            <div key={sub.key}>{renderField(sub, values, onValuesChange, versionOptions)}</div>
           ))}
         </Space>
         {field.help ? (
@@ -247,7 +268,7 @@ function renderField(
         {field.label ?? field.key}
         {field.required ? ' *' : ''}
       </Typography.Text>
-      {fieldControl(field, values[field.key], update)}
+      {fieldControl(field, values[field.key], update, versionOptions)}
       {field.help ? (
         <Typography.Text type="secondary" style={{ fontSize: 12 }}>{field.help}</Typography.Text>
       ) : null}
@@ -262,6 +283,7 @@ export function GenericConfigEditor({
   busy,
   preview,
   currentText,
+  versionOptions,
   onSave,
   onRender,
   onConfigure
@@ -275,7 +297,7 @@ export function GenericConfigEditor({
       <Card size="small" title={schema.groups[0]?.label ?? '配置参数'}>
         <Space orientation="vertical" size={12} style={{ width: '100%' }}>
           {visibleFields.map((field) => (
-            <div key={field.key}>{renderField(field, value, onChange)}</div>
+            <div key={field.key}>{renderField(field, value, onChange, versionOptions ?? [])}</div>
           ))}
         </Space>
       </Card>

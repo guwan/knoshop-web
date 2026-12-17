@@ -1,0 +1,297 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { App, Button, Descriptions, Space, Spin, Tag, Typography } from 'antd';
+import { ArrowLeftOutlined, ReloadOutlined } from '@ant-design/icons';
+import { PageContainer } from '@ant-design/pro-components';
+import type { ComponentConfigV2, ComponentConfigView, JobInfo, ManagedComponent, SslCertInfo } from '../../types';
+import { api, currentServerId } from '../../services/api';
+import { AppError } from '../../components/AppError';
+import { JobLogDrawer } from '../../components/JobLogDrawer';
+import { NginxSiteEditor } from './NginxSiteEditor';
+import { GenericConfigEditor } from './GenericConfigEditor';
+import { ConfigHistoryPanel } from './ConfigHistoryPanel';
+import { waitForJob } from './jobUtils';
+
+// 组件配置独立页：nginx 专用编辑器 / 通用 v2 渲染器 / 配置历史与回滚。
+// 抽屉（组件列表页）只负责状态与操作参数；本文档页承载全部配置编辑。
+export function ComponentConfigPage() {
+  const { message } = App.useApp();
+  const navigate = useNavigate();
+  const { key = '' } = useParams();
+  const serverId = currentServerId();
+  const [components, setComponents] = useState<ManagedComponent[]>([]);
+  const [error, setError] = useState<Error>();
+  const [nginxConfig, setNginxConfig] = useState<ComponentConfigV2>();
+  const [nginxPreview, setNginxPreview] = useState<string>();
+  const [nginxCerts, setNginxCerts] = useState<SslCertInfo[]>([]);
+  const [nginxBusy, setNginxBusy] = useState(false);
+  const [genericView, setGenericView] = useState<ComponentConfigView>();
+  const [genericDraft, setGenericDraft] = useState<Record<string, unknown>>({});
+  const [genericPreview, setGenericPreview] = useState<string>();
+  const [genericBusy, setGenericBusy] = useState(false);
+  const [historyKey, setHistoryKey] = useState(0);
+  const [jobId, setJobId] = useState<string>();
+  const [jobOpen, setJobOpen] = useState(false);
+  const [versions, setVersions] = useState<string[]>([]);
+
+  const component = components.find((item) => item.key === key);
+
+  const load = useCallback(() => {
+    setError(undefined);
+    api.components(serverId)
+      .then(setComponents)
+      .catch((caught: unknown) => setError(caught instanceof Error ? caught : new Error(String(caught))));
+  }, [serverId]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const loadNginxConfig = useCallback(() => {
+    api.componentConfigView('nginx', serverId)
+      .then((view) => setNginxConfig(view.config))
+      .catch(() => setNginxConfig(undefined));
+    api.sslCerts(serverId)
+      .then(setNginxCerts)
+      .catch(() => setNginxCerts([]));
+  }, [serverId]);
+
+  // 用 schema 默认值补齐配置文档缺失的顶层字段。
+  const loadGenericConfig = useCallback(() => {
+    api.componentConfigView(key, serverId)
+      .then((view) => {
+        const draft: Record<string, unknown> = { ...view.config };
+        for (const field of view.schema.fields) {
+          if (draft[field.key] === undefined && field.default !== undefined) draft[field.key] = field.default;
+        }
+        setGenericView(view);
+        setGenericDraft(draft);
+      })
+      .catch(() => {
+        setGenericView(undefined);
+        setGenericDraft({});
+      });
+  }, [key, serverId]);
+
+  useEffect(() => {
+    if (!key) return;
+    setNginxConfig(undefined);
+    setNginxPreview(undefined);
+    setGenericView(undefined);
+    setGenericDraft({});
+    setGenericPreview(undefined);
+    if (key === 'nginx') loadNginxConfig();
+    else loadGenericConfig();
+    if (key === 'node' || key === 'jdk') {
+      api.componentVersions(key)
+        .then(setVersions)
+        .catch(() => setVersions([]));
+    }
+  }, [key, loadNginxConfig, loadGenericConfig]);
+
+  const refreshAfterJob = () => {
+    load();
+    setHistoryKey((current) => current + 1);
+    if (key === 'nginx') loadNginxConfig();
+    else loadGenericConfig();
+  };
+
+  const trackJob = (job: JobInfo) => {
+    setJobId(job.id);
+    setJobOpen(true);
+  };
+
+  const saveNginx = async (config: ComponentConfigV2) => {
+    setNginxBusy(true);
+    try {
+      await api.saveComponentConfigV2('nginx', config, serverId);
+      setNginxConfig(config);
+      message.success('nginx 配置已保存');
+      load();
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setNginxBusy(false);
+    }
+  };
+
+  const renderNginx = async (config: ComponentConfigV2) => {
+    setNginxBusy(true);
+    try {
+      await api.saveComponentConfigV2('nginx', config, serverId);
+      setNginxConfig(config);
+      const job = await api.renderComponentConfig('nginx', serverId);
+      trackJob(job);
+      await waitForJob(job.id);
+      const finished = await api.job(job.id);
+      setNginxPreview(String(finished.result?.configText ?? ''));
+      message.success('渲染预览已生成');
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setNginxBusy(false);
+    }
+  };
+
+  const configureNginx = async (config: ComponentConfigV2) => {
+    setNginxBusy(true);
+    try {
+      await api.saveComponentConfigV2('nginx', config, serverId);
+      setNginxConfig(config);
+      trackJob(await api.componentAction('nginx', { action: 'configure' }, serverId));
+      message.success('nginx 配置应用作业已下发');
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setNginxBusy(false);
+    }
+  };
+
+  const runNginxSiteAction = (action: 'enable-site' | 'disable-site' | 'delete-site', site: string) => {
+    api.componentAction('nginx', { action, params: { site } }, serverId)
+      .then(trackJob)
+      .then(() => message.success('站点动作作业已下发'))
+      .catch((caught: unknown) => {
+        message.error(caught instanceof Error ? caught.message : String(caught));
+      });
+  };
+
+  const buildGenericConfig = (): ComponentConfigV2 | undefined => {
+    if (!genericView) return undefined;
+    return { ...genericDraft, schemaVersion: genericView.schema.schemaVersion };
+  };
+
+  const saveGeneric = async () => {
+    if (!key || !genericView) return;
+    const config = buildGenericConfig();
+    if (!config) return;
+    setGenericBusy(true);
+    try {
+      await api.saveComponentConfigV2(key, config, serverId);
+      message.success('配置已保存');
+      load();
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setGenericBusy(false);
+    }
+  };
+
+  const renderGeneric = async () => {
+    if (!key || !genericView) return;
+    const config = buildGenericConfig();
+    if (!config) return;
+    setGenericBusy(true);
+    try {
+      await api.saveComponentConfigV2(key, config, serverId);
+      const job = await api.renderComponentConfig(key, serverId);
+      trackJob(job);
+      await waitForJob(job.id);
+      const finished = await api.job(job.id);
+      setGenericPreview(String(finished.result?.configText ?? ''));
+      message.success('渲染预览已生成');
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setGenericBusy(false);
+    }
+  };
+
+  const configureGeneric = async () => {
+    if (!key || !genericView) return;
+    const config = buildGenericConfig();
+    if (!config) return;
+    setGenericBusy(true);
+    try {
+      await api.saveComponentConfigV2(key, config, serverId);
+      trackJob(await api.componentAction(key, { action: 'configure' }, serverId));
+      message.success('配置应用作业已下发');
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setGenericBusy(false);
+    }
+  };
+
+  const stateTag = (item: ManagedComponent) => {
+    const state = item.state;
+    if (!state) return <Tag>未探测</Tag>;
+    if (state.error) return <Tag color="error">{state.error}</Tag>;
+    if (state.installed) {
+      return <Tag color={state.running === false ? 'default' : 'success'}>
+        {state.running === false ? '已安装·未运行' : '已安装'}
+      </Tag>;
+    }
+    return <Tag>未安装</Tag>;
+  };
+
+  return (
+    <PageContainer
+      header={{
+        title: component ? `${component.name} · 组件配置` : '组件配置',
+        extra: [
+          <Button key="back" icon={<ArrowLeftOutlined />} onClick={() => navigate('/components')}>返回列表</Button>,
+          <Button key="refresh" icon={<ReloadOutlined />} onClick={load}>刷新</Button>
+        ]
+      }}
+      subTitle={`标识 ${key || '—'} · 配置编辑走 v2 schema 渲染器与作业管道，历史版本可对比、可回滚`}
+    >
+      <AppError error={error} onRetry={load} />
+      {!component && !error ? (
+        <div style={{ display: 'grid', placeItems: 'center', minHeight: '40vh' }}><Spin /></div>
+      ) : component ? (
+        <Space orientation="vertical" size={16} style={{ width: '100%' }}>
+          <Descriptions column={2} size="small" bordered>
+            <Descriptions.Item label="当前状态">{stateTag(component)}</Descriptions.Item>
+            <Descriptions.Item label="版本 / 路径">
+              {component.state?.version || '—'} {component.state?.path ? `/ ${component.state.path}` : ''}
+            </Descriptions.Item>
+            <Descriptions.Item label="说明" span={2}>{component.description}</Descriptions.Item>
+          </Descriptions>
+
+          {key === 'nginx' ? (
+            <NginxSiteEditor
+              config={nginxConfig}
+              certs={nginxCerts}
+              currentText={component.state?.configText}
+              preview={nginxPreview}
+              busy={nginxBusy}
+              onSave={saveNginx}
+              onRender={renderNginx}
+              onConfigure={configureNginx}
+              onSiteAction={runNginxSiteAction}
+            />
+          ) : genericView && genericView.schema.fields.length > 0 ? (
+            <GenericConfigEditor
+              schema={genericView.schema}
+              value={genericDraft}
+              onChange={setGenericDraft}
+              busy={genericBusy}
+              preview={genericPreview}
+              currentText={genericView.state?.configText}
+              versionOptions={versions}
+              onSave={saveGeneric}
+              onRender={renderGeneric}
+              onConfigure={configureGeneric}
+            />
+          ) : (
+            <Typography.Text type="secondary">该组件没有可配置参数。</Typography.Text>
+          )}
+
+          <ConfigHistoryPanel
+            componentKey={key}
+            serverId={serverId}
+            currentConfig={key === 'nginx' ? nginxConfig : genericView?.config}
+            reloadKey={historyKey}
+            onJob={trackJob}
+          />
+        </Space>
+      ) : null}
+
+      <JobLogDrawer
+        jobId={jobId}
+        open={jobOpen}
+        onClose={() => { setJobOpen(false); refreshAfterJob(); }}
+        onChanged={refreshAfterJob}
+      />
+    </PageContainer>
+  );
+}

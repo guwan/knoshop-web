@@ -12,6 +12,7 @@ const MarketplacePage = lazy(() => import('../pages/marketplace').then((m) => ({
 const JobsPage = lazy(() => import('../pages/jobs').then((m) => ({ default: m.JobsPage })));
 const DeployPage = lazy(() => import('../pages/deploy').then((m) => ({ default: m.DeployPage })));
 const ComponentsPage = lazy(() => import('../pages/components').then((m) => ({ default: m.ComponentsPage })));
+const ComponentConfigPage = lazy(() => import('../pages/components/ComponentConfigPage').then((m) => ({ default: m.ComponentConfigPage })));
 const ServersPage = lazy(() => import('../pages/servers').then((m) => ({ default: m.ServersPage })));
 const SslCertsPage = lazy(() => import('../pages/certs').then((m) => ({ default: m.SslCertsPage })));
 const SystemRuntimePage = lazy(() => import('../pages/system/runtime').then((m) => ({ default: m.SystemRuntimePage })));
@@ -54,6 +55,7 @@ export const router = createBrowserRouter([
       { path: 'jobs', element: lazyElement(<JobsPage />) },
       { path: 'deploy', element: lazyElement(<DeployPage />) },
       { path: 'components', element: lazyElement(<ComponentsPage />) },
+      { path: 'components/:key/config', element: lazyElement(<ComponentConfigPage />) },
       { path: 'servers', element: lazyElement(<ServersPage />) },
       { path: 'certs', element: lazyElement(<SslCertsPage />) },
       { path: 'system/runtime', element: lazyElement(<SystemRuntimePage />) },
