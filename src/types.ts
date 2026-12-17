@@ -97,6 +97,7 @@ export interface JobInfo {
   startedAt?: string;
   finishedAt?: string;
   steps: JobStep[];
+  result?: Record<string, unknown>;
 }
 
 export interface CreateJobRequest {
@@ -385,6 +386,8 @@ export interface ComponentState {
   detail?: string;
   checkedAt?: string;
   error?: string;
+  sites?: NginxSite[];
+  configText?: string;
 }
 
 export interface ManagedComponent {
@@ -410,6 +413,59 @@ export interface ComponentUpdateCheck {
 export interface ComponentActionRequest {
   action: ComponentAction;
   params?: Record<string, string>;
+}
+
+export interface NginxSite {
+  name: string;
+  domain: string;
+  listen?: number[];
+  mode: 'static' | 'proxy';
+  root?: string;
+  index?: string;
+  upstreams?: string[];
+  clientMaxBodySize?: string;
+  sslCertId?: string;
+  sslOnly?: boolean;
+  headers?: Record<string, string>;
+  extra?: string;
+  enabled?: boolean;
+}
+
+export type ComponentConfigV2 = Record<string, unknown> & { schemaVersion: number };
+
+export interface SchemaFieldV2 {
+  key: string;
+  label?: string;
+  type: string;
+  required?: boolean;
+  default?: unknown;
+  options?: Array<{ value: string; label: string }>;
+  help?: string;
+  visibleWhen?: { field: string; equals?: unknown };
+  item?: SchemaFieldV2;
+  fields?: SchemaFieldV2[];
+}
+
+export interface ComponentSchemaV2 {
+  schemaVersion: number;
+  groups: Array<{ key: string; label: string; itemKey?: string }>;
+  fields: SchemaFieldV2[];
+}
+
+export interface ComponentConfigView {
+  key: string;
+  schema: ComponentSchemaV2;
+  config: ComponentConfigV2;
+  state?: ComponentState;
+}
+
+export interface ConfigHistoryInfo {
+  id: string;
+  serverId: string;
+  componentKey: string;
+  config: ComponentConfigV2;
+  createdBy: string;
+  createdAt: string;
 }
 
 export interface InstalledComponentVersion {

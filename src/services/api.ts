@@ -2,7 +2,10 @@ import type {
   ApiErrorBody,
   AppSettings,
   ComponentActionRequest,
+  ComponentConfigV2,
+  ComponentConfigView,
   ComponentUpdateCheck,
+  ConfigHistoryInfo,
   CreateDeployAppRequest,
   CreateJobRequest,
   CreateServerRequest,
@@ -147,6 +150,26 @@ export const api = {
       method: 'PATCH',
       ...body(data)
     }),
+  componentConfigView: (key: string, serverId = currentServerId()) =>
+    request<ComponentConfigView>(`/components/${encodeURIComponent(key)}/config?serverId=${encodeURIComponent(serverId)}`),
+  saveComponentConfigV2: (key: string, config: ComponentConfigV2, serverId = currentServerId()) =>
+    request<{ ok: boolean }>(`/components/${encodeURIComponent(key)}/config?serverId=${encodeURIComponent(serverId)}`, {
+      method: 'POST',
+      ...body({ config })
+    }),
+  renderComponentConfig: (key: string, serverId = currentServerId()) =>
+    request<JobInfo>(`/components/${encodeURIComponent(key)}/render?serverId=${encodeURIComponent(serverId)}`, {
+      method: 'POST'
+    }),
+  componentConfigHistory: (key: string, serverId = currentServerId(), limit = 50) =>
+    request<ConfigHistoryInfo[]>(
+      `/components/${encodeURIComponent(key)}/history?serverId=${encodeURIComponent(serverId)}&limit=${limit}`
+    ),
+  rollbackComponentConfig: (key: string, id: string, serverId = currentServerId()) =>
+    request<JobInfo>(
+      `/components/${encodeURIComponent(key)}/history/${encodeURIComponent(id)}/rollback?serverId=${encodeURIComponent(serverId)}`,
+      { method: 'POST' }
+    ),
   overview: (serverId = currentServerId()) =>
     request<ServerOverview>(`/overview?serverId=${encodeURIComponent(serverId)}`),
   overviewHistory: (serverId = currentServerId(), points = 60) =>

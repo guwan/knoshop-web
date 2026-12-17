@@ -32,15 +32,18 @@ import type {
   ComponentAction,
   ComponentCategory,
   ComponentConfigField,
+  ComponentConfigV2,
   ComponentUpdateCheck,
   InstalledComponentVersion,
   JobInfo,
-  ManagedComponent
+  ManagedComponent,
+  SslCertInfo
 } from '../../types';
 import { api, currentServerId } from '../../services/api';
 import { AppError } from '../../components/AppError';
 import { JobLogDrawer } from '../../components/JobLogDrawer';
 import { ServerSwitcher } from '../../components/ServerSwitcher';
+import { NginxSiteEditor } from './NginxSiteEditor';
 
 const actionLabels: Record<ComponentAction, string> = {
   probe: '探测状态',
@@ -128,6 +131,10 @@ export function ComponentsPage() {
   const [drawerKey, setDrawerKey] = useState<string>();
   const [versions, setVersions] = useState<string[]>([]);
   const [installedVersions, setInstalledVersions] = useState<InstalledComponentVersion[]>([]);
+  const [nginxConfig, setNginxConfig] = useState<ComponentConfigV2>();
+  const [nginxPreview, setNginxPreview] = useState<string>();
+  const [nginxCerts, setNginxCerts] = useState<SslCertInfo[]>([]);
+  const [nginxBusy, setNginxBusy] = useState(false);
   const [updateCheck, setUpdateCheck] = useState<ComponentUpdateCheck>();
   const [checking, setChecking] = useState(false);
   const [jobId, setJobId] = useState<string>();
@@ -155,6 +162,15 @@ export function ComponentsPage() {
       .catch(() => setInstalledVersions([]));
   }, [serverId]);
 
+  const loadNginxConfig = useCallback(() => {
+    api.componentConfigView('nginx', serverId)
+      .then((view) => setNginxConfig(view.config))
+      .catch(() => setNginxConfig(undefined));
+    api.sslCerts(serverId)
+      .then(setNginxCerts)
+      .catch(() => setNginxCerts([]));
+  }, [serverId]);
+
   const selected = useMemo(
     () => components.find((component) => component.key === drawerKey),
     [components, drawerKey]
@@ -169,6 +185,8 @@ export function ComponentsPage() {
     setDrawerKey(component.key);
     setVersions([]);
     setInstalledVersions([]);
+    setNginxConfig(undefined);
+    setNginxPreview(undefined);
     setUpdateCheck(undefined);
     if (component.key === 'node' || component.key === 'jdk') {
       api.componentVersions(component.key)
@@ -176,6 +194,7 @@ export function ComponentsPage() {
         .catch(() => setVersions([]));
       loadInstalledVersions(component.key);
     }
+    if (component.key === 'nginx') loadNginxConfig();
   };
 
   const runUpdateCheck = (component: ManagedComponent) => {
@@ -283,6 +302,61 @@ export function ComponentsPage() {
     return 'running';
   };
 
+  const saveNginx = async (config: ComponentConfigV2) => {
+    setNginxBusy(true);
+    try {
+      await api.saveComponentConfigV2('nginx', config, serverId);
+      setNginxConfig(config);
+      message.success('nginx 配置已保存');
+      load();
+    } finally {
+      setNginxBusy(false);
+    }
+  };
+
+  const renderNginx = async (config: ComponentConfigV2) => {
+    setNginxBusy(true);
+    try {
+      await api.saveComponentConfigV2('nginx', config, serverId);
+      setNginxConfig(config);
+      const job = await api.renderComponentConfig('nginx', serverId);
+      setJobId(job.id);
+      setJobOpen(true);
+      await waitForJob(job.id);
+      const finished = await api.job(job.id);
+      setNginxPreview(String(finished.result?.configText ?? ''));
+      message.success('渲染预览已生成');
+    } finally {
+      setNginxBusy(false);
+    }
+  };
+
+  const configureNginx = async (config: ComponentConfigV2) => {
+    setNginxBusy(true);
+    try {
+      await api.saveComponentConfigV2('nginx', config, serverId);
+      setNginxConfig(config);
+      const job = await api.componentAction('nginx', { action: 'configure' }, serverId);
+      setJobId(job.id);
+      setJobOpen(true);
+      message.success('nginx 配置应用作业已下发');
+    } finally {
+      setNginxBusy(false);
+    }
+  };
+
+  const runNginxSiteAction = (action: 'enable-site' | 'disable-site' | 'delete-site', site: string) => {
+    api.componentAction('nginx', { action, params: { site } }, serverId)
+      .then((job) => {
+        setJobId(job.id);
+        setJobOpen(true);
+        message.success(`${actionLabels[action]}作业已下发`);
+      })
+      .catch((caught: unknown) => {
+        message.error(caught instanceof Error ? caught.message : String(caught));
+      });
+  };
+
   // 同一服务器同时只允许 1 个作业，因此逐个等待完成后再下发下一个探测。
   const [probeState, setProbeState] = useState<{ current: string; done: number; total: number }>();
 
@@ -310,6 +384,7 @@ export function ComponentsPage() {
   const refreshAfterJob = () => {
     load();
     if (drawerKey) loadInstalledVersions(drawerKey);
+    if (drawerKey === 'nginx') loadNginxConfig();
   };
 
   const visible = components.filter((component) => component.category === category);
@@ -571,7 +646,19 @@ export function ComponentsPage() {
               </Space>
             ) : null}
 
-            {(selected.configSchema ?? []).length > 0 ? (
+            {selected.key === 'nginx' ? (
+              <NginxSiteEditor
+                config={nginxConfig}
+                certs={nginxCerts}
+                currentText={selected.state?.configText}
+                preview={nginxPreview}
+                busy={nginxBusy}
+                onSave={saveNginx}
+                onRender={renderNginx}
+                onConfigure={configureNginx}
+                onSiteAction={runNginxSiteAction}
+              />
+            ) : (selected.configSchema ?? []).length > 0 ? (
               <Form form={form} layout="vertical" size="small">
                 {(selected.configSchema ?? []).map((field) => (
                   <Form.Item
