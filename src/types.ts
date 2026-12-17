@@ -348,7 +348,17 @@ export type ComponentAction =
   | 'ban-ip'
   | 'unban-ip'
   | 'set-option'
-  | 'select';
+  | 'select'
+  | 'configure'
+  | 'render'
+  | 'rollback'
+  | 'versions'
+  | 'use'
+  | 'default'
+  | 'remove-version'
+  | 'enable-site'
+  | 'disable-site'
+  | 'delete-site';
 
 export interface ConfigOption {
   value: string;
@@ -400,6 +410,15 @@ export interface ComponentUpdateCheck {
 export interface ComponentActionRequest {
   action: ComponentAction;
   params?: Record<string, string>;
+}
+
+export interface InstalledComponentVersion {
+  version: string;
+  installPath: string;
+  source: string;
+  isActive: boolean;
+  isDefault: boolean;
+  installedAt: string;
 }
 
 export interface SaveComponentConfigRequest {

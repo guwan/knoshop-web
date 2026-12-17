@@ -33,6 +33,7 @@ import type {
   ComponentCategory,
   ComponentConfigField,
   ComponentUpdateCheck,
+  InstalledComponentVersion,
   JobInfo,
   ManagedComponent
 } from '../../types';
@@ -56,7 +57,17 @@ const actionLabels: Record<ComponentAction, string> = {
   'ban-ip': '封禁 IP',
   'unban-ip': '解封 IP',
   'set-option': '设置参数',
-  select: '应用 Shell'
+  select: '应用 Shell',
+  configure: '应用配置',
+  render: '预览渲染',
+  rollback: '回滚配置',
+  versions: '版本列表',
+  use: '使用版本',
+  default: '设为默认',
+  'remove-version': '移除版本',
+  'enable-site': '启用站点',
+  'disable-site': '停用站点',
+  'delete-site': '删除站点'
 };
 
 const categoryLabels: Record<ComponentCategory, string> = {
@@ -116,6 +127,7 @@ export function ComponentsPage() {
   const [category, setCategory] = useState<ComponentCategory>('runtime');
   const [drawerKey, setDrawerKey] = useState<string>();
   const [versions, setVersions] = useState<string[]>([]);
+  const [installedVersions, setInstalledVersions] = useState<InstalledComponentVersion[]>([]);
   const [updateCheck, setUpdateCheck] = useState<ComponentUpdateCheck>();
   const [checking, setChecking] = useState(false);
   const [jobId, setJobId] = useState<string>();
@@ -133,6 +145,16 @@ export function ComponentsPage() {
 
   useEffect(() => { load(); }, [load]);
 
+  const loadInstalledVersions = useCallback((key: string) => {
+    if (key !== 'node' && key !== 'jdk') {
+      setInstalledVersions([]);
+      return;
+    }
+    api.installedComponentVersions(key, serverId)
+      .then(setInstalledVersions)
+      .catch(() => setInstalledVersions([]));
+  }, [serverId]);
+
   const selected = useMemo(
     () => components.find((component) => component.key === drawerKey),
     [components, drawerKey]
@@ -146,11 +168,13 @@ export function ComponentsPage() {
     form.setFieldsValue(initial);
     setDrawerKey(component.key);
     setVersions([]);
+    setInstalledVersions([]);
     setUpdateCheck(undefined);
     if (component.key === 'node' || component.key === 'jdk') {
       api.componentVersions(component.key)
         .then(setVersions)
         .catch(() => setVersions([]));
+      loadInstalledVersions(component.key);
     }
   };
 
@@ -224,6 +248,21 @@ export function ComponentsPage() {
     }
   };
 
+  const runVersionAction = async (
+    component: ManagedComponent,
+    action: 'use' | 'default' | 'remove-version',
+    version: string
+  ) => {
+    try {
+      const job = await api.componentAction(component.key, { action, params: { version } }, serverId);
+      setJobId(job.id);
+      setJobOpen(true);
+      message.success(`${actionLabels[action]}作业已下发`);
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    }
+  };
+
   const saveConfig = async (component: ManagedComponent) => {
     try {
       const values = await form.validateFields();
@@ -266,6 +305,11 @@ export function ComponentsPage() {
     } finally {
       setProbeState(undefined);
     }
+  };
+
+  const refreshAfterJob = () => {
+    load();
+    if (drawerKey) loadInstalledVersions(drawerKey);
   };
 
   const visible = components.filter((component) => component.category === category);
@@ -446,6 +490,87 @@ export function ComponentsPage() {
               </Descriptions.Item>
             </Descriptions>
 
+            {(selected.key === 'node' || selected.key === 'jdk') ? (
+              <Space orientation="vertical" size={8} style={{ width: '100%' }}>
+                <Space style={{ justifyContent: 'space-between', width: '100%' }}>
+                  <Typography.Text strong>本地已安装版本</Typography.Text>
+                  <Button
+                    size="small"
+                    icon={<ReloadOutlined />}
+                    onClick={() => loadInstalledVersions(selected.key)}
+                  >
+                    刷新
+                  </Button>
+                </Space>
+                <Table<InstalledComponentVersion>
+                  rowKey="version"
+                  size="small"
+                  pagination={false}
+                  dataSource={installedVersions}
+                  columns={[
+                    { title: '版本', dataIndex: 'version', key: 'version', width: 90 },
+                    { title: '安装路径', dataIndex: 'installPath', key: 'installPath', ellipsis: true },
+                    {
+                      title: '来源',
+                      dataIndex: 'source',
+                      key: 'source',
+                      width: 90,
+                      render: (source: string) => <Tag>{source === 'pack' ? '服务包' : '组件'}</Tag>
+                    },
+                    {
+                      title: '状态',
+                      key: 'flags',
+                      width: 130,
+                      render: (_: unknown, row) => (
+                        <Space size={4} wrap>
+                          {row.isActive ? <Tag color="success">当前</Tag> : null}
+                          {row.isDefault ? <Tag color="blue">默认</Tag> : null}
+                        </Space>
+                      )
+                    },
+                    {
+                      title: '操作',
+                      key: 'actions',
+                      width: 210,
+                      render: (_: unknown, row) => (
+                        <Space size={4} wrap>
+                          <Button
+                            type="link"
+                            size="small"
+                            disabled={row.isActive}
+                            onClick={() => runVersionAction(selected, 'use', row.version)}
+                          >
+                            使用
+                          </Button>
+                          <Button
+                            type="link"
+                            size="small"
+                            disabled={row.isDefault}
+                            onClick={() => runVersionAction(selected, 'default', row.version)}
+                          >
+                            默认
+                          </Button>
+                          {installedVersions.length > 1 ? (
+                            <Popconfirm
+                              title={`移除版本 ${row.version}？`}
+                              onConfirm={() => runVersionAction(selected, 'remove-version', row.version)}
+                            >
+                              <Button type="link" size="small" danger>移除</Button>
+                            </Popconfirm>
+                          ) : (
+                            <Button type="link" size="small" danger disabled>移除</Button>
+                          )}
+                        </Space>
+                      )
+                    }
+                  ]}
+                />
+                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                  「使用」立即切换当前软链；「默认」记录重启后生效版本；移除当前版本会自动回退到默认或其他已装版本。
+                </Typography.Text>
+              </Space>
+            ) : null}
+
             {(selected.configSchema ?? []).length > 0 ? (
               <Form form={form} layout="vertical" size="small">
                 {(selected.configSchema ?? []).map((field) => (
@@ -494,8 +619,8 @@ export function ComponentsPage() {
       <JobLogDrawer
         jobId={jobId}
         open={jobOpen}
-        onClose={() => { setJobOpen(false); load(); }}
-        onChanged={load}
+        onClose={() => { setJobOpen(false); refreshAfterJob(); }}
+        onChanged={refreshAfterJob}
       />
     </PageContainer>
   );

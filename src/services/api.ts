@@ -8,6 +8,7 @@ import type {
   CreateServerRequest,
   CurrentUser,
   CustomPackInfo,
+  InstalledComponentVersion,
   OverviewTrendPoint,
   DeployAppInfo,
   DeployAppStatus,
@@ -130,6 +131,10 @@ export const api = {
     request<ManagedComponent>(`/components/${encodeURIComponent(key)}?serverId=${encodeURIComponent(serverId)}`),
   componentVersions: (item: string) =>
     request<string[]>(`/components/${encodeURIComponent(item)}/versions`),
+  installedComponentVersions: (key: string, serverId = currentServerId()) =>
+    request<InstalledComponentVersion[]>(
+      `/components/${encodeURIComponent(key)}/installed-versions?serverId=${encodeURIComponent(serverId)}`
+    ),
   checkComponentUpdate: (key: string, serverId = currentServerId()) =>
     request<ComponentUpdateCheck>(`/components/${encodeURIComponent(key)}/check-update?serverId=${encodeURIComponent(serverId)}`),
   componentAction: (key: string, data: ComponentActionRequest, serverId = currentServerId()) =>
