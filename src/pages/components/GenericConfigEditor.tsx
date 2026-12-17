@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Button, Card, Empty, Input, InputNumber, Select, Space, Switch, Typography } from 'antd';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ComponentSchemaV2, SchemaFieldV2 } from '../../types';
+import { lineDiff } from './lineDiff';
 
 type ConfigValues = Record<string, unknown>;
 
@@ -12,6 +13,8 @@ interface GenericConfigEditorProps {
   onChange: (value: ConfigValues) => void;
   busy?: boolean;
   preview?: string;
+  // 当前目标机上的生成配置（state.configText），用于渲染预览 diff。
+  currentText?: string;
   onSave: () => void;
   onRender: () => void;
   onConfigure: () => void;
@@ -258,6 +261,7 @@ export function GenericConfigEditor({
   onChange,
   busy,
   preview,
+  currentText,
   onSave,
   onRender,
   onConfigure
@@ -282,6 +286,47 @@ export function GenericConfigEditor({
       </Space>
       {preview !== undefined ? (
         <Space orientation="vertical" size={4} style={{ width: '100%' }}>
+          {currentText !== undefined ? (() => {
+            const diff = lineDiff(currentText, preview ?? '');
+            return (
+              <>
+                <Typography.Text strong>当前新增 / 变更行</Typography.Text>
+                <pre
+                  style={{
+                    margin: 0,
+                    padding: 8,
+                    maxHeight: 180,
+                    overflow: 'auto',
+                    background: '#f6ffed',
+                    border: '1px solid #b7eb8f',
+                    borderRadius: 4,
+                    fontSize: 12,
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-all'
+                  }}
+                >
+                  {diff.added.join('\n') || '（无）'}
+                </pre>
+                <Typography.Text strong>当前配置中将被替换的行</Typography.Text>
+                <pre
+                  style={{
+                    margin: 0,
+                    padding: 8,
+                    maxHeight: 180,
+                    overflow: 'auto',
+                    background: '#fff2f0',
+                    border: '1px solid #ffccc7',
+                    borderRadius: 4,
+                    fontSize: 12,
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-all'
+                  }}
+                >
+                  {diff.removed.join('\n') || '（无）'}
+                </pre>
+              </>
+            );
+          })() : null}
           <Typography.Text strong>渲染预览（未落盘）</Typography.Text>
           <pre
             style={{

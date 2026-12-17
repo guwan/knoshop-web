@@ -758,6 +758,7 @@ export function ComponentsPage() {
                 onChange={setGenericDraft}
                 busy={genericBusy}
                 preview={genericPreview}
+                currentText={selected.state?.configText}
                 onSave={saveGeneric}
                 onRender={renderGeneric}
                 onConfigure={configureGeneric}

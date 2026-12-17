@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { App, Button, Card, Empty, Popconfirm, Space, Table, Tag, Typography } from 'antd';
 import type { ConfigHistoryInfo, JobInfo } from '../../types';
 import { api } from '../../services/api';
+import { lineDiff } from './lineDiff';
 
 interface ConfigHistoryPanelProps {
   componentKey: string;
@@ -26,17 +27,6 @@ function stableText(value: unknown): string {
     return input;
   };
   return JSON.stringify(sorted(value), null, 2);
-}
-
-function lineDiff(left: string, right: string) {
-  const leftLines = left.split('\n');
-  const rightLines = right.split('\n');
-  const leftSet = new Set(leftLines);
-  const rightSet = new Set(rightLines);
-  return {
-    added: rightLines.filter((line) => !leftSet.has(line)),
-    removed: leftLines.filter((line) => !rightSet.has(line))
-  };
 }
 
 const preStyle = (background: string) =>

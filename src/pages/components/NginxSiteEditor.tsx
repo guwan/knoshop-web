@@ -17,6 +17,7 @@ import type {
   NginxSite,
   SslCertInfo
 } from '../../types';
+import { lineDiff } from './lineDiff';
 
 type SiteAction = 'enable-site' | 'disable-site' | 'delete-site';
 
@@ -102,10 +103,9 @@ export function NginxSiteEditor({
     ]);
   };
 
-  const currentLines = currentText?.split('\n') ?? [];
-  const previewLines = preview?.split('\n') ?? [];
-  const addedLines = previewLines.filter((line) => !currentLines.includes(line));
-  const removedLines = currentLines.filter((line) => !previewLines.includes(line));
+  const diff = lineDiff(currentText ?? '', preview ?? '');
+  const addedLines = diff.added;
+  const removedLines = diff.removed;
 
   return (
     <Space orientation="vertical" size={16} style={{ width: '100%' }}>
@@ -250,7 +250,7 @@ export function NginxSiteEditor({
                     children: (
                       <Space orientation="vertical" size={8} style={{ width: '100%' }}>
                         <Typography.Text type="secondary">
-                          每行一个 proxy_pass 地址，当前实现使用首地址作为 location / 的 upstream。
+                          每行一个后端地址；填多个将生成 upstream 负载均衡块，单个地址则直接 proxy_pass。
                         </Typography.Text>
                         <Input.TextArea
                           rows={4}
