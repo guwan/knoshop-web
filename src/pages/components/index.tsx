@@ -47,6 +47,7 @@ import { JobLogDrawer } from '../../components/JobLogDrawer';
 import { ServerSwitcher } from '../../components/ServerSwitcher';
 import { NginxSiteEditor } from './NginxSiteEditor';
 import { GenericConfigEditor } from './GenericConfigEditor';
+import { ConfigHistoryPanel } from './ConfigHistoryPanel';
 
 const actionLabels: Record<ComponentAction, string> = {
   probe: '探测状态',
@@ -151,6 +152,7 @@ export function ComponentsPage() {
   const [genericDraft, setGenericDraft] = useState<Record<string, unknown>>({});
   const [genericPreview, setGenericPreview] = useState<string>();
   const [genericBusy, setGenericBusy] = useState(false);
+  const [historyKey, setHistoryKey] = useState(0);
   const [updateCheck, setUpdateCheck] = useState<ComponentUpdateCheck>();
   const [checking, setChecking] = useState(false);
   const [jobId, setJobId] = useState<string>();
@@ -472,6 +474,7 @@ export function ComponentsPage() {
 
   const refreshAfterJob = () => {
     load();
+    setHistoryKey((key) => key + 1);
     if (drawerKey) loadInstalledVersions(drawerKey);
     if (drawerKey === 'nginx') loadNginxConfig();
     else if (drawerKey) loadGenericConfig(drawerKey);
@@ -777,6 +780,14 @@ export function ComponentsPage() {
             ) : (
               <Typography.Text type="secondary">该组件没有可配置参数。</Typography.Text>
             )}
+
+            <ConfigHistoryPanel
+              componentKey={selected.key}
+              serverId={serverId}
+              currentConfig={selected.key === 'nginx' ? nginxConfig : genericView?.config}
+              reloadKey={historyKey}
+              onJob={(job) => { setJobId(job.id); setJobOpen(true); }}
+            />
 
             <Space orientation="vertical" size={8} style={{ width: '100%' }}>
               <Typography.Text strong>可用操作</Typography.Text>
