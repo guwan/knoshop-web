@@ -12,10 +12,13 @@ const MarketplacePage = lazy(() => import('../pages/marketplace').then((m) => ({
 const JobsPage = lazy(() => import('../pages/jobs').then((m) => ({ default: m.JobsPage })));
 const DeployPage = lazy(() => import('../pages/deploy').then((m) => ({ default: m.DeployPage })));
 const ComponentsPage = lazy(() => import('../pages/components').then((m) => ({ default: m.ComponentsPage })));
+const SystemServicePage = lazy(() => import('../pages/components/SystemServicePage').then((m) => ({ default: m.SystemServicePage })));
+const ShellConfigPage = lazy(() => import('../pages/components/ShellConfigPage').then((m) => ({ default: m.ShellConfigPage })));
 const ComponentConfigPage = lazy(() => import('../pages/components/ComponentConfigPage').then((m) => ({ default: m.ComponentConfigPage })));
 const ServersPage = lazy(() => import('../pages/servers').then((m) => ({ default: m.ServersPage })));
 const SslCertsPage = lazy(() => import('../pages/certs').then((m) => ({ default: m.SslCertsPage })));
 const SystemRuntimePage = lazy(() => import('../pages/system/runtime').then((m) => ({ default: m.SystemRuntimePage })));
+const SystemGitPage = lazy(() => import('../pages/system/git').then((m) => ({ default: m.SystemGitPage })));
 const SystemMirrorsPage = lazy(() => import('../pages/system/mirrors').then((m) => ({ default: m.SystemMirrorsPage })));
 const SystemSecurityPage = lazy(() => import('../pages/system/security').then((m) => ({ default: m.SystemSecurityPage })));
 const HelpPage = lazy(() => import('../pages/help').then((m) => ({ default: m.HelpPage })));
@@ -56,12 +59,13 @@ export const router = createBrowserRouter([
       { path: 'deploy', element: lazyElement(<DeployPage />) },
       { path: 'components', element: <Navigate to="/components/runtime" replace /> },
       { path: 'components/runtime', element: lazyElement(<ComponentsPage category="runtime" />) },
-      { path: 'components/service', element: lazyElement(<ComponentsPage category="service" />) },
-      { path: 'components/shell', element: lazyElement(<ComponentsPage category="shell" />) },
+      { path: 'components/service', element: lazyElement(<SystemServicePage />) },
+      { path: 'components/shell', element: lazyElement(<ShellConfigPage />) },
       { path: 'components/:key/config', element: lazyElement(<ComponentConfigPage />) },
       { path: 'servers', element: lazyElement(<ServersPage />) },
       { path: 'certs', element: lazyElement(<SslCertsPage />) },
       { path: 'system/runtime', element: lazyElement(<SystemRuntimePage />) },
+      { path: 'system/git', element: lazyElement(<SystemGitPage />) },
       { path: 'system/mirrors', element: lazyElement(<SystemMirrorsPage />) },
       { path: 'system/security', element: lazyElement(<SystemSecurityPage />) },
       // 旧入口兼容：/settings 重定向到系统-运行配置

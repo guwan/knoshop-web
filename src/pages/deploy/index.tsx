@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
-import { App, Button, Collapse, Drawer, Empty, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Switch, Table, Tag, Typography } from 'antd';
+import { App, Alert, Button, Collapse, Drawer, Empty, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Switch, Table, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
-import { CloudUploadOutlined, CopyOutlined, FileTextOutlined, ReloadOutlined } from '@ant-design/icons';
+import { CloudUploadOutlined, CopyOutlined, FileTextOutlined, ReloadOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
-import type { CreateDeployAppRequest, DeployAppInfo, DeployMirrorChoice, DeployProjectType, ServerInfo } from '../../types';
+import type { CreateDeployAppRequest, DeployAppInfo, DeployMirrorChoice, DeployProjectType, RepoProbeResult, ServerInfo } from '../../types';
 import { api } from '../../services/api';
 import { AppError } from '../../components/AppError';
 import { JobLogDrawer } from '../../components/JobLogDrawer';
 
-const typeLabel: Record<DeployProjectType, string> = { backend: 'Java 后端', kotlin: 'Kotlin 后端', go: 'Go 服务', python: 'Python 服务', frontend: 'Node 前端' };
+const typeLabel: Record<DeployProjectType, string> = { backend: 'Java 后端', kotlin: 'Kotlin 后端', go: 'Go 服务', python: 'Python 服务', 'node-service': 'Node 服务', frontend: 'Node 前端' };
 const isServerSide = (type: DeployProjectType) => type !== 'frontend';
 const isJavaType = (type: DeployProjectType) => type === 'backend' || type === 'kotlin';
+const isNodeService = (type: DeployProjectType) => type === 'node-service';
 
 const gradleMirrorOptions = [
   { value: 'official', label: 'Gradle 官网' },
@@ -42,6 +43,8 @@ export function DeployPage() {
   const [logFile, setLogFile] = useState<string>('');
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [autoPath, setAutoPath] = useState(true);
+  const [probing, setProbing] = useState(false);
+  const [probeResult, setProbeResult] = useState<RepoProbeResult>();
   const [form] = Form.useForm<CreateDeployAppRequest>();
   const appName = Form.useWatch('name', form);
 
@@ -83,6 +86,7 @@ export function DeployPage() {
     setProjectType(type);
     form.resetFields();
     setAutoPath(true);
+    setProbeResult(undefined);
     if (app) {
       form.setFieldsValue({ ...app });
     } else {
@@ -101,11 +105,51 @@ export function DeployPage() {
     setOpen(true);
   };
 
+  // 一键自动配置：拉取仓库信息并回填表单
+  const autoConfigure = async () => {
+    const gitRepo = String(form.getFieldValue('gitRepo') ?? '').trim();
+    if (!gitRepo) {
+      message.warning('请先填写 Git 仓库地址');
+      return;
+    }
+    setProbing(true);
+    setProbeResult(undefined);
+    try {
+      const result = await api.probeRepo({ gitRepo, branch: form.getFieldValue('gitBranch') || undefined });
+      setProbeResult(result);
+      const type = result.projectType as DeployProjectType;
+      const name = result.name.replace(/[^A-Za-z0-9._-]/g, '-');
+      const patch: Record<string, unknown> = {
+        name,
+        projectType: type,
+        gitRepo: result.gitRepo,
+        gitBranch: result.defaultBranch || 'main'
+      };
+      if (result.jdkVersion) patch.jdkVersion = result.jdkVersion;
+      if (result.nodeVersion) patch.nodeVersion = result.nodeVersion;
+      if (result.appPort > 0) patch.appPort = result.appPort;
+      // 服务端类型默认路径与日志目录
+      if (type !== 'frontend') {
+        patch.codePath = `/data/codes/${type === 'backend' || type === 'kotlin' ? 'backend' : type}`;
+        patch.logPath = `/var/backend/logs/${name}`;
+      }
+      form.setFieldsValue(patch as Partial<CreateDeployAppRequest>);
+      setProjectType(type);
+      setAutoPath(true);
+      message.success(`已识别为${typeLabel[type]}，请核对回填信息`);
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setProbing(false);
+    }
+  };
+
   const copyApp = (app: DeployAppInfo) => {
     setEditing(undefined);
     setProjectType(app.projectType);
     form.resetFields();
     setAutoPath(false);
+    setProbeResult(undefined);
     form.setFieldsValue({ ...app, name: `${app.name}-copy` });
     setOpen(true);
   };
@@ -305,9 +349,52 @@ export function DeployPage() {
               if ('appHome' in changed || 'logPath' in changed) setAutoPath(false);
             }}
           >
+            {!editing && (
+              <Form.Item label="Git 仓库地址" extra="填写地址后点「一键自动配置」，自动识别项目类型、名称、版本与端口">
+                <Space.Compact style={{ width: '100%' }}>
+                  <Form.Item name="gitRepo" noStyle rules={[{ required: true }]}>
+                    <Input placeholder="https://gitee.com/your-org/your-repo.git" />
+                  </Form.Item>
+                  <Button type="primary" icon={<ThunderboltOutlined />} loading={probing} onClick={autoConfigure}>
+                    一键自动配置
+                  </Button>
+                </Space.Compact>
+              </Form.Item>
+            )}
+            {editing && (
+              <Form.Item name="gitRepo" label="Git 仓库" rules={[{ required: true }]}>
+                <Input placeholder="https://gitee.com/your-org/your-repo.git" />
+              </Form.Item>
+            )}
+            {probeResult && (
+              <Alert
+                type="success"
+                showIcon
+                style={{ marginBottom: 16 }}
+                message={`识别结果：${typeLabel[probeResult.projectType as DeployProjectType] || probeResult.projectType}`}
+                description={
+                  <Space direction="vertical" size={2} style={{ width: '100%' }}>
+                    <span>{probeResult.name}{probeResult.description ? ` — ${probeResult.description}` : ''}</span>
+                    {probeResult.evidence.length > 0 && (
+                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                        依据：{probeResult.evidence.join('；')}
+                      </Typography.Text>
+                    )}
+                    {probeResult.note && (
+                      <Typography.Text type="warning" style={{ fontSize: 12 }}>{probeResult.note}</Typography.Text>
+                    )}
+                    {probeResult.credentialRequired && (
+                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                        已使用 Git 配置中的凭据；私有仓库拉取将自动鉴权。
+                      </Typography.Text>
+                    )}
+                  </Space>
+                }
+              />
+            )}
             <Space size={16} style={{ display: 'flex' }}>
               <Form.Item name="name" label="应用名称" rules={[{ required: true }]} style={{ flex: 1 }}>
-                <Input placeholder="例如：tongkey-backend" />
+                <Input placeholder="例如：ink-gauge-server" />
               </Form.Item>
               <Form.Item name="projectType" label="项目类型" rules={[{ required: true }]} style={{ width: 160 }}>
                 <Select
@@ -318,7 +405,8 @@ export function DeployPage() {
                     { value: 'kotlin', label: 'Kotlin 后端' },
                     { value: 'go', label: 'Go 服务' },
                     { value: 'python', label: 'Python 服务' },
-                    { value: 'frontend', label: 'Node 前端' }
+                    { value: 'node-service', label: 'Node 服务' },
+                    { value: 'frontend', label: 'Node 前端（静态站点）' }
                   ]}
                 />
               </Form.Item>
@@ -327,9 +415,6 @@ export function DeployPage() {
               <Select
                 options={servers.map((server) => ({ value: server.id, label: server.kind === 'local' ? `${server.name}（本机）` : server.name }))}
               />
-            </Form.Item>
-            <Form.Item name="gitRepo" label="Git 仓库" rules={[{ required: true }]}>
-              <Input placeholder="https://github.com/your-org/your-repo.git" />
             </Form.Item>
             <Space size={16} style={{ display: 'flex' }}>
               <Form.Item name="gitBranch" label="分支" style={{ width: 160 }}>
@@ -395,6 +480,46 @@ export function DeployPage() {
                             </Space>
                             <Typography.Paragraph type="secondary" style={{ marginBottom: 0, fontSize: 12 }}>
                               JDK 版本留空用目标机 java；指定后若目标机缺失会自动安装对应版本 Temurin（JAVA_HOME 引用）。镜像仅对 Gradle/Maven 构建生效。
+                            </Typography.Paragraph>
+                          </>
+                        )
+                      }]}
+                    />
+                  </>
+                ) : isNodeService(projectType) ? (
+                  <>
+                    <Space size={16} style={{ display: 'flex' }}>
+                      <Form.Item name="pkgManager" label="包管理器" style={{ width: 160 }}>
+                        <Select options={[
+                          { value: 'npm', label: 'npm' },
+                          { value: 'pnpm', label: 'pnpm' },
+                          { value: 'yarn', label: 'yarn' }
+                        ]} />
+                      </Form.Item>
+                      <Form.Item name="nodeHome" label="Node 路径（可选）" style={{ flex: 1 }}>
+                        <Input placeholder="/usr/local" />
+                      </Form.Item>
+                    </Space>
+                    <Collapse
+                      ghost
+                      items={[{
+                        key: 'more',
+                        label: '更多配置（Node / 包管理器版本与镜像）',
+                        children: (
+                          <>
+                            <Space size={16} style={{ display: 'flex' }} wrap>
+                              <Form.Item name="nodeVersion" label="Node 版本" style={{ width: 160 }}>
+                                <Input placeholder="如 20.19.0" />
+                              </Form.Item>
+                              <Form.Item name="pkgVersion" label="pnpm/yarn 版本" style={{ width: 160 }}>
+                                <Input placeholder="如 10.12.1" />
+                              </Form.Item>
+                              <Form.Item name="npmRegistryMirror" label="npm registry 镜像" style={{ width: 200 }}>
+                                <Select allowClear placeholder="默认 npm 官方源" options={npmRegistryMirrorOptions} />
+                              </Form.Item>
+                            </Space>
+                            <Typography.Paragraph type="secondary" style={{ marginBottom: 0, fontSize: 12 }}>
+                              Node 服务约定：仓库需含 package.json 且提供 start 脚本；deploy 时自动安装依赖、执行 build（若存在），随后以 PORT=应用端口 守护运行 npm run start。
                             </Typography.Paragraph>
                           </>
                         )

@@ -15,13 +15,17 @@ import type {
   OverviewTrendPoint,
   DeployAppInfo,
   DeployAppStatus,
+  GitCredentialView,
   JobInfo,
   LogEvent,
   ManagedComponent,
   PackDetail,
   PackSummary,
+  RepoProbeRequest,
+  RepoProbeResult,
   SaveComponentConfigRequest,
   SaveCustomPackRequest,
+  SaveGitCredentialRequest,
   ServerInfo,
   ServerOverview,
   SetupStatus,
@@ -127,6 +131,13 @@ export const api = {
   deployAppStatus: (id: string) => request<DeployAppStatus>(`/deploy/apps/${id}/status`),
   deployAppLogs: (id: string, lines = 200) =>
     request<{ logFile: string; content: string }>(`/deploy/apps/${id}/logs?lines=${lines}`),
+  probeRepo: (data: RepoProbeRequest) =>
+    request<RepoProbeResult>('/repo/probe', { method: 'POST', ...body(data) }),
+  gitCredentials: () => request<GitCredentialView[]>('/git/credentials'),
+  saveGitCredential: (data: SaveGitCredentialRequest) =>
+    request<{ ok: boolean }>('/git/credentials', { method: 'POST', ...body(data) }),
+  deleteGitCredential: (host: string) =>
+    request<{ ok: boolean }>(`/git/credentials/${encodeURIComponent(host)}`, { method: 'DELETE' }),
 
   components: (serverId = currentServerId()) =>
     request<ManagedComponent[]>(`/components?serverId=${encodeURIComponent(serverId)}`),

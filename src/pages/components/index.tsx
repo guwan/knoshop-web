@@ -75,7 +75,7 @@ const actionLabels: Record<ComponentAction, string> = {
 const categoryTitles: Record<ComponentCategory, string> = {
   runtime: '运行时组件',
   service: '系统服务',
-  shell: 'Shell'
+  shell: 'Shell 配置'
 };
 
 const categorySubtitles: Record<ComponentCategory, string> = {
@@ -361,13 +361,6 @@ export function ComponentsPage({ category }: { category: ComponentCategory }) {
           status="active"
         />
       )}
-      <Alert
-        type="info"
-        showIcon
-        style={{ marginBottom: 16 }}
-        message="Shell 与作业解释器"
-        description="Shell 配置按服务器保存；管理组件脚本支持 bash/sh/dash/zsh，fish 自动回退 sh。内置服务包与应用部署脚本固定使用 bash 以保证兼容。"
-      />
       <Table<ManagedComponent>
         rowKey="key"
         loading={loading}

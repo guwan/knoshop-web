@@ -32,7 +32,7 @@ const menuItems = [
     routes: [
       { path: '/components/runtime', name: '运行时组件' },
       { path: '/components/service', name: '系统服务' },
-      { path: '/components/shell', name: 'Shell' },
+      { path: '/components/shell', name: 'Shell 配置' },
       { path: '/servers', name: '服务器管理' },
       { path: '/certs', name: 'SSL 证书' }
     ]
@@ -43,6 +43,7 @@ const menuItems = [
     icon: <SettingOutlined />,
     routes: [
       { path: '/system/runtime', name: '运行配置' },
+      { path: '/system/git', name: 'Git 配置' },
       { path: '/system/mirrors', name: '镜像源' },
       { path: '/system/security', name: '账号安全' }
     ]

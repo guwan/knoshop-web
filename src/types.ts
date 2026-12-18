@@ -261,7 +261,7 @@ export interface CreateSslCertRequest {
   autoRenew?: boolean;
 }
 
-export type DeployProjectType = 'backend' | 'kotlin' | 'go' | 'python' | 'frontend';
+export type DeployProjectType = 'backend' | 'kotlin' | 'go' | 'python' | 'node-service' | 'frontend';
 export type DeployAction = 'deploy' | 'start' | 'stop' | 'restart' | 'nginx';
 export type DeployMirrorChoice = 'official' | 'tencent' | 'aliyun' | 'npmmirror';
 
@@ -324,6 +324,43 @@ export interface CreateDeployAppRequest {
   npmRegistryMirror?: DeployMirrorChoice;
   domain?: string;
   appPort?: number;
+}
+
+export interface GitCredentialView {
+  host: string;
+  provider: string;
+  username: string;
+  hasToken: boolean;
+  updatedAt: string;
+}
+
+export interface SaveGitCredentialRequest {
+  host: string;
+  provider: string;
+  username: string;
+  token: string;
+}
+
+export interface RepoProbeRequest {
+  gitRepo: string;
+  branch?: string;
+}
+
+export interface RepoProbeResult {
+  gitRepo: string;
+  host: string;
+  provider: string;
+  name: string;
+  description: string;
+  defaultBranch: string;
+  projectType: DeployProjectType;
+  jdkVersion: string;
+  nodeVersion: string;
+  appPort: number;
+  evidence: string[];
+  source: string;
+  note: string;
+  credentialRequired: boolean;
 }
 
 export interface DeployAppStatus {
