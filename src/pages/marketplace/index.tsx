@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { App, AutoComplete, Button, Card, Col, Empty, Form, Input, List, Modal, Popconfirm, Row, Space, Tag, Tooltip, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
-import { CopyOutlined, DeleteOutlined, EditOutlined, SearchOutlined } from '@ant-design/icons';
+import { CopyOutlined, DeleteOutlined, DownOutlined, EditOutlined, SearchOutlined, UpOutlined } from '@ant-design/icons';
 import type { JobInfo, PackDetail, PackSummary, ResolvedItem } from '../../types';
 import { api, currentServerId } from '../../services/api';
 import { AppError } from '../../components/AppError';
@@ -52,6 +52,8 @@ export function MarketplacePage() {
   const [editorCode, setEditorCode] = useState('');
   const [editorYaml, setEditorYaml] = useState('');
   const [saving, setSaving] = useState(false);
+  // 卡片组件列表折叠状态：默认只展示前 3 项，按包 code 记录是否展开
+  const [expandedPacks, setExpandedPacks] = useState<Record<string, boolean>>({});
 
   const load = () => {
     setLoading(true);
@@ -199,7 +201,7 @@ export function MarketplacePage() {
           const install = installState.get(pack.code);
           const method = methodMeta[pack.items[0]?.method ?? 'apt'] ?? methodMeta.apt;
           return (
-            <Col xs={24} md={12} xl={8} key={pack.code}>
+            <Col xs={24} md={12} xl={8} key={pack.code} className="pack-card-col">
               <Card
                 hoverable
                 className={pack.unresolved ? 'pack-card pack-card-unresolved' : 'pack-card'}
@@ -231,7 +233,7 @@ export function MarketplacePage() {
                 </Typography.Paragraph>
 
                 <div className="pack-items">
-                  {pack.items.map((item) => {
+                  {(expandedPacks[pack.code] ? pack.items : pack.items.slice(0, 3)).map((item) => {
                     const meta = methodMeta[item.method] ?? methodMeta.apt;
                     const tip = [item.package ? `apt 包名：${item.package}` : '', item.source ? `来源：${item.source}` : '']
                       .filter(Boolean)
@@ -248,6 +250,17 @@ export function MarketplacePage() {
                       </div>
                     );
                   })}
+                  {pack.items.length > 3 ? (
+                    <Button
+                      type="link"
+                      size="small"
+                      className="pack-items-toggle"
+                      icon={expandedPacks[pack.code] ? <UpOutlined /> : <DownOutlined />}
+                      onClick={() => setExpandedPacks((prev) => ({ ...prev, [pack.code]: !prev[pack.code] }))}
+                    >
+                      {expandedPacks[pack.code] ? '收起' : `展开全部（剩余 ${pack.items.length - 3} 项）`}
+                    </Button>
+                  ) : null}
                 </div>
 
                 <div className="pack-card-foot">
