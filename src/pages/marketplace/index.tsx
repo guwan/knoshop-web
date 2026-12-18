@@ -11,6 +11,7 @@ import { ServerSwitcher } from '../../components/ServerSwitcher';
 const methodMeta: Record<string, { label: string; color: string }> = {
   apt: { label: 'apt', color: 'geekblue' },
   tarball: { label: '二进制包', color: 'volcano' },
+  binary: { label: '二进制', color: 'gold' },
   npm_global: { label: 'npm 全局', color: 'cyan' },
   bundled: { label: '内置', color: 'default' }
 };
