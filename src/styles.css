@@ -63,6 +63,11 @@ a { color: var(--app-brand); }
 .app-user-chip:hover { background: #f5f7fb; }
 .app-app-footer { padding: 16px 24px; color: #98a2b3; font-size: 12px; text-align: center; }
 
+.demo-banner { padding: 12px 24px 0; }
+.demo-banner .ant-alert { border-radius: var(--app-radius); }
+.demo-banner .ant-alert-message { display: flex; align-items: center; }
+.demo-banner__tag { margin-inline-end: 2px; text-transform: uppercase; letter-spacing: 0.06em; }
+
 .auth-shell { min-height: 100vh; display: grid; grid-template-columns: minmax(380px, 46%) 1fr; background: var(--app-surface); }
 .auth-hero {
   position: relative; overflow: hidden; padding: 48px clamp(32px, 5vw, 80px);

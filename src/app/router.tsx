@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter, createHashRouter, Navigate } from 'react-router-dom';
 import { Spin } from 'antd';
-import { api } from '../services/api';
+import { api, DEMO_MODE } from '../services/api';
 import { AppLayout } from './layout';
 import { SetupPage } from '../pages/setup';
 import { LoginPage } from '../pages/login';
@@ -46,7 +46,10 @@ function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-export const router = createBrowserRouter([
+// GitHub Pages 子路径部署使用 HashRouter，避免刷新深层路由 404。
+const createRouter = DEMO_MODE ? createHashRouter : createBrowserRouter;
+
+export const router = createRouter([
   { path: '/setup', element: <SetupPage /> },
   { path: '/login', element: <LoginPage /> },
   { path: '/help', element: lazyElement(<HelpPage />) },

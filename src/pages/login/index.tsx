@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Button, Card, Checkbox, Form, Input, Typography } from 'antd';
 import { CheckCircleOutlined, CloudServerOutlined, ThunderboltOutlined } from '@ant-design/icons';
-import { api, RequestError } from '../../services/api';
+import { api, DEMO_MODE, RequestError } from '../../services/api';
 import { AuthShell } from '../../components/AuthShell';
 
 const LOCK_KEY = 'knoshop:login-failures';
@@ -15,6 +15,8 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    // 演示模式保留登录页作为快捷入口，不自动跳转。
+    if (DEMO_MODE) return;
     api.me().then(() => navigate('/', { replace: true })).catch(() => undefined);
     api.setupStatus().then((status) => { if (!status.initialized) navigate('/setup', { replace: true }); }).catch(() => undefined);
   }, [navigate]);
@@ -40,6 +42,16 @@ export function LoginPage() {
       ]}
     >
       <Card className="auth-card" title="登录控制台">
+        {DEMO_MODE ? (
+          <Alert
+            type="info"
+            showIcon
+            title="在线交互演示"
+            description="无需账号与密码，直接进入演示控制台体验全部功能。所有数据均为模拟。"
+            action={<Button type="primary" onClick={() => navigate('/', { replace: true })}>进入演示</Button>}
+            style={{ marginBottom: 16 }}
+          />
+        ) : null}
         {locked ? (
           <Alert type="error" showIcon title={`账号已锁定，请 ${Math.ceil((lockedUntil - Date.now()) / 60000)} 分钟后再试`} />
         ) : (

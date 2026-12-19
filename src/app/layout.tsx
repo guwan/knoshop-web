@@ -7,11 +7,13 @@ import {
   ClusterOutlined,
   DashboardOutlined,
   LogoutOutlined,
+  ReloadOutlined,
   SettingOutlined,
   UserOutlined
 } from '@ant-design/icons';
-import { api } from '../services/api';
+import { api, DEMO_MODE, resetDemoState } from '../services/api';
 import { ServerSwitcher } from '../components/ServerSwitcher';
+import { DemoBanner } from '../components/DemoBanner';
 
 const menuItems = [
   { path: '/', name: '工作台', icon: <DashboardOutlined /> },
@@ -64,7 +66,7 @@ export function AppLayout() {
         layout="mix"
         fixedHeader
         fixSiderbar
-        logo={<img src="/favicon.svg" alt="knoshop" className="app-brand-logo" />}
+        logo={<img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="knoshop" className="app-brand-logo" />}
         location={{ pathname: location.pathname }}
         collapsed={collapsed}
         onCollapse={setCollapsed}
@@ -76,17 +78,28 @@ export function AppLayout() {
             key="user"
             trigger={['click']}
             menu={{
-              items: [
-                { key: 'profile', icon: <UserOutlined />, label: '账号与安全', onClick: () => navigate('/system/security') },
-                { type: 'divider' },
-                {
-                  key: 'logout',
-                  icon: <LogoutOutlined />,
-                  label: '退出登录',
-                  danger: true,
-                  onClick: () => api.logout().finally(() => navigate('/login'))
-                }
-              ]
+              items: DEMO_MODE
+                ? [
+                    { key: 'profile', icon: <UserOutlined />, label: '演示账号（无需登录）', onClick: () => navigate('/system/security') },
+                    { type: 'divider' },
+                    {
+                      key: 'reset',
+                      icon: <ReloadOutlined />,
+                      label: '重置演示数据',
+                      onClick: () => { resetDemoState(); window.location.reload(); }
+                    }
+                  ]
+                : [
+                    { key: 'profile', icon: <UserOutlined />, label: '账号与安全', onClick: () => navigate('/system/security') },
+                    { type: 'divider' },
+                    {
+                      key: 'logout',
+                      icon: <LogoutOutlined />,
+                      label: '退出登录',
+                      danger: true,
+                      onClick: () => api.logout().finally(() => navigate('/login'))
+                    }
+                  ]
             }}
           >
             <Button type="text" className="app-user-chip">
@@ -95,9 +108,16 @@ export function AppLayout() {
             </Button>
           </Dropdown>
         ]}
-        footerRender={() => <div className="app-app-footer">knoshop 执行体控制台 · 自包含静态资源 · 本地优先</div>}
+        footerRender={() => (
+          <div className="app-app-footer">
+            {DEMO_MODE
+              ? 'knoshop 在线交互演示 · 所有操作均为模拟 · 静态托管，无后端服务'
+              : 'knoshop 执行体控制台 · 自包含静态资源 · 本地优先'}
+          </div>
+        )}
       >
         <div className="app-content-shell">
+          {DEMO_MODE ? <DemoBanner /> : null}
           <Outlet />
         </div>
       </ProLayout>
