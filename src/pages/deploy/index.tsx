@@ -6,6 +6,7 @@ import type { ColumnsType } from 'antd/es/table';
 import type { CreateDeployAppRequest, DeployAppInfo, DeployMirrorChoice, DeployProjectType, RepoProbeResult, ServerInfo } from '../../types';
 import { api } from '../../services/api';
 import { AppError } from '../../components/AppError';
+import { ErrorDetailAlert } from '../../components/ErrorDetailAlert';
 import { JobLogDrawer } from '../../components/JobLogDrawer';
 
 const typeLabel: Record<DeployProjectType, string> = { backend: 'Java 后端', kotlin: 'Kotlin 后端', go: 'Go 服务', python: 'Python 服务', 'node-service': 'Node 服务', frontend: 'Node 前端' };
@@ -34,6 +35,7 @@ export function DeployPage() {
   const [servers, setServers] = useState<ServerInfo[]>([]);
   const [statuses, setStatuses] = useState<Record<string, { running: boolean; pid?: number }>>({});
   const [error, setError] = useState<unknown>();
+  const [probeError, setProbeError] = useState<unknown>();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<DeployAppInfo>();
   const [projectType, setProjectType] = useState<DeployProjectType>('backend');
@@ -87,6 +89,7 @@ export function DeployPage() {
     form.resetFields();
     setAutoPath(true);
     setProbeResult(undefined);
+    setProbeError(undefined);
     if (app) {
       form.setFieldsValue({ ...app });
     } else {
@@ -114,6 +117,7 @@ export function DeployPage() {
     }
     setProbing(true);
     setProbeResult(undefined);
+    setProbeError(undefined);
     try {
       const result = await api.probeRepo({ gitRepo, branch: form.getFieldValue('gitBranch') || undefined });
       setProbeResult(result);
@@ -138,7 +142,8 @@ export function DeployPage() {
       setAutoPath(true);
       message.success(`已识别为${typeLabel[type]}，请核对回填信息`);
     } catch (caught) {
-      message.error(caught instanceof Error ? caught.message : String(caught));
+      // 长诊断文本走结构化 Alert（多行 + 可复制），不用单行 toast
+      setProbeError(caught);
     } finally {
       setProbing(false);
     }
@@ -360,6 +365,13 @@ export function DeployPage() {
                   </Button>
                 </Space.Compact>
               </Form.Item>
+            )}
+            {!editing && Boolean(probeError) && (
+              <ErrorDetailAlert
+                title="一键自动配置失败"
+                error={probeError}
+                onClose={() => setProbeError(undefined)}
+              />
             )}
             {editing && (
               <Form.Item name="gitRepo" label="Git 仓库" rules={[{ required: true }]}>
