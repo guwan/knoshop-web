@@ -44,6 +44,7 @@ const menuItems = [
     routes: [
       { path: '/system/runtime', name: '运行配置' },
       { path: '/system/git', name: 'Git 配置' },
+      { path: '/system/proxy', name: '网络代理' },
       { path: '/system/mirrors', name: '镜像源' },
       { path: '/system/security', name: '账号安全' }
     ]

@@ -548,3 +548,35 @@ export interface ServerOverview {
   checkedAt?: string;
   stale?: boolean;
 }
+
+// ---------- 网络代理（proxy.sh） ----------
+
+export interface ProxyModuleStatus {
+  name: string;
+  label: string;
+  configured: boolean;
+  detail: string;
+}
+
+export interface ProxyStatus {
+  host: string;
+  port: string;
+  envOn: boolean;
+  httpProxy: string;
+  applied: string;
+  modules: ProxyModuleStatus[];
+}
+
+export interface ProxyToggleRequest {
+  serverId: string;
+  action: 'on' | 'off';
+  host?: string;
+  port?: number;
+}
+
+export interface ProxyCheckResult {
+  ok: boolean;
+  proxyUrl: string;
+  code?: number | null;
+  error?: string | null;
+}

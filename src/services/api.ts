@@ -21,6 +21,9 @@ import type {
   ManagedComponent,
   PackDetail,
   PackSummary,
+  ProxyCheckResult,
+  ProxyStatus,
+  ProxyToggleRequest,
   RepoProbeRequest,
   RepoProbeResult,
   SaveComponentConfigRequest,
@@ -203,7 +206,12 @@ export const api = {
   patchSslCert: (id: string, data: { autoRenew: boolean }) =>
     request<{ ok: boolean }>(`/ssl/certs/${encodeURIComponent(id)}`, { method: 'PATCH', ...body(data) }),
   deleteSslCert: (id: string) =>
-    request<{ ok: boolean }>(`/ssl/certs/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    request<{ ok: boolean }>(`/ssl/certs/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  proxyStatus: () => request<ProxyStatus>('/proxy/status'),
+  proxyToggle: (data: ProxyToggleRequest) =>
+    request<JobInfo>('/proxy/toggle', { method: 'POST', ...body(data) }),
+  proxyCheck: (data: { host: string; port: number }) =>
+    request<ProxyCheckResult>('/proxy/check', { method: 'POST', ...body(data) })
 };
 
 export function streamJobLogs(jobId: string, onLog: (line: LogEvent) => void, onState: (state: { status: string }) => void): EventSource {

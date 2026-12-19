@@ -21,6 +21,7 @@ const SystemRuntimePage = lazy(() => import('../pages/system/runtime').then((m) 
 const SystemGitPage = lazy(() => import('../pages/system/git').then((m) => ({ default: m.SystemGitPage })));
 const SystemMirrorsPage = lazy(() => import('../pages/system/mirrors').then((m) => ({ default: m.SystemMirrorsPage })));
 const SystemSecurityPage = lazy(() => import('../pages/system/security').then((m) => ({ default: m.SystemSecurityPage })));
+const SystemProxyPage = lazy(() => import('../pages/system/proxy').then((m) => ({ default: m.SystemProxyPage })));
 const HelpPage = lazy(() => import('../pages/help').then((m) => ({ default: m.HelpPage })));
 
 function LazyFallback() {
@@ -68,6 +69,7 @@ export const router = createBrowserRouter([
       { path: 'system/git', element: lazyElement(<SystemGitPage />) },
       { path: 'system/mirrors', element: lazyElement(<SystemMirrorsPage />) },
       { path: 'system/security', element: lazyElement(<SystemSecurityPage />) },
+      { path: 'system/proxy', element: lazyElement(<SystemProxyPage />) },
       // 旧入口兼容：/settings 重定向到系统-运行配置
       { path: 'settings', element: <Navigate to="/system/runtime" replace /> }
     ]
