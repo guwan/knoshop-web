@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, App, Button, Card, Descriptions, Input, InputNumber, Space, Spin, Table, Tag, Typography } from 'antd';
-import { ApiOutlined, PoweroffOutlined, ReloadOutlined } from '@ant-design/icons';
+import { ApiOutlined, PlusOutlined, PoweroffOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import type { ProxyModuleStatus, ProxyStatus } from '../../types';
 import { api } from '../../services/api';
@@ -20,6 +20,10 @@ const moduleColumns: ColumnsType<ProxyModuleStatus> = [
   { title: '详情', dataIndex: 'detail', key: 'detail', ellipsis: true }
 ];
 
+// 常用直连域名预设：国内站点不走代理
+const bypassPresets = ['gitee.com', '.aliyuncs.com', 'npmmirror.com', 'mirrors.tuna.tsinghua.edu.cn'];
+const bypassPattern = /^\.?[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/;
+
 export function SystemProxyPage() {
   const { message, modal } = App.useApp();
   const [status, setStatus] = useState<ProxyStatus>();
@@ -27,6 +31,8 @@ export function SystemProxyPage() {
   const [loading, setLoading] = useState(false);
   const [host, setHost] = useState('');
   const [port, setPort] = useState<number | null>(10808);
+  const [bypassDomains, setBypassDomains] = useState<string[]>([]);
+  const [bypassInput, setBypassInput] = useState('');
   const [busy, setBusy] = useState<'on' | 'off' | 'check' | null>(null);
   const [jobId, setJobId] = useState<string>();
   const [logOpen, setLogOpen] = useState(false);
@@ -40,11 +46,31 @@ export function SystemProxyPage() {
         setStatus(s);
         if (s.host) setHost(s.host);
         if (s.port) setPort(Number(s.port) || 10808);
+        setBypassDomains(s.bypass ?? []);
       })
       .catch(setError)
       .finally(() => setLoading(false));
   }, []);
   useEffect(load, [load]);
+
+  const addBypass = (raw?: string) => {
+    const value = (raw ?? bypassInput).trim().toLowerCase();
+    if (!value) return;
+    if (!bypassPattern.test(value)) {
+      message.error(`域名格式不合法：${value}（如 gitee.com 或 .aliyuncs.com）`);
+      return;
+    }
+    if (bypassDomains.includes(value)) {
+      message.info('该域名已在直连列表中');
+      return;
+    }
+    setBypassDomains([...bypassDomains, value]);
+    setBypassInput('');
+  };
+
+  const removeBypass = (domain: string) => {
+    setBypassDomains(bypassDomains.filter((d) => d !== domain));
+  };
 
   const toggle = (action: 'on' | 'off') => {
     const target = host.trim();
@@ -59,12 +85,14 @@ export function SystemProxyPage() {
       }
     }
     modal.confirm({
-      title: action === 'on' ? '开启系统代理？' : '关闭系统代理？',
+      title: action === 'on' ? '开启 / 重新应用代理？' : '关闭系统代理？',
       content:
         action === 'on'
-          ? `将把本机环境变量/apt/git/pip/npm/docker 等代理指向 ${target}:${port}；系统级模块需要 knoshop 进程具备 root 或免密 sudo 权限。`
+          ? `将把本机环境变量/apt/git/pip/npm/docker 等代理指向 ${target}:${port}；${
+              bypassDomains.length ? `${bypassDomains.length} 个直连域名将不走代理` : '直连域名列表为空'
+            }。系统级模块需要 knoshop 进程具备 root 或免密 sudo 权限。`
           : '将按最近一次开启的记录还原各模块配置（无记录时仅做兜底清理）。',
-      okText: action === 'on' ? '开启' : '关闭',
+      okText: action === 'on' ? '应用' : '关闭',
       okButtonProps: { danger: action === 'off' },
       onOk: async () => {
         setBusy(action);
@@ -73,7 +101,8 @@ export function SystemProxyPage() {
             serverId: 'local',
             action,
             host: target,
-            port: port ?? 0
+            port: port ?? 0,
+            bypass: bypassDomains
           });
           setJobId(job.id);
           setLogOpen(true);
@@ -138,7 +167,7 @@ export function SystemProxyPage() {
               loading={busy === 'on'}
               onClick={() => toggle('on')}
             >
-              开启代理
+              {status?.envOn ? '重新应用' : '开启代理'}
             </Button>
           </Space>
         }
@@ -198,6 +227,57 @@ export function SystemProxyPage() {
             </Typography.Text>
           </Space>
 
+          <Card
+            size="small"
+            type="inner"
+            title="直连域名（这些域名不走代理）"
+            extra={
+              <Space wrap>
+                {bypassPresets.map((preset) => (
+                  <Button key={preset} size="small" onClick={() => addBypass(preset)}>
+                    + {preset}
+                  </Button>
+                ))}
+              </Space>
+            }
+          >
+            <Space direction="vertical" style={{ width: '100%' }} size="small">
+              <Typography.Text type="secondary">
+                例如让 gitee.com、阿里云镜像源直连，仅 GitHub 等国外站点走代理。修改后点「重新应用」生效。
+              </Typography.Text>
+              <Space wrap>
+                {bypassDomains.map((domain) => (
+                  <Tag
+                    key={domain}
+                    color="blue"
+                    closable
+                    onClose={(e) => {
+                      e.preventDefault();
+                      removeBypass(domain);
+                    }}
+                  >
+                    {domain}
+                  </Tag>
+                ))}
+                <Input
+                  style={{ width: 240 }}
+                  placeholder="输入域名回车添加，如 gitee.com"
+                  value={bypassInput}
+                  onChange={(e) => setBypassInput(e.target.value)}
+                  onPressEnter={() => addBypass()}
+                  suffix={
+                    <Button
+                      type="link"
+                      size="small"
+                      icon={<PlusOutlined />}
+                      onClick={() => addBypass()}
+                    />
+                  }
+                />
+              </Space>
+            </Space>
+          </Card>
+
           {checkMsg && (
             <Alert
               type={checkMsg.startsWith('代理可用') ? 'success' : 'warning'}
@@ -214,8 +294,12 @@ export function SystemProxyPage() {
               <ul style={{ margin: 0, paddingLeft: 18 }}>
                 <li>仅支持本机（knoshop 面板所在服务器）；远端服务器暂不支持。</li>
                 <li>
+                  直连域名通过 no_proxy（环境变量）、git 按 URL 置空代理、apt DIRECT、npm
+                  noproxy、docker noProxy 全链路生效。
+                </li>
+                <li>
                   开启/关闭对「新开的终端、apt、git、pip、npm」等即刻生效；已运行的进程（包括
-                  knoshop 面板自身）需要重启后才会读到新代理变量。
+                  knoshop 面板自身）需要重启后才会读到新代理变量。已开启状态下修改主机/端口/直连域名后点「重新应用」即可。
                 </li>
                 <li>
                   系统级模块（apt、/etc/environment、docker、snap、proxychains）需要 knoshop

@@ -564,6 +564,7 @@ export interface ProxyStatus {
   envOn: boolean;
   httpProxy: string;
   applied: string;
+  bypass: string[];
   modules: ProxyModuleStatus[];
 }
 
@@ -572,6 +573,7 @@ export interface ProxyToggleRequest {
   action: 'on' | 'off';
   host?: string;
   port?: number;
+  bypass?: string[];
 }
 
 export interface ProxyCheckResult {
