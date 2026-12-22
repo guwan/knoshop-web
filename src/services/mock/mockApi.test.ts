@@ -206,3 +206,61 @@ describe('Mock 作业引擎与模拟 SSE', () => {
     expect(store.state().jobs.length).toBeGreaterThanOrEqual(6);
   });
 });
+
+describe('Demo 配置渲染与作业恢复回写', () => {
+  it('通用组件 schema 与执行体 v2 契约一致', async () => {
+    const journald = await api.componentConfigView('journald', 'local');
+    expect(journald.schema.schemaVersion).toBe(2);
+    expect(journald.schema.fields.map((field) => field.key)).toEqual(
+      ['storage', 'compress', 'forwardToSyslog', 'maxUse', 'keepDays']
+    );
+    const ufw = await api.componentConfigView('ufw', 'local');
+    expect(ufw.schema.fields.map((field) => field.key)).toEqual(['port', 'ip']);
+    const fail2ban = await api.componentConfigView('fail2ban', 'local');
+    expect(fail2ban.schema.fields.map((field) => field.key)).toEqual(['ip', 'jail', 'option', 'value']);
+  });
+
+  it('渲染预览生成 configText，配置应用后回写组件状态', async () => {
+    await api.saveComponentConfigV2('journald', { schemaVersion: 2, storage: 'persistent', keepDays: 14 }, 'local');
+    const render = await api.renderComponentConfig('journald', 'local');
+    await waitFor(async () => (await api.job(render.id)).status === 'succeeded');
+    const finished = await api.job(render.id);
+    expect(String(finished.result?.configText)).toContain('"persistent"');
+    expect((await api.component('journald', 'local')).state?.configText).toBeUndefined();
+
+    const configure = await api.componentAction('journald', { action: 'configure' }, 'local');
+    await waitFor(async () => (await api.job(configure.id)).status === 'succeeded');
+    const applied = await api.job(configure.id);
+    expect(String(applied.result?.configText)).toContain('"persistent"');
+    expect((await api.component('journald', 'local')).state?.configText).toBe(String(applied.result?.configText));
+  }, 20000);
+
+  it('刷新后恢复代理作业并按持久化参数回写状态', async () => {
+    const makeStorage = (seed?: Map<string, string>) => {
+      const values = seed ?? new Map<string, string>();
+      return {
+        getItem: (key: string) => values.get(key) ?? null,
+        setItem: (key: string, value: string) => { values.set(key, value); },
+        removeItem: (key: string) => { values.delete(key); }
+      };
+    };
+    const storageA = makeStorage();
+    const storeA = createDemoStore(storageA);
+    const before = storeA.state().proxy.envOn;
+    const jobId = 'proxy-resume-case';
+    storeA.createJob({
+      jobId, serverId: 'local', packCode: 'proxy:toggle',
+      steps: [{ key: 'prepare', label: '参数校验', logs: [['>>> on']] }],
+      success: true,
+      resumeInfo: { kind: 'proxy', action: before ? 'off' : 'on', host: '127.0.0.1', port: 7891 }
+    });
+    const raw = storageA.getItem(DEMO_STORAGE_KEY);
+    expect(raw).toBeTruthy();
+
+    const storeB = createDemoStore(makeStorage(new Map([[DEMO_STORAGE_KEY, raw!]])));
+    await waitFor(() => storeB.state().jobs.find((job) => job.id === jobId)?.status === 'succeeded', 10000);
+    expect(storeB.state().proxy.envOn).toBe(!before);
+    expect(storeB.state().proxy.port).toBe('7891');
+    expect(storeB.state().proxy.httpProxy).toBe('http://127.0.0.1:7891');
+  }, 15000);
+});

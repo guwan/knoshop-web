@@ -190,7 +190,7 @@ function applyComponentAction(
     case 'select':
       if (p.shell) {
         component.config = { ...component.config, shell: p.shell };
-        const cfg = state.configs[configKey(serverId, key)] ?? { schemaVersion: 1 };
+        const cfg = state.configs[configKey(serverId, key)] ?? { schemaVersion: 2 };
         state.configs[configKey(serverId, key)] = { ...cfg, shell: p.shell };
       }
       component.state = { ...current, version: p.shell || current.version, checkedAt: nowIso() };
@@ -248,41 +248,114 @@ function newJob(
   success: boolean,
   apply?: (state: DemoState) => void,
   error?: string,
-  resumeInfo?: JobResumeInfo
+  resumeInfo?: JobResumeInfo,
+  result?: Record<string, unknown>
 ): JobInfo {
   return mockStore().createJob({
-    jobId: makeId('job'), serverId, packCode, steps, success, apply, error, resumeInfo
+    jobId: makeId('job'), serverId, packCode, steps, success, apply, error, resumeInfo, result
   });
 }
 
-// ---------- 配置 schema ----------
+// ---------- 配置 schema（与执行体 catalog 的 schema_v2_for 对齐） ----------
 
 function configSchemaFor(key: string): ComponentSchemaV2 {
   if (key === 'node' || key === 'jdk') {
     return {
-      schemaVersion: 1,
+      schemaVersion: 2,
       groups: [{ key: 'general', label: '版本设置' }],
       fields: [
         { key: 'version', label: '当前版本', type: 'text', required: true, help: '安装或切换到该版本' },
-        { key: 'defaultVersion', label: '默认版本', type: 'text', help: '新建项目使用的默认版本' }
+        {
+          key: 'defaultVersion',
+          label: key === 'jdk' ? '默认 JDK 版本' : '默认 Node 版本',
+          type: 'text',
+          help: key === 'jdk' ? '未指定版本时使用的 JDK 特性；由多版本管理使用' : '未指定版本时使用的 Node 版本；由多版本管理使用'
+        }
       ]
     };
   }
   if (key === 'shell') {
     return {
-      schemaVersion: 1,
+      schemaVersion: 2,
       groups: [{ key: 'general', label: '解释器' }],
       fields: [{
-        key: 'shell', label: '默认 Shell', type: 'select', default: 'bash',
+        key: 'shell', label: '解释器', type: 'select', default: 'bash',
+        help: '内置服务包与应用部署脚本固定使用 bash，避免脚本语法不兼容',
         options: [
-          { value: 'bash', label: 'bash' }, { value: 'sh', label: 'sh' },
-          { value: 'dash', label: 'dash' }, { value: 'zsh', label: 'zsh' }, { value: 'fish', label: 'fish' }
+          { value: 'bash', label: 'bash（默认）' }, { value: 'sh', label: 'sh' },
+          { value: 'dash', label: 'dash' }, { value: 'zsh', label: 'zsh' },
+          { value: 'fish', label: 'fish（回退 sh 执行作业脚本）' }
         ]
       }]
     };
   }
-  return { schemaVersion: 1, groups: [], fields: [] };
+  if (key === 'journald') {
+    return {
+      schemaVersion: 2,
+      groups: [{ key: 'general', label: '日志策略' }],
+      fields: [
+        {
+          key: 'storage', label: '存储模式', type: 'select', required: true, default: 'auto',
+          options: [
+            { value: 'auto', label: '自动（跟随系统）' },
+            { value: 'persistent', label: '持久化（重启保留）' },
+            { value: 'volatile', label: '仅内存（重启丢失）' }
+          ]
+        },
+        { key: 'compress', label: '压缩历史日志', type: 'boolean', default: true },
+        { key: 'forwardToSyslog', label: '转发到 syslog', type: 'boolean', default: true },
+        { key: 'maxUse', label: '日志占用上限', type: 'size', default: '1G', help: '如 1G / 500M；留空使用系统默认' },
+        { key: 'keepDays', label: '保留天数', type: 'number', default: 30, help: '0 表示不限制' }
+      ]
+    };
+  }
+  if (key === 'ufw' || key === 'firewalld') {
+    return {
+      schemaVersion: 2,
+      groups: [{ key: 'general', label: '防火墙规则' }],
+      fields: [
+        { key: 'port', label: '端口', type: 'text', default: '8080' },
+        { key: 'ip', label: key === 'ufw' ? 'IP / CIDR' : 'IP', type: 'text', default: '192.168.1.10' }
+      ]
+    };
+  }
+  if (key === 'fail2ban') {
+    return {
+      schemaVersion: 2,
+      groups: [{ key: 'general', label: '防护参数' }],
+      fields: [
+        { key: 'ip', label: 'IP', type: 'text', default: '1.2.3.4' },
+        { key: 'jail', label: 'Jail', type: 'text', default: 'sshd', help: '默认 sshd' },
+        {
+          key: 'option', label: '参数', type: 'select', default: 'bantime',
+          options: [
+            { value: 'bantime', label: 'bantime（封禁秒数）' },
+            { value: 'maxretry', label: 'maxretry（最大重试）' },
+            { value: 'findtime', label: 'findtime（统计窗口）' }
+          ]
+        },
+        { key: 'value', label: '参数值', type: 'text', default: '3600' }
+      ]
+    };
+  }
+  return { schemaVersion: 2, groups: [], fields: [] };
 }
+
+/** 生成仅用于预览与 diff 的演示配置文本，不落盘。 */
+function demoConfigText(key: string, config: ComponentConfigV2): string {
+  const lines = [
+    `# managed by knoshop: component=${key} site=demo generated_at=${nowIso()}`,
+    ''
+  ];
+  for (const [field, value] of Object.entries(config)) {
+    if (field === 'schemaVersion') continue;
+    lines.push(value === undefined ? '' : `${field} = ${JSON.stringify(value)}`);
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+const currentConfigText = (state: DemoState, serverId: string, key: string): string =>
+  demoConfigText(key, state.configs[configKey(serverId, key)] ?? { schemaVersion: 2 });
 
 // ---------- Mock API 实现 ----------
 
@@ -610,16 +683,25 @@ export function createMockApi() {
       data: ComponentActionRequest,
       serverId = currentServerId()
     ): Promise<JobInfo> => {
-      const component = componentOf(mockStore().state(), key, serverId);
+      const state = mockStore().state();
+      const component = componentOf(state, key, serverId);
       const target = data.params?.version || data.params?.port || data.params?.ip || data.params?.shell || component.name;
+      const configureText = data.action === 'configure' ? currentConfigText(state, serverId, key) : undefined;
       return newJob(
         serverId,
         `${key}:${data.action}`,
         actionSteps(component.name, target),
         true,
-        (state) => applyComponentAction(state, serverId, key, data.action, data.params),
+        (next) => {
+          applyComponentAction(next, serverId, key, data.action, data.params);
+          if (configureText) {
+            const live = (next.components[serverId] ?? []).find((item) => item.key === key);
+            if (live) live.state = { ...(live.state ?? { installed: false }), configText: configureText };
+          }
+        },
         undefined,
-        { kind: 'component', serverId, target: key, action: data.action, params: data.params }
+        { kind: 'component', serverId, target: key, action: data.action, params: data.params, configText: configureText },
+        configureText ? { configText: configureText } : undefined
       );
     },
 
@@ -631,7 +713,7 @@ export function createMockApi() {
       mockStore().update((state) => {
         const component = componentOf(state, key, serverId);
         component.config = { ...component.config, ...data.config };
-        const cfg = state.configs[configKey(serverId, key)] ?? { schemaVersion: 1 };
+        const cfg = state.configs[configKey(serverId, key)] ?? { schemaVersion: 2 };
         state.configs[configKey(serverId, key)] = { ...cfg, ...data.config } as ComponentConfigV2;
       });
       return { ok: true };
@@ -643,7 +725,7 @@ export function createMockApi() {
       return {
         key,
         schema: configSchemaFor(key),
-        config: snapshot(state.configs[configKey(serverId, key)] ?? { schemaVersion: 1 }),
+        config: snapshot(state.configs[configKey(serverId, key)] ?? { schemaVersion: 2 }),
         state: snapshot(component.state)
       };
     },
@@ -660,14 +742,19 @@ export function createMockApi() {
           createdBy: state.currentUser.username, createdAt: nowIso()
         });
         state.configHistory = state.configHistory.slice(0, 100);
-        const component = (state.components[serverId] ?? []).find((item) => item.key === key);
-        if (component) component.state = { ...(component.state ?? { installed: false }), configText: `generated(${key})`, checkedAt: nowIso() };
       });
       return { ok: true };
     },
 
-    renderComponentConfig: async (key: string, serverId = currentServerId()): Promise<JobInfo> =>
-      newJob(serverId, `${key}:render`, actionSteps('渲染配置', key), true),
+    renderComponentConfig: async (key: string, serverId = currentServerId()): Promise<JobInfo> => {
+      const configText = currentConfigText(mockStore().state(), serverId, key);
+      return newJob(
+        serverId, `${key}:render`, actionSteps('渲染配置', key), true,
+        undefined, undefined,
+        { kind: 'component', serverId, target: key, action: 'render', configText },
+        { configText }
+      );
+    },
 
     componentConfigHistory: async (
       key: string,
@@ -689,9 +776,22 @@ export function createMockApi() {
         mockStore().state().configHistory.find((item) => item.id === id && item.serverId === serverId),
         `配置历史 ${id}`
       );
+      const configText = demoConfigText(key, entry.config);
       return newJob(
         serverId, `${key}:rollback`, actionSteps('回滚配置', key), true,
-        (state) => { state.configs[configKey(serverId, key)] = snapshot(entry.config); }
+        (state) => {
+          state.configs[configKey(serverId, key)] = snapshot(entry.config);
+          const component = (state.components[serverId] ?? []).find((item) => item.key === key);
+          if (component) component.state = { ...(component.state ?? { installed: false }), configText, checkedAt: nowIso() };
+          state.configHistory.unshift({
+            id: makeId('hist'), serverId, componentKey: key, config: snapshot(entry.config),
+            createdBy: state.currentUser.username, createdAt: nowIso()
+          });
+          state.configHistory = state.configHistory.slice(0, 100);
+        },
+        undefined,
+        { kind: 'component', serverId, target: key, action: 'rollback', configText },
+        { configText }
       );
     },
 
@@ -774,6 +874,11 @@ export function createMockApi() {
             target.issuer = data.ca === 'letsencrypt' ? "Let's Encrypt" : 'ZeroSSL';
             target.lastCheckedAt = nowIso();
           }
+        },
+        undefined,
+        {
+          kind: 'ssl', action: 'create', serverId: data.serverId, certId: cert.id,
+          domain: data.domain, ca: data.ca, appPort: data.appPort
         }
       );
     },
@@ -789,6 +894,11 @@ export function createMockApi() {
           if (action === 'renew') target.expiresAt = new Date(Date.now() + 90 * 86_400_000).toISOString();
           target.lastCheckedAt = nowIso();
           if (action === 'nginx-config' && data?.appPort) target.appPort = Number(data.appPort);
+        },
+        undefined,
+        {
+          kind: 'ssl', action, serverId: cert.serverId, certId: cert.id,
+          appPort: data?.appPort ? Number(data.appPort) : undefined
         }
       );
     },
@@ -817,6 +927,8 @@ export function createMockApi() {
         state.proxy.modules.forEach((module) => {
           module.configured = data.action === 'on' ? module.name !== 'docker' : false;
         });
+      }, undefined, {
+        kind: 'proxy', action: data.action, host: data.host, port: data.port, bypass: data.bypass
       }),
 
     proxyCheck: async (data: { host: string; port: number }): Promise<ProxyCheckResult> => ({

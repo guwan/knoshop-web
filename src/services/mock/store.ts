@@ -13,12 +13,20 @@ export interface JobPlanStep {
 
 /** 随作业持久化，页面刷新后可重建状态回写效果。 */
 export interface JobResumeInfo {
-  kind?: 'pack' | 'component' | 'deploy' | 'none';
+  kind?: 'pack' | 'component' | 'deploy' | 'proxy' | 'ssl' | 'none';
   serverId?: string;
   target?: string;
   action?: string;
   version?: string;
   params?: Record<string, string>;
+  configText?: string;
+  host?: string;
+  port?: number;
+  bypass?: string[];
+  certId?: string;
+  domain?: string;
+  ca?: string;
+  appPort?: number;
 }
 
 export interface JobPlan {
@@ -29,6 +37,7 @@ export interface JobPlan {
   success: boolean;
   error?: string;
   apply?: (state: DemoState) => void;
+  result?: Record<string, unknown>;
   resumeInfo?: JobResumeInfo;
 }
 
@@ -153,7 +162,10 @@ export function createDemoStore(externalStorage?: StorageLike): DemoStore {
     job.finishedAt = nowIso();
     job.exitCode = success ? 0 : 1;
     if (!success) job.error = plan?.error ?? '演示作业执行失败';
-    if (success) plan?.apply?.(state);
+    if (success) {
+      plan?.apply?.(state);
+      if (plan?.result) job.result = { ...(job.result ?? {}), ...plan.result };
+    }
     emitLog(jobId, success ? '>>> 作业执行完成（Demo 模拟）' : `>>> 作业失败：${job.error ?? '未知错误'}`, success ? undefined : 'error');
     persist();
     emitState(jobId, job.status);
@@ -235,7 +247,13 @@ export function createDemoStore(externalStorage?: StorageLike): DemoStore {
       else if (action === 'start' || action === 'enable') component.state = { ...current, installed: true, running: true };
       else if (['install', 'switch-version', 'use'].includes(action)) {
         component.state = { ...current, installed: true, version: params.version ?? info.version ?? current.version };
-      } else if (action === 'select' && params.shell) component.state = { ...current, version: params.shell };
+      } else if (action === 'select' && params.shell) {
+        component.state = { ...current, version: params.shell };
+        component.config = { ...component.config, shell: params.shell };
+      }
+      if (info.configText && (action === 'configure' || action === 'render')) {
+        component.state = { ...(component.state ?? current), configText: info.configText };
+      }
       component.state = { ...(component.state ?? current), checkedAt: nowIso() };
       return;
     }
@@ -245,6 +263,37 @@ export function createDemoStore(externalStorage?: StorageLike): DemoStore {
         ? { running: false }
         : { running: true, pid: previous.pid ?? 31000 };
     }
+    if (info.kind === 'proxy') {
+      state.proxy.envOn = info.action === 'on';
+      if (info.host) state.proxy.host = info.host;
+      if (info.port) state.proxy.port = String(info.port);
+      if (info.bypass) state.proxy.bypass = info.bypass;
+      state.proxy.applied = nowIso();
+      state.proxy.httpProxy = `http://${state.proxy.host}:${state.proxy.port}`;
+      state.proxy.modules.forEach((module) => {
+        module.configured = info.action === 'on' ? module.name !== 'docker' : false;
+      });
+    }
+    if (info.kind === 'ssl') {
+      if (info.action === 'create' && info.domain && info.certId && !state.sslCerts.some((item) => item.id === info.certId)) {
+        state.sslCerts.push({
+          id: info.certId, serverId, domain: info.domain, ca: (info.ca === 'zerossl' ? 'zerossl' : 'letsencrypt'),
+          email: 'ops@example.com', appPort: info.appPort ?? 443, autoRenew: true,
+          certPath: `/etc/letsencrypt/live/${info.domain}/fullchain.pem`,
+          expiresAt: new Date(Date.now() + 90 * 86_400_000).toISOString(),
+          issuer: info.ca === 'zerossl' ? 'ZeroSSL' : "Let's Encrypt", lastCheckedAt: nowIso(),
+          createdAt: nowIso()
+        });
+      } else if (info.certId) {
+        const cert = state.sslCerts.find((item) => item.id === info.certId);
+        if (cert) {
+          if (info.action === 'renew') cert.expiresAt = new Date(Date.now() + 90 * 86_400_000).toISOString();
+          if (info.action === 'toggle-renew') cert.autoRenew = !cert.autoRenew;
+          if (info.action === 'nginx-config' && info.appPort) cert.appPort = info.appPort;
+          cert.lastCheckedAt = nowIso();
+        }
+      }
+    }
   }
 
   // 页面刷新后遗留的运行中作业：从未完成的步骤继续，逐条回放日志并重建状态。
@@ -253,9 +302,11 @@ export function createDemoStore(externalStorage?: StorageLike): DemoStore {
       if (terminal(job.status)) continue;
       const plan = plans.get(job.id);
       const success = plan ? plan.success : !['mysql', 'mariadb'].includes(job.packCode);
+      const resumedInfo = job.params as JobResumeInfo;
       const synthetic: JobPlan = plan ?? {
         jobId: job.id, serverId: job.serverId, packCode: job.packCode,
-        steps: [], success
+        steps: [], success,
+        result: resumedInfo.configText ? { configText: resumedInfo.configText } : undefined
       };
       const first = job.steps.findIndex((step) => step.status !== 'succeeded');
       const start = first < 0 ? job.steps.length : first;

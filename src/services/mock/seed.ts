@@ -26,7 +26,7 @@ import type {
   SslCertInfo
 } from '../../types';
 
-export const DEMO_STATE_VERSION = 1;
+export const DEMO_STATE_VERSION = 2;
 export const DEMO_STORAGE_KEY = 'knoshop:demo-state';
 
 export interface DemoState {
@@ -358,7 +358,7 @@ function seedSites(): NginxSite[] {
 }
 
 function nginxConfig(): ComponentConfigV2 {
-  return { schemaVersion: 1, workerProcesses: 'auto', sites: seedSites() };
+  return { schemaVersion: 2, workerProcesses: 'auto', sites: seedSites() };
 }
 
 function jobSteps(jobId: string, labels: string[], finalStatus: 'succeeded' | 'failed' | 'running'): JobStep[] {
@@ -567,9 +567,9 @@ export function createSeedState(): DemoState {
 
   for (const serverId of serverIds) {
     configs[`${serverId}:nginx`] = nginxConfig();
-    configs[`${serverId}:node`] = { schemaVersion: 1, version: '22.14.0', defaultVersion: '22.14.0' };
-    configs[`${serverId}:jdk`] = { schemaVersion: 1, version: '21.0.7', defaultVersion: '21.0.7' };
-    configs[`${serverId}:shell`] = { schemaVersion: 1, shell: 'bash' };
+    configs[`${serverId}:node`] = { schemaVersion: 2, version: '22.14.0', defaultVersion: '22.14.0' };
+    configs[`${serverId}:jdk`] = { schemaVersion: 2, version: '21.0.7', defaultVersion: '21.0.7' };
+    configs[`${serverId}:shell`] = { schemaVersion: 2, shell: 'bash' };
     if (serverId !== 'srv-test-01') {
       installedVersions[`${serverId}:node`] = seedInstalledVersions('node');
       installedVersions[`${serverId}:jdk`] = seedInstalledVersions('jdk');
@@ -580,7 +580,7 @@ export function createSeedState(): DemoState {
   const configHistory: ConfigHistoryInfo[] = [
     { id: 'hist-001', serverId: 'local', componentKey: 'nginx', config: nginxConfig(), createdBy: 'demo-admin', createdAt: minutesAgo(180) },
     { id: 'hist-002', serverId: 'local', componentKey: 'nginx', config: { ...nginxConfig(), sites: [nginxSite] }, createdBy: 'demo-admin', createdAt: minutesAgo(60 * 24) },
-    { id: 'hist-003', serverId: 'srv-prod-01', componentKey: 'node', config: { schemaVersion: 1, version: '20.18.1' }, createdBy: 'demo-admin', createdAt: minutesAgo(60 * 48) }
+    { id: 'hist-003', serverId: 'srv-prod-01', componentKey: 'node', config: { schemaVersion: 2, version: '20.18.1' }, createdBy: 'demo-admin', createdAt: minutesAgo(60 * 48) }
   ];
 
   const deployApps = seedDeployApps();
