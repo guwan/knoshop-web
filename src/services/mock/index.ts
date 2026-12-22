@@ -1,5 +1,7 @@
 /** 纯前端 Mock API：契约与 realApi 完全一致，不发起任何网络请求。 */
 import type {
+  AlertEvent,
+  AlertHistory,
   AppSettings,
   ComponentActionRequest,
   ComponentConfigV2,
@@ -19,6 +21,8 @@ import type {
   JobInfo,
   LogEvent,
   ManagedComponent,
+  MonitorRules,
+  MonitorSummary,
   OverviewTrendPoint,
   PackDetail,
   PackSummary,
@@ -356,6 +360,122 @@ function demoConfigText(key: string, config: ComponentConfigV2): string {
 
 const currentConfigText = (state: DemoState, serverId: string, key: string): string =>
   demoConfigText(key, state.configs[configKey(serverId, key)] ?? { schemaVersion: 2 });
+
+/** 与后端 PATCH /api/settings 对齐：扁平字段写入嵌套 notify/monitor，密钥只标记是否已配置。 */
+function applyFlatSettings(settings: AppSettings, data: Record<string, unknown>): void {
+  const value = (key: string): string | undefined => {
+    const raw = data[key];
+    return typeof raw === 'string' ? raw : undefined;
+  };
+  const bool = (key: string): boolean | undefined => {
+    const raw = data[key];
+    return typeof raw === 'boolean' ? raw : undefined;
+  };
+  const number = (key: string): number | undefined => {
+    const raw = data[key];
+    return typeof raw === 'number' && Number.isFinite(raw) ? raw : undefined;
+  };
+
+  const port = number('port');
+  if (port !== undefined) settings.server.port = port;
+  const catalogBaseUrl = value('catalogBaseUrl');
+  if (catalogBaseUrl !== undefined) settings.catalog.baseUrl = catalogBaseUrl;
+  const cacheTtlSeconds = number('cacheTtlSeconds');
+  if (cacheTtlSeconds !== undefined) settings.catalog.cacheTtlSeconds = cacheTtlSeconds;
+  const sessionTtlHours = number('sessionTtlHours');
+  if (sessionTtlHours !== undefined) settings.security.sessionTtlHours = sessionTtlHours;
+  if (bool('allowRemoteWithoutTls') !== undefined) settings.security.allowRemoteWithoutTls = bool('allowRemoteWithoutTls')!;
+  const scriptsBaseUrl = value('scriptsBaseUrl');
+  if (scriptsBaseUrl !== undefined) settings.scripts.baseUrl = scriptsBaseUrl;
+  const scriptsRef = value('scriptsRef');
+  if (scriptsRef !== undefined) settings.scripts.ref = scriptsRef;
+  const mirrors = settings.mirrors ?? { gradle: 'official', javaRepo: 'official', npmRegistry: 'official' };
+  const gradleMirror = value('gradleMirror');
+  const javaRepoMirror = value('javaRepoMirror');
+  const npmRegistryMirror = value('npmRegistryMirror');
+  if (gradleMirror !== undefined) mirrors.gradle = gradleMirror as typeof mirrors.gradle;
+  if (javaRepoMirror !== undefined) mirrors.javaRepo = javaRepoMirror as typeof mirrors.javaRepo;
+  if (npmRegistryMirror !== undefined) mirrors.npmRegistry = npmRegistryMirror as typeof mirrors.npmRegistry;
+  settings.mirrors = mirrors;
+
+  if (data.notify && typeof data.notify === 'object') {
+    settings.notify = { ...settings.notify, ...(data.notify as Partial<AppSettings['notify']>) };
+  }
+  if (data.monitor && typeof data.monitor === 'object') {
+    settings.monitor = { ...settings.monitor, ...(data.monitor as AppSettings['monitor']) };
+  }
+  const notify = settings.notify;
+  const webhookUrl = value('notifyWebhookUrl');
+  const webhookKind = value('notifyWebhookKind');
+  if (webhookUrl !== undefined) notify.webhookUrl = webhookUrl;
+  if (webhookKind !== undefined) notify.webhookKind = webhookKind as AppSettings['notify']['webhookKind'];
+  if (bool('notifyJobEvents') !== undefined) notify.jobEvents = bool('notifyJobEvents')!;
+  if (bool('notifyAlertEvents') !== undefined) notify.alertEvents = bool('notifyAlertEvents')!;
+
+  const email = notify.email;
+  const emailHost = value('notifyEmailSmtpHost');
+  const emailPort = number('notifyEmailSmtpPort');
+  const emailUser = value('notifyEmailSmtpUser');
+  const emailPassword = value('notifyEmailSmtpPassword');
+  const emailSecurity = value('notifyEmailSmtpSecurity');
+  const emailFrom = value('notifyEmailFrom');
+  const emailTo = value('notifyEmailTo');
+  if (emailHost !== undefined) email.smtpHost = emailHost;
+  if (emailPort !== undefined) email.smtpPort = emailPort;
+  if (emailUser !== undefined) email.smtpUser = emailUser;
+  if (emailPassword !== undefined && emailPassword.trim() !== '') email.smtpPasswordConfigured = true;
+  if (bool('notifyEmailSmtpPasswordClear')) email.smtpPasswordConfigured = false;
+  if (emailSecurity !== undefined) email.smtpSecurity = emailSecurity as AppSettings['notify']['email']['smtpSecurity'];
+  if (emailFrom !== undefined) email.from = emailFrom;
+  if (emailTo !== undefined) email.to = emailTo;
+
+  const dingtalk = notify.dingtalk;
+  const dingtalkUrl = value('notifyDingtalkWebhookUrl');
+  const dingtalkSecret = value('notifyDingtalkSecret');
+  if (dingtalkUrl !== undefined) dingtalk.webhookUrl = dingtalkUrl;
+  if (dingtalkSecret !== undefined && dingtalkSecret.trim() !== '') dingtalk.secretConfigured = true;
+  if (bool('notifyDingtalkSecretClear')) dingtalk.secretConfigured = false;
+
+  const sms = notify.sms;
+  const smsProvider = value('notifySmsProvider');
+  const smsUrl = value('notifySmsWebhookUrl');
+  const smsSid = value('notifySmsAccountSid');
+  const smsToken = value('notifySmsAuthToken');
+  const smsApiKey = value('notifySmsApiKey');
+  const smsFrom = value('notifySmsFrom');
+  const smsTo = value('notifySmsTo');
+  if (smsProvider !== undefined) sms.provider = smsProvider as AppSettings['notify']['sms']['provider'];
+  if (smsUrl !== undefined) sms.webhookUrl = smsUrl;
+  if (smsSid !== undefined) sms.accountSid = smsSid;
+  if (smsToken !== undefined && smsToken.trim() !== '') sms.authTokenConfigured = true;
+  if (smsApiKey !== undefined && smsApiKey.trim() !== '') sms.apiKeyConfigured = true;
+  if (bool('notifySmsSecretsClear')) {
+    sms.authTokenConfigured = false;
+    sms.apiKeyConfigured = false;
+  }
+  if (smsFrom !== undefined) sms.from = smsFrom;
+  if (smsTo !== undefined) sms.to = smsTo;
+
+  const rules = settings.monitor;
+  const monitorEnabled = bool('monitorEnabled');
+  const monitorDown = bool('monitorServerDown');
+  if (monitorEnabled !== undefined) rules.enabled = monitorEnabled;
+  if (monitorDown !== undefined) rules.serverDown = monitorDown;
+  const monitorNumbers: Record<string, keyof AppSettings['monitor']> = {
+    monitorIntervalSeconds: 'intervalSeconds',
+    monitorSslExpiryDays: 'sslExpiryDays',
+    monitorCpuPercent: 'cpuPercent',
+    monitorMemPercent: 'memPercent',
+    monitorDiskPercent: 'diskPercent',
+    monitorCooldownSeconds: 'cooldownSeconds'
+  };
+  for (const [field, target] of Object.entries(monitorNumbers)) {
+    const next = number(field);
+    if (next !== undefined) {
+      (rules as unknown as Record<string, number>)[target as string] = next;
+    }
+  }
+}
 
 // ---------- Mock API 实现 ----------
 
@@ -830,10 +950,11 @@ export function createMockApi() {
     settings: async (): Promise<AppSettings> => snapshot(mockStore().state().settings),
 
     updateSettings: async (data: Record<string, unknown>): Promise<{ ok: boolean; restartRequired: boolean }> => {
+      const beforePort = mockStore().state().settings.server.port;
       mockStore().update((state) => {
-        state.settings = { ...state.settings, ...(snapshot(data) as Partial<AppSettings>) } as AppSettings;
+        applyFlatSettings(state.settings, data);
       });
-      return { ok: true, restartRequired: false };
+      return { ok: true, restartRequired: mockStore().state().settings.server.port !== beforePort };
     },
 
     applyAllMirrors: async (data: Record<string, unknown>): Promise<{ ok: boolean; updated: number }> => {
@@ -936,6 +1057,77 @@ export function createMockApi() {
       proxyUrl: `http://${data.host}:${data.port}`,
       code: 200,
       error: null
+    }),
+
+    testNotify: async (channel: string): Promise<{ ok: boolean; channel: string }> => {
+      const notify = mockStore().state().settings.notify;
+      const configured =
+        channel === 'webhook'
+          ? Boolean(notify.webhookUrl.trim())
+          : channel === 'dingtalk'
+            ? Boolean(notify.dingtalk.webhookUrl.trim())
+            : channel === 'email'
+              ? Boolean(notify.email.smtpHost.trim() && notify.email.to.trim())
+              : channel === 'sms'
+                ? Boolean(notify.sms.to.trim())
+                : false;
+      if (!configured) {
+        throw new RequestError('KSH-4220', `Demo 中未配置「${channel}」渠道，无法发送测试通知`, 422);
+      }
+      return { ok: true, channel };
+    },
+
+    monitorStatus: async (limit = 50): Promise<{
+      enabled: boolean;
+      rules: MonitorRules;
+      firing: number;
+      alerts: AlertEvent[];
+      history: AlertHistory[];
+    }> => {
+      const state = mockStore().state();
+      const alerts = snapshot(state.monitor.alerts);
+      return {
+        enabled: state.monitor.rules.enabled,
+        rules: snapshot(state.monitor.rules),
+        firing: alerts.filter((alert) => alert.status === 'firing').length,
+        alerts,
+        history: snapshot(state.monitor.history.slice(0, limit))
+      };
+    },
+
+    monitorCheck: async (): Promise<MonitorSummary> => {
+      const state = mockStore().state();
+      const servers = state.servers;
+      const alerts = state.monitor.alerts.filter((alert) => alert.status === 'firing');
+      mockStore().update((next) => {
+        next.monitor.alerts = next.monitor.alerts.map((alert) =>
+          alert.status === 'firing' ? { ...alert, lastSeenAt: nowIso() } : alert
+        );
+        next.monitor.history.unshift({
+          id: makeId('alert-hist'), alertKey: 'monitor.check', kind: 'manual',
+          serverId: 'local', title: '手动检查完成（Demo 模拟）',
+          message: `已检查 ${servers.length} 台服务器与 ${state.sslCerts.length} 张证书。`,
+          severity: 'info', status: 'resolved', createdAt: nowIso()
+        });
+        next.monitor.history = next.monitor.history.slice(0, 200);
+      });
+      return {
+        serversChecked: servers.length,
+        serversOnline: servers.filter((server) => server.status === 'online').length,
+        certsChecked: state.sslCerts.length,
+        resourceChecks: servers.length * 3,
+        alertsFiring: alerts.length,
+        alertsStarted: 0,
+        alertsResolved: 0
+      };
+    },
+
+    monitorAlerts: async (): Promise<{ alerts: AlertEvent[] }> => ({
+      alerts: snapshot(mockStore().state().monitor.alerts)
+    }),
+
+    monitorHistory: async (limit = 50): Promise<{ history: AlertHistory[] }> => ({
+      history: snapshot(mockStore().state().monitor.history.slice(0, limit))
     })
   };
 }

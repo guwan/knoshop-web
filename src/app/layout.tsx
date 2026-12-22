@@ -48,6 +48,8 @@ const menuItems = [
       { path: '/system/git', name: 'Git 配置' },
       { path: '/system/proxy', name: '网络代理' },
       { path: '/system/mirrors', name: '镜像源' },
+      { path: '/system/notify', name: '通知配置' },
+      { path: '/system/monitor', name: '监控告警' },
       { path: '/system/security', name: '账号安全' }
     ]
   }

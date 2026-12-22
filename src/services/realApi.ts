@@ -1,5 +1,7 @@
 /** 真实执行体 API 实现。仅在非 Demo 构建中被 api.ts 选用。 */
 import type {
+  AlertEvent,
+  AlertHistory,
   ApiErrorBody,
   AppSettings,
   ComponentActionRequest,
@@ -20,6 +22,8 @@ import type {
   JobInfo,
   LogEvent,
   ManagedComponent,
+  MonitorRules,
+  MonitorSummary,
   PackDetail,
   PackSummary,
   ProxyCheckResult,
@@ -188,7 +192,25 @@ export const realApi = {
   proxyToggle: (data: ProxyToggleRequest) =>
     request<JobInfo>('/proxy/toggle', { method: 'POST', ...body(data) }),
   proxyCheck: (data: { host: string; port: number }) =>
-    request<ProxyCheckResult>('/proxy/check', { method: 'POST', ...body(data) })
+    request<ProxyCheckResult>('/proxy/check', { method: 'POST', ...body(data) }),
+
+  testNotify: (channel: string) =>
+    request<{ ok: boolean; channel: string }>('/settings/notify/test', {
+      method: 'POST',
+      ...body({ channel })
+    }),
+  monitorStatus: (limit = 50) =>
+    request<{
+      enabled: boolean;
+      rules: MonitorRules;
+      firing: number;
+      alerts: AlertEvent[];
+      history: AlertHistory[];
+    }>(`/monitor/status?limit=${limit}`),
+  monitorCheck: () => request<MonitorSummary>('/monitor/check', { method: 'POST' }),
+  monitorAlerts: () => request<{ alerts: AlertEvent[] }>('/monitor/alerts'),
+  monitorHistory: (limit = 50) =>
+    request<{ history: AlertHistory[] }>(`/monitor/history?limit=${limit}`)
 };
 
 export function streamRealJobLogs(

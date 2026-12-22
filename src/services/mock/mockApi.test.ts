@@ -264,3 +264,50 @@ describe('Demo 配置渲染与作业恢复回写', () => {
     expect(storeB.state().proxy.httpProxy).toBe('http://127.0.0.1:7891');
   }, 15000);
 });
+
+describe('Demo 通知配置与监控告警', () => {
+  it('通知与监控扁平字段写入嵌套结构，密钥只标记不回显', async () => {
+    store.reset();
+    const initial = await api.settings();
+    expect(initial.notify.email.smtpPasswordConfigured).toBe(true);
+    expect(JSON.stringify(initial)).not.toContain('"smtpPassword"');
+
+    await api.updateSettings({
+      notifyWebhookUrl: 'https://hooks.example.com/alerts',
+      notifyWebhookKind: 'slack',
+      notifyDingtalkWebhookUrl: 'https://oapi.dingtalk.com/robot/send?access_token=demo',
+      notifyDingtalkSecret: 'SEC-demo',
+      notifyEmailSmtpPasswordClear: true,
+      monitorCpuPercent: 78
+    });
+    const updated = await api.settings();
+    expect(updated.notify.webhookUrl).toBe('https://hooks.example.com/alerts');
+    expect(updated.notify.webhookKind).toBe('slack');
+    expect(updated.notify.dingtalk.secretConfigured).toBe(true);
+    expect(updated.notify.email.smtpPasswordConfigured).toBe(false);
+    expect(updated.monitor.cpuPercent).toBe(78);
+    expect(JSON.stringify(updated)).not.toContain('SEC-demo');
+  });
+
+  it('测试通知要求对应渠道已配置', async () => {
+    store.reset();
+    await expect(api.testNotify('webhook')).rejects.toThrow('未配置');
+    expect(await api.testNotify('email')).toEqual({ ok: true, channel: 'email' });
+  });
+
+  it('监控状态、手动检查、告警与历史符合契约结构', async () => {
+    store.reset();
+    const status = await api.monitorStatus(10);
+    expect(status.enabled).toBe(true);
+    expect(status.firing).toBe(2);
+    expect(status.alerts.map((alert) => alert.key)).toContain('server.down:srv-test-01');
+    expect(status.history.length).toBeGreaterThanOrEqual(3);
+    expect((await api.monitorAlerts()).alerts).toHaveLength(2);
+    expect((await api.monitorHistory(2)).history).toHaveLength(2);
+
+    const summary = await api.monitorCheck();
+    expect(summary.serversChecked).toBe(4);
+    expect(summary.resourceChecks).toBe(12);
+    expect((await api.monitorHistory(5)).history[0].kind).toBe('manual');
+  });
+});

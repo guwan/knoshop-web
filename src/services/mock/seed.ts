@@ -1,5 +1,7 @@
 /** Demo 初始数据。所有字段遵循 src/types.ts 契约，页面无需任何分支判断。 */
 import type {
+  AlertEvent,
+  AlertHistory,
   AppSettings,
   ComponentAction,
   ComponentCategory,
@@ -16,6 +18,7 @@ import type {
   JobStep,
   LogEvent,
   ManagedComponent,
+  MonitorRules,
   NginxSite,
   OverviewTrendPoint,
   PackSummary,
@@ -26,7 +29,7 @@ import type {
   SslCertInfo
 } from '../../types';
 
-export const DEMO_STATE_VERSION = 2;
+export const DEMO_STATE_VERSION = 3;
 export const DEMO_STORAGE_KEY = 'knoshop:demo-state';
 
 export interface DemoState {
@@ -51,6 +54,11 @@ export interface DemoState {
   overviewHistory: Record<string, OverviewTrendPoint[]>;
   settings: AppSettings;
   proxy: ProxyStatus;
+  monitor: {
+    rules: MonitorRules;
+    alerts: AlertEvent[];
+    history: AlertHistory[];
+  };
 }
 
 const minutesAgo = (minutes: number): string => new Date(Date.now() - minutes * 60_000).toISOString();
@@ -604,9 +612,58 @@ export function createSeedState(): DemoState {
     catalog: { baseUrl: 'https://catalog.example.com', timeoutMs: 5000, cacheTtlSeconds: 600, offlineFallback: true },
     scripts: { baseUrl: 'https://scripts.example.com', ref: 'v0.4.0', verifySha256: true },
     security: { sessionTtlHours: 24, loginRateLimit: '5/5m', allowRemoteWithoutTls: false },
-    notify: { webhookUrl: '', webhookKind: 'none' },
+    notify: {
+      webhookUrl: '',
+      webhookKind: 'raw',
+      jobEvents: true,
+      alertEvents: true,
+      email: {
+        smtpHost: 'smtp.example.com', smtpPort: 587, smtpUser: 'ops@example.com',
+        smtpPasswordConfigured: true, smtpSecurity: 'starttls',
+        from: 'knoshop@example.com', to: 'ops@example.com'
+      },
+      dingtalk: { webhookUrl: '', secretConfigured: false },
+      sms: {
+        provider: 'webhook', webhookUrl: '', accountSid: '', authTokenConfigured: false,
+        apiKeyConfigured: false, from: '', to: '+8613800000000'
+      }
+    },
+    monitor: {
+      enabled: true, intervalSeconds: 300, serverDown: true, sslExpiryDays: 30,
+      cpuPercent: 85, memPercent: 90, diskPercent: 90, cooldownSeconds: 3600
+    },
     mirrors: { gradle: 'tencent', javaRepo: 'aliyun', npmRegistry: 'npmmirror' }
   };
+
+  const monitorRules: MonitorRules = settings.monitor;
+  const monitorAlerts: AlertEvent[] = [
+    {
+      key: 'server.down:srv-test-01', kind: 'server.down', serverId: 'srv-test-01',
+      title: '服务器离线：test-node-01', message: '10.0.0.40:22 通过 SSH 探测不可达，请检查网络、SSH 服务与凭据。',
+      severity: 'critical', status: 'firing', firstSeenAt: minutesAgo(45), lastSeenAt: minutesAgo(5),
+      lastNotifiedAt: minutesAgo(5), resolvedAt: ''
+    },
+    {
+      key: 'ssl.expiry:cert-demo-002', kind: 'ssl.expiry', serverId: 'srv-stage-01',
+      title: 'SSL 证书即将过期：staging.example.com', message: '域名 staging.example.com 的证书剩余 12 天到期（阈值 30 天）。',
+      severity: 'warning', status: 'firing', firstSeenAt: minutesAgo(60 * 24), lastSeenAt: minutesAgo(10),
+      lastNotifiedAt: minutesAgo(10), resolvedAt: ''
+    }
+  ];
+  const monitorHistory: AlertHistory[] = [
+    {
+      id: 'alert-hist-001', alertKey: 'server.down:srv-test-01', kind: 'server.down', serverId: 'srv-test-01',
+      title: '服务器离线：test-node-01', message: 'SSH 探测不可达。', severity: 'critical', status: 'firing', createdAt: minutesAgo(45)
+    },
+    {
+      id: 'alert-hist-002', alertKey: 'ssl.expiry:cert-demo-002', kind: 'ssl.expiry', serverId: 'srv-stage-01',
+      title: 'SSL 证书即将过期：staging.example.com', message: '剩余 12 天到期。', severity: 'warning', status: 'firing', createdAt: minutesAgo(60 * 24)
+    },
+    {
+      id: 'alert-hist-003', alertKey: 'resource.mem:local', kind: 'resource.mem', serverId: 'local',
+      title: '内存使用率过高：knoshop-local', message: '内存使用率恢复到阈值以下。', severity: 'info', status: 'resolved', createdAt: minutesAgo(60 * 6)
+    }
+  ];
 
   const proxy: ProxyStatus = {
     host: '127.0.0.1', port: '7890', envOn: true,
@@ -661,7 +718,8 @@ export function createSeedState(): DemoState {
     overview,
     overviewHistory,
     settings,
-    proxy
+    proxy,
+    monitor: { rules: monitorRules, alerts: monitorAlerts, history: monitorHistory }
   };
 }
 
