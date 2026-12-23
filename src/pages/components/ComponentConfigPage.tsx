@@ -33,6 +33,7 @@ export function ComponentConfigPage() {
   const [jobId, setJobId] = useState<string>();
   const [jobOpen, setJobOpen] = useState(false);
   const [versions, setVersions] = useState<string[]>([]);
+  const [source, setSource] = useState<'catalog' | 'builtin'>();
 
   const component = components.find((item) => item.key === key);
 
@@ -47,7 +48,10 @@ export function ComponentConfigPage() {
 
   const loadNginxConfig = useCallback(() => {
     api.componentConfigView('nginx', serverId)
-      .then((view) => setNginxConfig(view.config))
+      .then((view) => {
+        setNginxConfig(view.config);
+        setSource(view.source);
+      })
       .catch(() => setNginxConfig(undefined));
     api.sslCerts(serverId)
       .then(setNginxCerts)
@@ -64,6 +68,7 @@ export function ComponentConfigPage() {
         }
         setGenericView(view);
         setGenericDraft(draft);
+        setSource(view.source);
       })
       .catch(() => {
         setGenericView(undefined);
@@ -78,6 +83,7 @@ export function ComponentConfigPage() {
     setGenericView(undefined);
     setGenericDraft({});
     setGenericPreview(undefined);
+    setSource(undefined);
     if (key === 'nginx') loadNginxConfig();
     else loadGenericConfig();
     if (key === 'node' || key === 'jdk') {
@@ -250,7 +256,12 @@ export function ComponentConfigPage() {
             <Descriptions.Item label="版本 / 路径">
               {component.state?.version || '—'} {component.state?.path ? `/ ${component.state.path}` : ''}
             </Descriptions.Item>
-            <Descriptions.Item label="说明" span={2}>{component.description}</Descriptions.Item>
+            <Descriptions.Item label="配置来源">
+              {source === 'catalog'
+                ? <Tag color="geekblue">中台目录（按 OS 下发）</Tag>
+                : <Tag>内置默认{source === 'builtin' ? '（离线回退）' : ''}</Tag>}
+            </Descriptions.Item>
+            <Descriptions.Item label="说明">{component.description}</Descriptions.Item>
           </Descriptions>
 
           {key === 'nginx' ? (

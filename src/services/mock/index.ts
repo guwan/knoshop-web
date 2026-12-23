@@ -846,7 +846,8 @@ export function createMockApi() {
         key,
         schema: configSchemaFor(key),
         config: snapshot(state.configs[configKey(serverId, key)] ?? { schemaVersion: 2 }),
-        state: snapshot(component.state)
+        state: snapshot(component.state),
+        source: 'builtin'
       };
     },
 

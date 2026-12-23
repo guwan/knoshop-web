@@ -573,6 +573,8 @@ export interface ComponentConfigView {
   schema: ComponentSchemaV2;
   config: ComponentConfigV2;
   state?: ComponentState;
+  /** schema 来源：catalog = 中台按 OS 下发；builtin = 执行体内置默认（离线回退）。 */
+  source?: 'catalog' | 'builtin';
 }
 
 export interface ConfigHistoryInfo {
