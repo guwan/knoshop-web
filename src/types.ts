@@ -425,6 +425,12 @@ export interface RepoProbeRequest {
   branch?: string;
 }
 
+export interface RepoProbeProgress {
+  stage: string;
+  label: string;
+  percent: number;
+}
+
 export interface RepoProbeResult {
   gitRepo: string;
   host: string;

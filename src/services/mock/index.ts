@@ -29,6 +29,7 @@ import type {
   ProxyCheckResult,
   ProxyStatus,
   ProxyToggleRequest,
+  RepoProbeProgress,
   RepoProbeRequest,
   RepoProbeResult,
   SaveComponentConfigRequest,
@@ -480,6 +481,28 @@ function applyFlatSettings(settings: AppSettings, data: Record<string, unknown>)
 // ---------- Mock API 实现 ----------
 
 export function createMockApi() {
+  const probeRepoOnce = (data: RepoProbeRequest): RepoProbeResult => {
+    const match = /^https?:\/\/([^/]+)\/([^/]+)\/([^/.#?]+)/.exec(data.gitRepo);
+    const host = match?.[1] ?? 'github.com';
+    const name = match?.[3] ?? 'demo-app';
+    const isFrontend = /web|ui|front|site/i.test(name);
+    return {
+      gitRepo: data.gitRepo,
+      host,
+      provider: host.includes('gitee') ? 'Gitee' : 'GitHub',
+      name,
+      description: `Demo 探测结果：${name}`,
+      defaultBranch: data.branch || 'main',
+      projectType: isFrontend ? 'frontend' : 'backend',
+      jdkVersion: isFrontend ? '' : '21',
+      nodeVersion: isFrontend ? '22.14.0' : '',
+      appPort: isFrontend ? 3000 : 8080,
+      evidence: ['Demo 规则推断：包名与默认分支', '未连接外部 Git 服务'],
+      source: 'demo-heuristic',
+      note: '演示仓库探测，未发起网络请求',
+      credentialRequired: false
+    };
+  };
   return {
     setupStatus: async (): Promise<SetupStatus> => ({ initialized: mockStore().state().initialized }),
 
@@ -727,27 +750,23 @@ export function createMockApi() {
       content: (mockStore().state().deployLogs[id] ?? '').split('\n').slice(-lines).join('\n')
     }),
 
-    probeRepo: async (data: RepoProbeRequest): Promise<RepoProbeResult> => {
-      const match = /^https?:\/\/([^/]+)\/([^/]+)\/([^/.#?]+)/.exec(data.gitRepo);
-      const host = match?.[1] ?? 'github.com';
-      const name = match?.[3] ?? 'demo-app';
-      const isFrontend = /web|ui|front|site/i.test(name);
-      return {
-        gitRepo: data.gitRepo,
-        host,
-        provider: host.includes('gitee') ? 'Gitee' : 'GitHub',
-        name,
-        description: `Demo 探测结果：${name}`,
-        defaultBranch: data.branch || 'main',
-        projectType: isFrontend ? 'frontend' : 'backend',
-        jdkVersion: isFrontend ? '' : '21',
-        nodeVersion: isFrontend ? '22.14.0' : '',
-        appPort: isFrontend ? 3000 : 8080,
-        evidence: ['Demo 规则推断：包名与默认分支', '未连接外部 Git 服务'],
-        source: 'demo-heuristic',
-        note: '演示仓库探测，未发起网络请求',
-        credentialRequired: false
-      };
+    probeRepo: async (data: RepoProbeRequest): Promise<RepoProbeResult> => probeRepoOnce(data),
+
+    probeRepoStream: async (
+      data: RepoProbeRequest,
+      onProgress: (progress: RepoProbeProgress) => void
+    ): Promise<RepoProbeResult> => {
+      const stages: RepoProbeProgress[] = [
+        { stage: 'parse', label: '正在解析 Git 仓库地址…', percent: 10 },
+        { stage: 'api', label: '正在请求平台 API 获取仓库信息…', percent: 30 },
+        { stage: 'infer', label: '正在分析项目结构与版本…', percent: 88 },
+        { stage: 'done', label: '识别完成', percent: 100 }
+      ];
+      for (const stage of stages) {
+        onProgress(stage);
+        await new Promise((resolve) => setTimeout(resolve, 180));
+      }
+      return probeRepoOnce(data);
     },
 
     gitCredentials: async (): Promise<GitCredentialView[]> => snapshot(mockStore().state().gitCredentials),

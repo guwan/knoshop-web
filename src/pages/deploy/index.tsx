@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { App, Alert, Button, Collapse, Drawer, Empty, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Switch, Table, Tag, Typography } from 'antd';
+import { App, Alert, Button, Collapse, Drawer, Empty, Form, Input, InputNumber, Modal, Popconfirm, Progress, Select, Space, Switch, Table, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
-import { CloudUploadOutlined, CopyOutlined, FileTextOutlined, ReloadOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { CloudUploadOutlined, CopyOutlined, FileTextOutlined, LoadingOutlined, ReloadOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
-import type { CreateDeployAppRequest, DeployAppInfo, DeployMirrorChoice, DeployProjectType, RepoProbeResult, ServerInfo } from '../../types';
+import type { CreateDeployAppRequest, DeployAppInfo, DeployMirrorChoice, DeployProjectType, RepoProbeProgress, RepoProbeResult, ServerInfo } from '../../types';
 import { api } from '../../services/api';
 import { AppError } from '../../components/AppError';
 import { ErrorDetailAlert } from '../../components/ErrorDetailAlert';
@@ -46,6 +46,8 @@ export function DeployPage() {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [autoPath, setAutoPath] = useState(true);
   const [probing, setProbing] = useState(false);
+  const [probeProgress, setProbeProgress] = useState<RepoProbeProgress>();
+  const [probeElapsed, setProbeElapsed] = useState(0);
   const [probeResult, setProbeResult] = useState<RepoProbeResult>();
   const [form] = Form.useForm<CreateDeployAppRequest>();
   const appName = Form.useWatch('name', form);
@@ -66,6 +68,14 @@ export function DeployPage() {
       logPath: trimmed ? `/var/backend/logs/${trimmed}` : '/var/backend/logs'
     });
   }, [appName, open, editing, autoPath, form]);
+
+  // 探测耗时计时：让用户明确知道后台仍在进行，而非界面卡住
+  useEffect(() => {
+    if (!probing) return;
+    const start = Date.now();
+    const timer = setInterval(() => setProbeElapsed(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [probing]);
 
   const refreshStatuses = useCallback((list: DeployAppInfo[]) => {
     list
@@ -90,6 +100,7 @@ export function DeployPage() {
     setAutoPath(true);
     setProbeResult(undefined);
     setProbeError(undefined);
+    setProbeProgress(undefined);
     if (app) {
       form.setFieldsValue({ ...app });
     } else {
@@ -118,8 +129,14 @@ export function DeployPage() {
     setProbing(true);
     setProbeResult(undefined);
     setProbeError(undefined);
+    setProbeElapsed(0);
+    const startedAt = Date.now();
+    setProbeProgress({ stage: 'parse', label: '正在准备…', percent: 5 });
     try {
-      const result = await api.probeRepo({ gitRepo, branch: form.getFieldValue('gitBranch') || undefined });
+      const result = await api.probeRepoStream(
+        { gitRepo, branch: form.getFieldValue('gitBranch') || undefined },
+        setProbeProgress
+      );
       setProbeResult(result);
       const type = result.projectType as DeployProjectType;
       const name = result.name.replace(/[^A-Za-z0-9._-]/g, '-');
@@ -155,6 +172,7 @@ export function DeployPage() {
     form.resetFields();
     setAutoPath(false);
     setProbeResult(undefined);
+    setProbeProgress(undefined);
     form.setFieldsValue({ ...app, name: `${app.name}-copy` });
     setOpen(true);
   };
@@ -365,6 +383,29 @@ export function DeployPage() {
                   </Button>
                 </Space.Compact>
               </Form.Item>
+            )}
+            {!editing && probing && (
+              <Alert
+                type="info"
+                showIcon
+                icon={<LoadingOutlined />}
+                style={{ marginBottom: 16 }}
+                message={`一键自动配置进行中（${probeProgress?.percent ?? 5}%）`}
+                description={
+                  <Space direction="vertical" size={6} style={{ width: '100%' }}>
+                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                      {probeProgress?.label || '正在准备…'} · 已耗时 {probeElapsed} 秒；
+                      首次拉取或网络不通时可能等待 1–2 分钟
+                    </Typography.Text>
+                    <Progress
+                      percent={probeProgress?.percent ?? 5}
+                      size="small"
+                      status="active"
+                      showInfo={false}
+                    />
+                  </Space>
+                }
+              />
             )}
             {!editing && Boolean(probeError) && (
               <ErrorDetailAlert

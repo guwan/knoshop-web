@@ -29,6 +29,7 @@ import type {
   ProxyCheckResult,
   ProxyStatus,
   ProxyToggleRequest,
+  RepoProbeProgress,
   RepoProbeRequest,
   RepoProbeResult,
   SaveComponentConfigRequest,
@@ -68,6 +69,74 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 function body(data: unknown): RequestInit {
   return { body: JSON.stringify(data) };
+}
+
+/** 一键自动配置：SSE 实时进度流。浏览器不支持流式读取时回退同步接口。 */
+async function streamRepoProbe(
+  data: RepoProbeRequest,
+  onProgress: (progress: RepoProbeProgress) => void
+): Promise<RepoProbeResult> {
+  const response = await fetch('/api/repo/probe/stream', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': csrfToken(),
+      'X-Knoshop-Server': currentServerId()
+    },
+    body: JSON.stringify(data)
+  });
+  if (!response.ok) {
+    const errBody = (await response.json().catch(() => ({}))) as ApiErrorBody;
+    if (response.status === 401) window.location.href = '/login';
+    throw new RequestError(
+      errBody.code ?? 'KSH-5000',
+      errBody.message ?? `HTTP ${response.status}`,
+      response.status,
+      errBody.details
+    );
+  }
+  if (!response.body?.getReader) {
+    return request<RepoProbeResult>('/repo/probe', { method: 'POST', ...body(data) });
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let result: RepoProbeResult | undefined;
+  let errorMessage: string | undefined;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const chunks = buffer.split(/\r?\n\r?\n/);
+    buffer = chunks.pop() ?? '';
+    for (const chunk of chunks) {
+      const lines = chunk.split(/\r?\n/);
+      const event = lines.find((line) => line.startsWith('event:'))?.slice(6).trim();
+      const payload = lines
+        .filter((line) => line.startsWith('data:'))
+        .map((line) => line.slice(5).trim())
+        .join('\n');
+      if (!event || !payload) continue;
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(payload);
+      } catch {
+        continue;
+      }
+      if (event === 'progress') {
+        onProgress(parsed as RepoProbeProgress);
+      } else if (event === 'result') {
+        result = parsed as RepoProbeResult;
+      } else if (event === 'error') {
+        errorMessage = String((parsed as { message?: unknown })?.message ?? '探测失败');
+      }
+    }
+  }
+  if (errorMessage) throw new RequestError('KSH-5000', errorMessage, 500);
+  if (!result) throw new RequestError('KSH-5000', '探测中断，未返回识别结果', 500);
+  return result;
 }
 
 export const realApi = {
@@ -117,6 +186,7 @@ export const realApi = {
     request<{ logFile: string; content: string }>(`/deploy/apps/${id}/logs?lines=${lines}`),
   probeRepo: (data: RepoProbeRequest) =>
     request<RepoProbeResult>('/repo/probe', { method: 'POST', ...body(data) }),
+  probeRepoStream: streamRepoProbe,
   gitCredentials: () => request<GitCredentialView[]>('/git/credentials'),
   saveGitCredential: (data: SaveGitCredentialRequest) =>
     request<{ ok: boolean }>('/git/credentials', { method: 'POST', ...body(data) }),
