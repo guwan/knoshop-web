@@ -441,6 +441,10 @@ export interface RepoProbeResult {
   projectType: DeployProjectType;
   jdkVersion: string;
   nodeVersion: string;
+  pkgManager: string;
+  pkgVersion: string;
+  distDir: string;
+  springProfile: string;
   appPort: number;
   evidence: string[];
   source: string;

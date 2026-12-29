@@ -13,6 +13,8 @@ const typeLabel: Record<DeployProjectType, string> = { backend: 'Java 后端', k
 const isServerSide = (type: DeployProjectType) => type !== 'frontend';
 const isJavaType = (type: DeployProjectType) => type === 'backend' || type === 'kotlin';
 const isNodeService = (type: DeployProjectType) => type === 'node-service';
+const defaultCodePath = (type: DeployProjectType) =>
+  type === 'backend' || type === 'kotlin' ? '/data/codes/backend' : `/data/codes/${type}`;
 
 const gradleMirrorOptions = [
   { value: 'official', label: 'Gradle 官网' },
@@ -108,7 +110,7 @@ export function DeployPage() {
         projectType: type,
         serverId: 'local',
         gitBranch: 'main',
-        codePath: isServerSide(type) ? '/data/codes/backend' : '/data/codes/frontend',
+        codePath: defaultCodePath(type),
         appHome: '/app',
         logPath: '/var/backend/logs',
         springProfile: 'prod',
@@ -130,7 +132,6 @@ export function DeployPage() {
     setProbeResult(undefined);
     setProbeError(undefined);
     setProbeElapsed(0);
-    const startedAt = Date.now();
     setProbeProgress({ stage: 'parse', label: '正在准备…', percent: 5 });
     try {
       const result = await api.probeRepoStream(
@@ -144,14 +145,18 @@ export function DeployPage() {
         name,
         projectType: type,
         gitRepo: result.gitRepo,
-        gitBranch: result.defaultBranch || 'main'
+        gitBranch: result.defaultBranch || 'main',
+        // 按识别出的项目类型设置代码存放目录（前端不得落到后端目录）
+        codePath: defaultCodePath(type)
       };
       if (result.jdkVersion) patch.jdkVersion = result.jdkVersion;
       if (result.nodeVersion) patch.nodeVersion = result.nodeVersion;
+      if (result.pkgManager) patch.pkgManager = result.pkgManager;
+      if (result.pkgVersion) patch.pkgVersion = result.pkgVersion;
+      if (result.distDir) patch.distDir = result.distDir;
+      if (result.springProfile) patch.springProfile = result.springProfile;
       if (result.appPort > 0) patch.appPort = result.appPort;
-      // 服务端类型默认路径与日志目录
       if (type !== 'frontend') {
-        patch.codePath = `/data/codes/${type === 'backend' || type === 'kotlin' ? 'backend' : type}`;
         patch.logPath = `/var/backend/logs/${name}`;
       }
       form.setFieldsValue(patch as Partial<CreateDeployAppRequest>);
@@ -452,7 +457,13 @@ export function DeployPage() {
               <Form.Item name="projectType" label="项目类型" rules={[{ required: true }]} style={{ width: 160 }}>
                 <Select
                   disabled={Boolean(editing)}
-                  onChange={(value: DeployProjectType) => setProjectType(value)}
+                  onChange={(value: DeployProjectType) => {
+                    setProjectType(value);
+                    const current = String(form.getFieldValue('codePath') ?? '');
+                    if (current.startsWith('/data/codes/')) {
+                      form.setFieldValue('codePath', defaultCodePath(value));
+                    }
+                  }}
                   options={[
                     { value: 'backend', label: 'Java 后端' },
                     { value: 'kotlin', label: 'Kotlin 后端' },
