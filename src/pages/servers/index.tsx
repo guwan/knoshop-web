@@ -18,6 +18,7 @@ export function ServersPage() {
   const [editing, setEditing] = useState<ServerInfo>();
   const [terminal, setTerminal] = useState<ServerInfo>();
   const [form] = Form.useForm<CreateServerRequest>();
+  const authType = Form.useWatch('authType', form);
 
   const load = () => {
     setError(undefined);
@@ -33,7 +34,7 @@ export function ServersPage() {
       username: server.username, authType: server.authType, sudoMode: server.sudoMode,
       hostKeyFp: server.hostKeyFp
     });
-    else form.setFieldsValue({ kind: 'ssh', port: 22, authType: 'privateKey', sudoMode: 'nopasswd' });
+    else form.setFieldsValue({ kind: 'ssh', port: 22, authType: 'password', sudoMode: 'nopasswd' });
     setOpen(true);
   };
 
@@ -176,7 +177,26 @@ export function ServersPage() {
             <Form.Item name="authType" label="认证方式">
               <Select options={[{ value: 'privateKey', label: '私钥' }, { value: 'password', label: '密码' }, { value: 'none', label: '无' }]} />
             </Form.Item>
-            <Form.Item name="secret" label="私钥或密码（保存后不可逆读）"><Input.Password /></Form.Item>
+            <Form.Item
+              name="secret"
+              label={authType === 'privateKey' ? '私钥内容或私钥文件路径（保存后不可逆读）' : authType === 'password' ? 'SSH 密码（保存后不可逆读）' : '凭据（保存后不可逆读）'}
+              extra="根据填写内容自动切换「密码 / 私钥」认证方式；留空表示沿用已保存的凭据"
+              rules={!editing && authType !== 'none' ? [{ required: true, message: '请填写密码或私钥' }] : []}
+            >
+              <Input.Password
+                placeholder={authType === 'privateKey' ? '-----BEGIN OPENSSH PRIVATE KEY----- 或 /root/.ssh/id_rsa' : '输入 SSH 登录密码'}
+                onChange={(event) => {
+                  const value = event.target.value.trim();
+                  if (!value) return;
+                  const keyLike = value.includes('-----BEGIN')
+                    || value.startsWith('PuTTY-User-Key-File-')
+                    || value.startsWith('/')
+                    || value.startsWith('~')
+                    || /^[A-Za-z]:[\\/]/.test(value);
+                  form.setFieldValue('authType', keyLike ? 'privateKey' : 'password');
+                }}
+              />
+            </Form.Item>
             <Form.Item name="sudoMode" label="sudo 模式">
               <Select options={[{ value: 'nopasswd', label: 'NOPASSWD' }, { value: 'password', label: '密码（stdin）' }, { value: 'none', label: '不使用 sudo' }]} />
             </Form.Item>
