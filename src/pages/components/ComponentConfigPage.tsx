@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { App, Button, Descriptions, Space, Spin, Tag, Typography } from 'antd';
-import { ArrowLeftOutlined, ReloadOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
 import type { ComponentConfigV2, ComponentConfigView, JobInfo, ManagedComponent, NginxSite, SslCertInfo } from '../../types';
 import { api, currentServerId } from '../../services/api';
@@ -45,6 +45,19 @@ export function ComponentConfigPage() {
   }, [serverId]);
 
   useEffect(() => { load(); }, [load]);
+
+  // 未探测时自动补一次探测（nginx 站点发现依赖探测结果），每个 server+key 只自动触发一次。
+  const probedRef = useRef<string>(undefined);
+  useEffect(() => {
+    if (key !== 'nginx' || !component || component.state) return;
+    const probeKey = `${serverId}:${key}`;
+    if (probedRef.current === probeKey) return;
+    probedRef.current = probeKey;
+    api.componentAction('nginx', { action: 'probe' }, serverId)
+      .then(trackJob)
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [component, key, serverId]);
 
   const loadNginxConfig = useCallback(() => {
     api.componentConfigView('nginx', serverId)
@@ -103,6 +116,18 @@ export function ComponentConfigPage() {
   const trackJob = (job: JobInfo) => {
     setJobId(job.id);
     setJobOpen(true);
+  };
+
+  const probeComponent = () => {
+    if (!key) return;
+    api.componentAction(key, { action: 'probe' }, serverId)
+      .then((job) => {
+        trackJob(job);
+        message.success('探测作业已下发');
+      })
+      .catch((caught: unknown) => {
+        message.error(caught instanceof Error ? caught.message : String(caught));
+      });
   };
 
   const saveNginx = async (config: ComponentConfigV2) => {
@@ -252,6 +277,9 @@ export function ComponentConfigPage() {
           >
             返回列表
           </Button>,
+          component?.capabilities.includes('probe') ? (
+            <Button key="probe" icon={<SearchOutlined />} onClick={probeComponent}>探测</Button>
+          ) : null,
           <Button key="refresh" icon={<ReloadOutlined />} onClick={load}>刷新</Button>
         ]
       }}
