@@ -41,6 +41,7 @@ import type {
   SslCertInfo,
   CreateSslCertRequest,
   SystemInfo,
+  TestServerDraftRequest,
   TestServerResult
 } from '../types';
 import { csrfToken, currentServerId, RequestError } from './shared';
@@ -156,6 +157,8 @@ export const realApi = {
     request<ServerInfo>(`/servers/${id}`, { method: 'PATCH', ...body(data) }),
   deleteServer: (id: string) => request<{ ok: boolean }>(`/servers/${id}`, { method: 'DELETE' }),
   testServer: (id: string) => request<TestServerResult>(`/servers/${id}/test`, { method: 'POST' }),
+  testServerDraft: (data: TestServerDraftRequest) =>
+    request<TestServerResult>('/servers/test-draft', { method: 'POST', ...body(data) }),
 
   packs: (serverId = currentServerId()) => request<PackSummary[]>(`/packs?serverId=${encodeURIComponent(serverId)}`),
   pack: (code: string, serverId = currentServerId()) =>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ProLayout } from '@ant-design/pro-components';
 import { Avatar, Button, Dropdown, message } from 'antd';
@@ -59,7 +59,12 @@ export function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
+  const [version, setVersion] = useState<string>();
   const [, contextHolder] = message.useMessage();
+
+  useEffect(() => {
+    api.systemInfo().then((info) => setVersion(info.knoshopVersion)).catch(() => undefined);
+  }, []);
 
   return (
     <>
@@ -114,7 +119,7 @@ export function AppLayout() {
           <div className="app-app-footer">
             {DEMO_MODE
               ? 'knoshop 在线交互演示 · 所有操作均为模拟 · 静态托管，无后端服务'
-              : 'knoshop 执行体控制台 · 自包含静态资源 · 本地优先'}
+              : `knoshop 执行体控制台${version ? ` · v${version}` : ''} · 自包含静态资源 · 本地优先`}
           </div>
         )}
       >

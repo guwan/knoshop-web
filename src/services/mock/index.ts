@@ -41,6 +41,7 @@ import type {
   SslCertInfo,
   CreateSslCertRequest,
   SystemInfo,
+  TestServerDraftRequest,
   TestServerResult
 } from '../../types';
 import { currentServerId, nowIso, RequestError, setCurrentServerId } from '../shared';
@@ -600,6 +601,17 @@ export function createMockApi() {
         latencyMs: 18 + id.length * 3,
         fingerprint: server.fingerprint ?? { family: 'ubuntu', version: '24.04', arch: 'x86_64' },
         hostKeyFp: server.hostKeyFp ?? 'SHA256:demo-generated-fingerprint',
+        sudoAvailable: true
+      };
+    },
+
+    testServerDraft: async (data: TestServerDraftRequest): Promise<TestServerResult> => {
+      if (!data.host?.trim()) throw new RequestError('KSH-4000', '请先填写主机地址', 400);
+      return {
+        ok: true,
+        latencyMs: 20 + data.host.length * 3,
+        fingerprint: { family: 'ubuntu', version: '24.04', arch: 'x86_64' },
+        hostKeyFp: data.hostKeyFp ?? 'SHA256:demo-generated-fingerprint',
         sudoAvailable: true
       };
     },

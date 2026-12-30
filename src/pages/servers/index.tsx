@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { App, Button, Empty, Form, Input, InputNumber, Modal, Select, Space, Table, Tag, Typography } from 'antd';
+import { Alert, App, Button, Col, Empty, Form, Input, InputNumber, Modal, Row, Select, Space, Table, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
 import { SearchOutlined, CopyOutlined, CodeOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
@@ -17,6 +17,9 @@ export function ServersPage() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<ServerInfo>();
   const [terminal, setTerminal] = useState<ServerInfo>();
+  const [submitting, setSubmitting] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<TestServerResult>();
   const [form] = Form.useForm<CreateServerRequest>();
   const authType = Form.useWatch('authType', form);
 
@@ -28,6 +31,7 @@ export function ServersPage() {
 
   const edit = (server?: ServerInfo) => {
     setEditing(server);
+    setTestResult(undefined);
     form.resetFields();
     if (server) form.setFieldsValue({
       name: server.name, kind: server.kind, host: server.host, port: server.port,
@@ -50,6 +54,41 @@ export function ServersPage() {
       sudoMode: server.sudoMode,
       hostKeyFp: server.hostKeyFp
     });
+  };
+
+  const submit = async () => {
+    const values = await form.validateFields();
+    setSubmitting(true);
+    try {
+      if (editing) await api.updateServer(editing.id, values);
+      else await api.createServer(values);
+      message.success('已保存');
+      setOpen(false);
+      load();
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  /** 不关闭弹窗直接用表单当前值测试连接；编辑时 secret 留空回退已保存凭据。 */
+  const runDraftTest = async () => {
+    const values = await form.validateFields();
+    setTesting(true);
+    setTestResult(undefined);
+    try {
+      setTestResult(await api.testServerDraft({ ...values, id: editing?.id }));
+    } catch (caught) {
+      setTestResult({
+        ok: false,
+        latencyMs: 0,
+        sudoAvailable: false,
+        error: caught instanceof Error ? caught.message : String(caught)
+      });
+    } finally {
+      setTesting(false);
+    }
   };
 
   const columns: ColumnsType<ServerInfo> = [
@@ -153,34 +192,38 @@ export function ServersPage() {
           open={open}
           onCancel={() => setOpen(false)}
           destroyOnHidden
-          onOk={async () => {
-            const values = await form.validateFields();
-            try {
-              if (editing) await api.updateServer(editing.id, values);
-              else await api.createServer(values);
-              message.success('已保存');
-              setOpen(false);
-              load();
-            } catch (caught) {
-              message.error(caught instanceof Error ? caught.message : String(caught));
-            }
-          }}
+          width={640}
+          footer={[
+            <Button key="test" onClick={runDraftTest} loading={testing}>测试连接</Button>,
+            <Button key="cancel" onClick={() => setOpen(false)}>取消</Button>,
+            <Button key="ok" type="primary" loading={submitting} onClick={submit}>确定</Button>
+          ]}
         >
-          <Form form={form} layout="vertical" requiredMark={false}>
-            <Form.Item name="name" label="名称" rules={[{ required: true }]}><Input placeholder="例如：生产节点 01" /></Form.Item>
-            <Form.Item name="kind" label="类型" rules={[{ required: true }]} initialValue="ssh">
-              <Select options={[{ value: 'ssh', label: 'SSH 远程机' }]} />
-            </Form.Item>
-            <Form.Item name="host" label="主机"><Input placeholder="10.0.0.5" /></Form.Item>
-            <Form.Item name="port" label="SSH 端口"><InputNumber min={1} max={65535} style={{ width: '100%' }} /></Form.Item>
-            <Form.Item name="username" label="用户名"><Input placeholder="root" /></Form.Item>
-            <Form.Item name="authType" label="认证方式">
-              <Select options={[{ value: 'privateKey', label: '私钥' }, { value: 'password', label: '密码' }, { value: 'none', label: '无' }]} />
-            </Form.Item>
+          <Form form={form} layout="vertical" requiredMark={false} style={{ marginTop: 8 }}>
+            <Row gutter={12}>
+              <Col span={16}><Form.Item name="name" label="名称" rules={[{ required: true }]}><Input placeholder="例如：生产节点 01" /></Form.Item></Col>
+              <Col span={8}>
+                <Form.Item name="kind" label="类型" rules={[{ required: true }]} initialValue="ssh">
+                  <Select options={[{ value: 'ssh', label: 'SSH 远程机' }]} />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row gutter={12}>
+              <Col span={16}><Form.Item name="host" label="主机" rules={[{ required: true }]}><Input placeholder="10.0.0.5" /></Form.Item></Col>
+              <Col span={8}><Form.Item name="port" label="SSH 端口" rules={[{ required: true }]}><InputNumber min={1} max={65535} style={{ width: '100%' }} /></Form.Item></Col>
+            </Row>
+            <Row gutter={12}>
+              <Col span={12}><Form.Item name="username" label="用户名" rules={[{ required: true }]}><Input placeholder="root" /></Form.Item></Col>
+              <Col span={12}>
+                <Form.Item name="authType" label="认证方式">
+                  <Select options={[{ value: 'privateKey', label: '私钥' }, { value: 'password', label: '密码' }, { value: 'none', label: '无' }]} />
+                </Form.Item>
+              </Col>
+            </Row>
             <Form.Item
               name="secret"
               label={authType === 'privateKey' ? '私钥内容或私钥文件路径（保存后不可逆读）' : authType === 'password' ? 'SSH 密码（保存后不可逆读）' : '凭据（保存后不可逆读）'}
-              extra="根据填写内容自动切换「密码 / 私钥」认证方式；留空表示沿用已保存的凭据"
+              extra="根据填写内容自动切换「密码 / 私钥」认证方式；编辑时留空表示沿用已保存的凭据"
               rules={!editing && authType !== 'none' ? [{ required: true, message: '请填写密码或私钥' }] : []}
             >
               <Input.Password
@@ -197,11 +240,30 @@ export function ServersPage() {
                 }}
               />
             </Form.Item>
-            <Form.Item name="sudoMode" label="sudo 模式">
-              <Select options={[{ value: 'nopasswd', label: 'NOPASSWD' }, { value: 'password', label: '密码（stdin）' }, { value: 'none', label: '不使用 sudo' }]} />
-            </Form.Item>
-            <Form.Item name="hostKeyFp" label="Host Key 指纹"><Input placeholder="SHA256:..." /></Form.Item>
+            <Row gutter={12}>
+              <Col span={12}>
+                <Form.Item name="sudoMode" label="sudo 模式">
+                  <Select options={[{ value: 'nopasswd', label: 'NOPASSWD' }, { value: 'password', label: '密码（stdin）' }, { value: 'none', label: '不使用 sudo' }]} />
+                </Form.Item>
+              </Col>
+              <Col span={12}><Form.Item name="hostKeyFp" label="Host Key 指纹"><Input placeholder="SHA256:..." /></Form.Item></Col>
+            </Row>
           </Form>
+          {testResult ? (
+            <Alert
+              type={testResult.ok ? 'success' : 'error'}
+              showIcon
+              message={testResult.ok ? `连接成功（耗时 ${testResult.latencyMs} ms）` : '连接失败'}
+              description={
+                <div style={{ fontSize: 12 }}>
+                  <div>系统：{testResult.fingerprint ? `${testResult.fingerprint.family} ${testResult.fingerprint.version} / ${testResult.fingerprint.arch}` : '-'}</div>
+                  <div>Host Key：{testResult.hostKeyFp ?? '-'}</div>
+                  <div>sudo：{testResult.sudoAvailable ? '可用' : '不可用（root 或 NOPASSWD 账号可直接下发）'}</div>
+                  {testResult.error ? <div style={{ color: '#f04438' }}>{testResult.error}</div> : null}
+                </div>
+              }
+            />
+          ) : null}
         </Modal>
 
         <TerminalDrawer server={terminal} open={Boolean(terminal)} onClose={() => setTerminal(undefined)} />

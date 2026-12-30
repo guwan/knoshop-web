@@ -162,6 +162,11 @@ export interface TestServerResult {
   error?: string;
 }
 
+export interface TestServerDraftRequest extends Partial<CreateServerRequest> {
+  /** 编辑已有服务器时传入；secret 留空则回退该服务器的已保存凭据 */
+  id?: string;
+}
+
 export interface PackSummary {
   code: string;
   name: string;
