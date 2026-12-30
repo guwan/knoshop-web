@@ -69,7 +69,8 @@ const actionLabels: Record<ComponentAction, string> = {
   'remove-version': '移除版本',
   'enable-site': '启用站点',
   'disable-site': '停用站点',
-  'delete-site': '删除站点'
+  'delete-site': '删除站点',
+  'import-site': '导入站点'
 };
 
 const categoryTitles: Record<ComponentCategory, string> = {

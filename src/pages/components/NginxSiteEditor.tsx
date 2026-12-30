@@ -27,10 +27,14 @@ interface NginxSiteEditorProps {
   currentText?: string;
   preview?: string;
   busy?: boolean;
+  /** 服务器上扫描到的全部站点文件（含 knoshop 托管与外部配置） */
+  discovered?: NginxSite[];
   onSave: (config: ComponentConfigV2) => Promise<void>;
   onRender: (config: ComponentConfigV2) => Promise<void>;
   onConfigure: (config: ComponentConfigV2) => Promise<void>;
   onSiteAction: (action: SiteAction, site: string) => void;
+  /** 导入外部站点文件，返回解析出的可编辑站点；null 表示失败 */
+  onImport?: (file: string) => Promise<NginxSite | null>;
 }
 
 function parseHeaders(text: string): Record<string, string> {
@@ -56,18 +60,24 @@ export function NginxSiteEditor({
   currentText,
   preview,
   busy,
+  discovered,
   onSave,
   onRender,
   onConfigure,
-  onSiteAction
+  onSiteAction,
+  onImport
 }: NginxSiteEditorProps) {
   const [workerProcesses, setWorkerProcesses] = useState('auto');
   const [sites, setSites] = useState<NginxSite[]>([]);
+  const [importSources, setImportSources] = useState<string[]>([]);
+  const [importingFile, setImportingFile] = useState('');
 
   useEffect(() => {
     setWorkerProcesses(typeof config?.workerProcesses === 'string' ? config.workerProcesses : 'auto');
     const loaded = Array.isArray(config?.sites) ? (config?.sites as NginxSite[]) : [];
     setSites(loaded.map((site) => ({ ...site, listen: site.listen ?? [80] })));
+    const imports = Array.isArray(config?.importSources) ? (config?.importSources as string[]) : [];
+    setImportSources(imports);
   }, [config]);
 
   const buildConfig = (): ComponentConfigV2 => ({
@@ -77,8 +87,27 @@ export function NginxSiteEditor({
       ...site,
       listen: (site.listen ?? []).filter((port) => port > 0),
       upstreams: (site.upstreams ?? []).map((upstream) => upstream.trim()).filter(Boolean)
-    }))
+    })),
+    importSources: Array.from(new Set(importSources))
   });
+
+  const importSite = async (file: string, configPath?: string) => {
+    if (!onImport) return;
+    setImportingFile(file);
+    try {
+      const imported = await onImport(file);
+      if (imported) {
+        setSites((previous) => [...previous, { ...imported, listen: imported.listen ?? [80] }]);
+        setImportSources((previous) =>
+          previous.includes(configPath ?? imported.importSource ?? file)
+            ? previous
+            : [...previous, configPath ?? imported.importSource ?? file]
+        );
+      }
+    } finally {
+      setImportingFile('');
+    }
+  };
 
   const updateSite = (index: number, patch: Partial<NginxSite>) => {
     setSites((previous) =>
@@ -172,6 +201,91 @@ export function NginxSiteEditor({
           }
         ]}
       />
+
+      {discovered && discovered.length > 0 ? (
+        <>
+          <Divider plain style={{ margin: '8px 0 4px' }}>
+            服务器上发现的站点配置（读取自 nginx 配置目录，可导入接管）
+          </Divider>
+          <Table<NginxSite>
+            rowKey={(entry) => entry.configPath || entry.file || entry.name}
+            size="small"
+            pagination={false}
+            dataSource={discovered}
+            columns={[
+              {
+                title: '文件',
+                dataIndex: 'file',
+                key: 'file',
+                render: (_: unknown, entry) => entry.file || entry.name
+              },
+              { title: '域名', dataIndex: 'domain', key: 'domain' },
+              {
+                title: '端口',
+                key: 'listen',
+                width: 110,
+                render: (_: unknown, entry) => (entry.listen ?? []).join(',') || '—'
+              },
+              {
+                title: '类型',
+                key: 'mode',
+                width: 90,
+                render: (_: unknown, entry) =>
+                  entry.mode === 'proxy' ? '反向代理' : '静态站点'
+              },
+              {
+                title: '来源',
+                key: 'origin',
+                width: 110,
+                render: (_: unknown, entry) =>
+                  entry.origin === 'external' ? (
+                    <Tag color="orange">外部配置</Tag>
+                  ) : (
+                    <Tag color="geekblue">knoshop 托管</Tag>
+                  )
+              },
+              {
+                title: '状态',
+                key: 'denabled',
+                width: 80,
+                render: (_: unknown, entry) => (
+                  <Tag color={entry.enabled === false ? 'default' : 'success'}>
+                    {entry.enabled === false ? '未启用' : '启用'}
+                  </Tag>
+                )
+              },
+              {
+                title: '操作',
+                key: 'dactions',
+                width: 150,
+                render: (_: unknown, entry) => {
+                  const takenOver =
+                    importSources.includes(entry.configPath ?? '') ||
+                    sites.some(
+                      (site) =>
+                        site.importSource === entry.configPath ||
+                        (entry.origin === 'managed' && site.name === entry.name)
+                    );
+                  if (takenOver) {
+                    return <Tag color="success">已纳入配置</Tag>;
+                  }
+                  return (
+                    <Button
+                      type="link"
+                      size="small"
+                      loading={importingFile === (entry.file ?? '')}
+                      disabled={!entry.file || !onImport}
+                      onClick={() => importSite(entry.file ?? '', entry.configPath)}
+                    >
+                      导入
+                    </Button>
+                  );
+                }
+              }
+            ]}
+          />
+        </>
+      ) : null}
 
       {sites.length > 0 ? (
         <Tabs
@@ -349,7 +463,9 @@ export function NginxSiteEditor({
           }))}
         />
       ) : (
-        <Typography.Text type="secondary">暂无站点，点击「新增站点」开始配置。</Typography.Text>
+        <Typography.Text type="secondary">
+          暂无托管站点。可点击「新增站点」，或从下方「服务器上发现的站点配置」导入现有配置。
+        </Typography.Text>
       )}
 
       <Space wrap>

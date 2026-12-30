@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { App, Button, Drawer, Input, Space, Tag, Typography } from 'antd';
-import { DownloadOutlined, SearchOutlined } from '@ant-design/icons';
+import { CopyOutlined, DownloadOutlined, SearchOutlined } from '@ant-design/icons';
 import type { JobInfo, LogEvent } from '../types';
 import { api, streamJobLogs } from '../services/api';
 
@@ -48,6 +48,18 @@ export function JobLogDrawer({
     link.click();
     URL.revokeObjectURL(url);
     message.success('日志已导出');
+  };
+
+  // 复制当前显示（受搜索过滤影响）的纯日志文本到剪贴板，便于粘贴到工单/聊天。
+  const copyLog = async () => {
+    if (visible.length === 0) return;
+    const text = visible.map((line) => line.line).join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      message.success(`已复制 ${visible.length} 行日志`);
+    } catch {
+      message.error('复制失败（浏览器剪贴板不可用）');
+    }
   };
 
   useEffect(() => {
@@ -98,6 +110,9 @@ export function JobLogDrawer({
       onClose={onClose}
       extra={
         <Space size={4}>
+          <Button icon={<CopyOutlined />} disabled={visible.length === 0} onClick={copyLog}>
+            复制
+          </Button>
           <Button icon={<DownloadOutlined />} disabled={lines.length === 0} onClick={exportLog}>
             导出
           </Button>

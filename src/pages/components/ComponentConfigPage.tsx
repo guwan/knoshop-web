@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { App, Button, Descriptions, Space, Spin, Tag, Typography } from 'antd';
 import { ArrowLeftOutlined, ReloadOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
-import type { ComponentConfigV2, ComponentConfigView, JobInfo, ManagedComponent, SslCertInfo } from '../../types';
+import type { ComponentConfigV2, ComponentConfigView, JobInfo, ManagedComponent, NginxSite, SslCertInfo } from '../../types';
 import { api, currentServerId } from '../../services/api';
 import { AppError } from '../../components/AppError';
 import { JobLogDrawer } from '../../components/JobLogDrawer';
@@ -160,6 +160,17 @@ export function ComponentConfigPage() {
       });
   };
 
+  const importNginxSite = async (file: string): Promise<NginxSite | null> => {
+    const job = await api.componentAction('nginx', { action: 'import-site', params: { file } }, serverId);
+    trackJob(job);
+    await waitForJob(job.id);
+    const finished = await api.job(job.id);
+    const sites = (finished.result?.sites ?? []) as NginxSite[];
+    const site = sites[0] ?? null;
+    if (site) message.success(`已解析站点 ${site.name}，保存配置并应用后接管原文件`);
+    return site;
+  };
+
   const buildGenericConfig = (): ComponentConfigV2 | undefined => {
     if (!genericView) return undefined;
     return { ...genericDraft, schemaVersion: genericView.schema.schemaVersion };
@@ -271,10 +282,12 @@ export function ComponentConfigPage() {
               currentText={component.state?.configText}
               preview={nginxPreview}
               busy={nginxBusy}
+              discovered={component.state?.sites}
               onSave={saveNginx}
               onRender={renderNginx}
               onConfigure={configureNginx}
               onSiteAction={runNginxSiteAction}
+              onImport={importNginxSite}
             />
           ) : genericView && genericView.schema.fields.length > 0 ? (
             <GenericConfigEditor

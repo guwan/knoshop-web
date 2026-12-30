@@ -490,7 +490,8 @@ export type ComponentAction =
   | 'remove-version'
   | 'enable-site'
   | 'disable-site'
-  | 'delete-site';
+  | 'delete-site'
+  | 'import-site';
 
 export interface ConfigOption {
   value: string;
@@ -560,6 +561,17 @@ export interface NginxSite {
   headers?: Record<string, string>;
   extra?: string;
   enabled?: boolean;
+  /** 站点来源：managed=knoshop 托管文件，external=手工/其它工具写入的配置 */
+  origin?: 'managed' | 'external';
+  /** 扫描到的文件名（basename），导入动作的入参 */
+  file?: string;
+  /** 扫描到的绝对路径（state.sites 用） */
+  configPath?: string;
+  /** 是否可被导入接管（托管文件为 false） */
+  importable?: boolean;
+  ssl?: boolean;
+  /** 从该外部文件导入而来；应用配置时会被接管（备份并移除） */
+  importSource?: string;
 }
 
 export type ComponentConfigV2 = Record<string, unknown> & { schemaVersion: number };
