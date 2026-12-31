@@ -32,7 +32,7 @@ const menuItems = [
     name: '运维中心',
     icon: <ClusterOutlined />,
     routes: [
-      { path: '/components/runtime', name: '运行时组件' },
+      { path: '/components/runtime', name: '软件组件' },
       { path: '/components/service', name: '系统服务' },
       { path: '/components/shell', name: 'Shell 配置' },
       { path: '/servers', name: '服务器管理' },

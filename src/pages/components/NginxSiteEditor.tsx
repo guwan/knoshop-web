@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
+  App,
   Button,
   Divider,
   Input,
+  Modal,
   Popconfirm,
   Select,
   Space,
@@ -14,10 +16,12 @@ import {
 } from 'antd';
 import type {
   ComponentConfigV2,
+  NginxLocation,
   NginxSite,
   SslCertInfo
 } from '../../types';
 import { lineDiff } from './lineDiff';
+import { parseServerSnippet } from './nginxParse';
 
 type SiteAction = 'enable-site' | 'disable-site' | 'delete-site';
 
@@ -71,6 +75,26 @@ export function NginxSiteEditor({
   const [sites, setSites] = useState<NginxSite[]>([]);
   const [importSources, setImportSources] = useState<string[]>([]);
   const [importingFile, setImportingFile] = useState('');
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasteText, setPasteText] = useState('');
+  const { message } = App.useApp();
+
+  const applyPaste = () => {
+    const parsed = parseServerSnippet(pasteText);
+    if (!parsed) {
+      message.error('未识别到 server 块，请粘贴包含 server { ... } 的 nginx 配置片段');
+      return;
+    }
+    setSites((previous) => {
+      const name = previous.some((site) => site.name === parsed.name)
+        ? `${parsed.name}${previous.length + 1}`
+        : parsed.name;
+      return [...previous, { ...parsed, name, listen: parsed.listen ?? [80] }];
+    });
+    setPasteOpen(false);
+    setPasteText('');
+    message.success(`已解析站点 ${parsed.name}，可在下方标签页继续编辑后应用`);
+  };
 
   useEffect(() => {
     setWorkerProcesses(typeof config?.workerProcesses === 'string' ? config.workerProcesses : 'auto');
@@ -115,6 +139,45 @@ export function NginxSiteEditor({
     );
   };
 
+  const updateLocation = (siteIndex: number, locIndex: number, patch: Partial<NginxLocation>) => {
+    setSites((previous) =>
+      previous.map((site, current) => {
+        if (current !== siteIndex) return site;
+        const locations = (site.locations ?? []).map((loc, li) =>
+          li === locIndex ? { ...loc, ...patch } : loc
+        );
+        return { ...site, locations };
+      })
+    );
+  };
+
+  const addLocation = (siteIndex: number) => {
+    setSites((previous) =>
+      previous.map((site, current) => {
+        if (current !== siteIndex) return site;
+        return {
+          ...site,
+          locations: [
+            ...(site.locations ?? []),
+            { path: '/api', type: 'proxy', proxyPass: 'http://127.0.0.1:8080' }
+          ]
+        };
+      })
+    );
+  };
+
+  const removeLocation = (siteIndex: number, locIndex: number) => {
+    setSites((previous) =>
+      previous.map((site, current) => {
+        if (current !== siteIndex) return site;
+        return { ...site, locations: (site.locations ?? []).filter((_, li) => li !== locIndex) };
+      })
+    );
+  };
+
+  const modeLabel = (mode?: string) =>
+    mode === 'proxy' ? '反向代理' : mode === 'mixed' ? '静态 + 代理' : '静态站点';
+
   const addSite = () => {
     setSites((previous) => [
       ...previous,
@@ -147,8 +210,32 @@ export function NginxSiteEditor({
           onChange={(event) => setWorkerProcesses(event.target.value)}
           placeholder="auto 或数字"
         />
+        <Button size="small" onClick={() => setPasteOpen(true)}>粘贴 server 解析</Button>
         <Button size="small" onClick={addSite}>+ 新增站点</Button>
       </Space>
+
+      <Modal
+        title="粘贴 nginx server 配置反向解析"
+        open={pasteOpen}
+        width={680}
+        okText="解析并加入"
+        cancelText="取消"
+        onOk={applyPaste}
+        onCancel={() => setPasteOpen(false)}
+      >
+        <Space orientation="vertical" size={8} style={{ width: '100%' }}>
+          <Typography.Text type="secondary">
+            粘贴一段 server 块配置（可直接从现有项目复制），自动解析出站点、路由与代理规则。
+            解析结果仅为草稿，可在下方继续编辑，应用配置后由 knoshop 接管。
+          </Typography.Text>
+          <Input.TextArea
+            rows={14}
+            value={pasteText}
+            onChange={(event) => setPasteText(event.target.value)}
+            placeholder={'server {\n    listen 8010;\n    root /app/demo;\n    location / {\n        try_files $uri $uri/index.html /index.html;\n    }\n    location /api {\n        proxy_pass http://127.0.0.1:8080;\n    }\n}'}
+          />
+        </Space>
+      </Modal>
 
       <Table<NginxSite>
         rowKey={(site, index) => site.name || `site-${index}`}
@@ -229,9 +316,8 @@ export function NginxSiteEditor({
               {
                 title: '类型',
                 key: 'mode',
-                width: 90,
-                render: (_: unknown, entry) =>
-                  entry.mode === 'proxy' ? '反向代理' : '静态站点'
+                width: 110,
+                render: (_: unknown, entry) => modeLabel(entry.mode)
               },
               {
                 title: '来源',
@@ -340,10 +426,23 @@ export function NginxSiteEditor({
                             size="small"
                             style={{ width: 160 }}
                             value={site.mode}
-                            onChange={(value) => updateSite(index, { mode: value })}
+                            onChange={(value) => {
+                              const patch: Partial<NginxSite> = { mode: value };
+                              if (
+                                value === 'mixed' &&
+                                (site.locations ?? []).length === 0
+                              ) {
+                                patch.locations = [
+                                  { path: '/', type: 'static', tryFiles: '$uri $uri/index.html /index.html' },
+                                  { path: '/api', type: 'proxy', proxyPass: 'http://127.0.0.1:8080' }
+                                ];
+                              }
+                              updateSite(index, patch);
+                            }}
                             options={[
                               { value: 'static', label: '静态站点' },
-                              { value: 'proxy', label: '反向代理' }
+                              { value: 'proxy', label: '反向代理' },
+                              { value: 'mixed', label: '静态 + 代理混合' }
                             ]}
                           />
                         </Space>
@@ -384,6 +483,114 @@ export function NginxSiteEditor({
                             }
                           />
                         </Space>
+                      </Space>
+                    )
+                  },
+                  {
+                    key: 'locations',
+                    label: '路由',
+                    children: (
+                      <Space orientation="vertical" size={8} style={{ width: '100%' }}>
+                        <Typography.Text type="secondary">
+                          同一 server 内混合部署：静态前台 + /api 等后端代理。典型用法：location / 为静态
+                          try_files，location /api 代理到后端服务。
+                        </Typography.Text>
+                        {(site.locations ?? []).map((loc, locIndex) => (
+                          <div
+                            key={locIndex}
+                            style={{ border: '1px solid #f0f0f0', borderRadius: 6, padding: 8 }}
+                          >
+                            <Space wrap size={4} style={{ marginBottom: 4 }}>
+                              <Input
+                                size="small"
+                                style={{ width: 160 }}
+                                value={loc.path}
+                                onChange={(event) =>
+                                  updateLocation(index, locIndex, { path: event.target.value })
+                                }
+                                placeholder="路径，如 /api"
+                              />
+                              <Select
+                                size="small"
+                                style={{ width: 110 }}
+                                value={loc.type}
+                                onChange={(value) =>
+                                  updateLocation(index, locIndex, {
+                                    type: value,
+                                    ...(value === 'proxy' ? { proxyPass: loc.proxyPass ?? 'http://127.0.0.1:8080' } : {})
+                                  })
+                                }
+                                options={[
+                                  { value: 'proxy', label: '反向代理' },
+                                  { value: 'static', label: '静态资源' }
+                                ]}
+                              />
+                              {loc.type === 'proxy' ? (
+                                <Input
+                                  size="small"
+                                  style={{ width: 260 }}
+                                  value={loc.proxyPass ?? ''}
+                                  onChange={(event) =>
+                                    updateLocation(index, locIndex, { proxyPass: event.target.value })
+                                  }
+                                  placeholder="http://127.0.0.1:8080，可带后缀路径"
+                                />
+                              ) : (
+                                <>
+                                  <Input
+                                    size="small"
+                                    style={{ width: 200 }}
+                                    value={loc.root ?? ''}
+                                    onChange={(event) =>
+                                      updateLocation(index, locIndex, { root: event.target.value })
+                                    }
+                                    placeholder="资源目录 root"
+                                  />
+                                  <Input
+                                    size="small"
+                                    style={{ width: 200 }}
+                                    value={loc.tryFiles ?? ''}
+                                    onChange={(event) =>
+                                      updateLocation(index, locIndex, { tryFiles: event.target.value })
+                                    }
+                                    placeholder="try_files，如 $uri $uri/ /index.html"
+                                  />
+                                </>
+                              )}
+                              <Popconfirm
+                                title={`删除路由 ${loc.path}？`}
+                                onConfirm={() => removeLocation(index, locIndex)}
+                              >
+                                <Button type="link" size="small" danger>删除</Button>
+                              </Popconfirm>
+                            </Space>
+                            {loc.type === 'static' ? (
+                              <Space wrap size={4}>
+                                <Input
+                                  size="small"
+                                  style={{ width: 160 }}
+                                  value={loc.index ?? ''}
+                                  onChange={(event) =>
+                                    updateLocation(index, locIndex, { index: event.target.value })
+                                  }
+                                  placeholder="首页 index"
+                                />
+                                <Input
+                                  size="small"
+                                  style={{ width: 160 }}
+                                  value={loc.alias ?? ''}
+                                  onChange={(event) =>
+                                    updateLocation(index, locIndex, { alias: event.target.value })
+                                  }
+                                  placeholder="别名目录 alias（可选）"
+                                />
+                              </Space>
+                            ) : null}
+                          </div>
+                        ))}
+                        <div>
+                          <Button size="small" onClick={() => addLocation(index)}>+ 新增路由</Button>
+                        </div>
                       </Space>
                     )
                   },

@@ -547,14 +547,29 @@ export interface ComponentActionRequest {
   params?: Record<string, string>;
 }
 
+/** server 内的路由规则：静态资源或反向代理（前台 + /api 混合部署） */
+export interface NginxLocation {
+  path: string;
+  type: 'static' | 'proxy';
+  proxyPass?: string;
+  root?: string;
+  alias?: string;
+  index?: string;
+  tryFiles?: string;
+  headers?: Record<string, string>;
+  extra?: string;
+}
+
 export interface NginxSite {
   name: string;
   domain: string;
   listen?: number[];
-  mode: 'static' | 'proxy';
+  mode: 'static' | 'proxy' | 'mixed';
   root?: string;
   index?: string;
   upstreams?: string[];
+  /** server 内 location 路由规则（混合部署时使用） */
+  locations?: NginxLocation[];
   clientMaxBodySize?: string;
   sslCertId?: string;
   sslOnly?: boolean;

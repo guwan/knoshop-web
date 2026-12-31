@@ -74,13 +74,13 @@ const actionLabels: Record<ComponentAction, string> = {
 };
 
 const categoryTitles: Record<ComponentCategory, string> = {
-  runtime: '运行时组件',
+  runtime: '软件组件',
   service: '系统服务',
   shell: 'Shell 配置'
 };
 
 const categorySubtitles: Record<ComponentCategory, string> = {
-  runtime: '安装、切换与多版本管理（node/jdk/python/git 等）',
+  runtime: '安装、版本切换与参数配置（node/jdk/nginx/redis 等运行时与中间件）',
   service: '启停、端口放行、IP 封禁与参数调整（nginx/ufw/fail2ban/journald 等）',
   shell: '作业解释器选择（按服务器保存）'
 };
