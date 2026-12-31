@@ -31,6 +31,10 @@ export function ComponentConfigPage() {
   const [genericBusy, setGenericBusy] = useState(false);
   const [historyKey, setHistoryKey] = useState(0);
   const [jobId, setJobId] = useState<string>();
+  const jobIdRef = useRef<string>(undefined);
+  jobIdRef.current = jobId;
+  const probingRef = useRef(false);
+  const lastProbedJobRef = useRef('');
   const [jobOpen, setJobOpen] = useState(false);
   const [versions, setVersions] = useState<string[]>([]);
   const [source, setSource] = useState<'catalog' | 'builtin'>();
@@ -106,11 +110,38 @@ export function ComponentConfigPage() {
     }
   }, [key, loadNginxConfig, loadGenericConfig]);
 
+  // 保存/应用配置后静默探测一次，让「服务器上发现的站点配置」始终与磁盘一致。
+  // 仅下发探测作业并等待完成，不弹作业抽屉；探测作业自身不再触发二次探测。
+  const autoProbeNginx = useCallback(async () => {
+    if (probingRef.current) return;
+    probingRef.current = true;
+    try {
+      const job = await api.componentAction('nginx', { action: 'probe' }, serverId);
+      await waitForJob(job.id);
+      load();
+    } catch {
+      // 自动探测失败不阻断当前配置编辑
+    } finally {
+      probingRef.current = false;
+    }
+  }, [serverId, load]);
+
   const refreshAfterJob = () => {
     load();
     setHistoryKey((current) => current + 1);
     if (key === 'nginx') loadNginxConfig();
     else loadGenericConfig();
+    const currentJobId = jobIdRef.current;
+    if (key === 'nginx' && currentJobId && lastProbedJobRef.current !== currentJobId) {
+      api.job(currentJobId)
+        .then((job) => {
+          if (job.status === 'succeeded' && job.params?.action !== 'probe') {
+            lastProbedJobRef.current = currentJobId;
+            autoProbeNginx();
+          }
+        })
+        .catch(() => {});
+    }
   };
 
   const trackJob = (job: JobInfo) => {
@@ -136,6 +167,7 @@ export function ComponentConfigPage() {
       await api.saveComponentConfigV2('nginx', config, serverId);
       setNginxConfig(config);
       message.success('nginx 配置已保存');
+      await autoProbeNginx();
       load();
     } catch (caught) {
       message.error(caught instanceof Error ? caught.message : String(caught));
