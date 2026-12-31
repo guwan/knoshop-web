@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { App, Alert, Button, Collapse, Drawer, Empty, Form, Input, InputNumber, Modal, Popconfirm, Progress, Select, Space, Switch, Table, Tag, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
 import { CloudUploadOutlined, CopyOutlined, FileTextOutlined, LoadingOutlined, ReloadOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
-import type { CreateDeployAppRequest, DeployAppInfo, DeployMirrorChoice, DeployProjectType, RepoProbeProgress, RepoProbeResult, ServerInfo } from '../../types';
+import type { CreateDeployAppRequest, DeployAppInfo, DeployMirrorChoice, DeployProjectType, NginxSite, RepoProbeProgress, RepoProbeResult, ServerInfo } from '../../types';
 import { api } from '../../services/api';
 import { AppError } from '../../components/AppError';
 import { ErrorDetailAlert } from '../../components/ErrorDetailAlert';
 import { JobLogDrawer } from '../../components/JobLogDrawer';
+import { waitForJob } from '../components/jobUtils';
 
 const typeLabel: Record<DeployProjectType, string> = { backend: 'Java 后端', kotlin: 'Kotlin 后端', go: 'Go 服务', python: 'Python 服务', 'node-service': 'Node 服务', frontend: 'Node 前端' };
 const isServerSide = (type: DeployProjectType) => type !== 'frontend';
@@ -48,6 +49,8 @@ export function DeployPage() {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [autoPath, setAutoPath] = useState(true);
   const [probing, setProbing] = useState(false);
+  const [nginxSites, setNginxSites] = useState<Record<string, NginxSite[]>>({});
+  const probedServersRef = useRef<Record<string, boolean>>({});
   const [probeProgress, setProbeProgress] = useState<RepoProbeProgress>();
   const [probeElapsed, setProbeElapsed] = useState(0);
   const [probeResult, setProbeResult] = useState<RepoProbeResult>();
@@ -245,6 +248,58 @@ export function DeployPage() {
 
   const serverName = (serverId: string) => servers.find((server) => server.id === serverId)?.name ?? serverId;
 
+  // 读取各目标机 nginx 组件探测到的站点，用于生成应用访问 URL（含自定义监听端口）
+  useEffect(() => {
+    const serverIds = Array.from(new Set(apps.map((app) => app.serverId || 'local')));
+    if (serverIds.length === 0) return;
+    let cancelled = false;
+    Promise.all(
+      serverIds.map((serverId) =>
+        api.components(serverId).then((components) => ({
+          serverId,
+          probed: Boolean(components.find((item) => item.key === 'nginx')?.state),
+          sites: (components.find((item) => item.key === 'nginx')?.state?.sites ?? []) as NginxSite[]
+        })).catch(() => ({ serverId, probed: true, sites: [] as NginxSite[] }))
+      )
+    ).then((entries) => {
+      if (cancelled) return;
+      setNginxSites(Object.fromEntries(entries.map(({ serverId, sites }) => [serverId, sites])));
+      // 目标机 nginx 尚未探测时静默补一次，确保访问地址能取到自定义监听端口
+      for (const entry of entries) {
+        if (entry.probed || probedServersRef.current[entry.serverId]) continue;
+        probedServersRef.current[entry.serverId] = true;
+        api.componentAction('nginx', { action: 'probe' }, entry.serverId)
+          .then((job) => waitForJob(job.id))
+          .then(() => api.components(entry.serverId))
+          .then((components) => {
+            if (!cancelled) {
+              setNginxSites((previous) => ({
+                ...previous,
+                [entry.serverId]: (components.find((item) => item.key === 'nginx')?.state?.sites ?? []) as NginxSite[]
+              }));
+            }
+          })
+          .catch(() => {});
+      }
+    });
+    return () => { cancelled = true; };
+  }, [apps]);
+
+  const appHttpUrl = (app: DeployAppInfo): string => {
+    const host = servers.find((server) => server.id === app.serverId)?.host || window.location.hostname;
+    const sites = nginxSites[app.serverId || 'local'] ?? [];
+    const matched = sites.find((site) =>
+      (app.appHome && site.root === app.appHome) ||
+      site.name === app.name ||
+      site.name === `app-${app.name}` ||
+      site.file === `knoshop-app-${app.name}`
+    );
+    const port = matched?.listen?.find((p) => p === 80 || p === 443) ?? matched?.listen?.[0] ?? 80;
+    const scheme = port === 443 || matched?.ssl ? 'https' : 'http';
+    const suffix = port === 80 || port === 443 ? '' : `:${port}`;
+    return `${scheme}://${host}${suffix}/`;
+  };
+
   const columns: ColumnsType<DeployAppInfo> = [
     {
       title: '应用', dataIndex: 'name',
@@ -273,6 +328,13 @@ export function DeployPage() {
         return status.running
           ? <Tag color="success" title={status.pid ? `PID ${status.pid}` : undefined}>运行中</Tag>
           : <Tag color="warning">未运行</Tag>;
+      }
+    },
+    {
+      title: '访问地址', key: 'url', width: 190,
+      render: (_: unknown, row) => {
+        const url = appHttpUrl(row);
+        return <a href={url} target="_blank" rel="noreferrer">{url}</a>;
       }
     },
     {
