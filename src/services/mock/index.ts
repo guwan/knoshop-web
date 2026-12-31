@@ -30,6 +30,7 @@ import type {
   ProxyStatus,
   ProxyToggleRequest,
   RepoProbeProgress,
+  ExistingDeploymentProbe,
   RepoProbeRequest,
   RepoProbeResult,
   SaveComponentConfigRequest,
@@ -767,6 +768,7 @@ export function createMockApi() {
     }),
 
     probeRepo: async (data: RepoProbeRequest): Promise<RepoProbeResult> => probeRepoOnce(data),
+    probeExistingDeployment: async (): Promise<ExistingDeploymentProbe> => ({ listen: [] }),
 
     probeRepoStream: async (
       data: RepoProbeRequest,

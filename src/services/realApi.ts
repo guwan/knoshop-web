@@ -24,11 +24,13 @@ import type {
   ManagedComponent,
   MonitorRules,
   MonitorSummary,
+  ExistingDeploymentProbe,
   PackDetail,
   PackSummary,
   ProxyCheckResult,
   ProxyStatus,
   ProxyToggleRequest,
+  ProbeExistingRequest,
   RepoProbeProgress,
   RepoProbeRequest,
   RepoProbeResult,
@@ -189,6 +191,8 @@ export const realApi = {
     request<{ logFile: string; content: string }>(`/deploy/apps/${id}/logs?lines=${lines}`),
   probeRepo: (data: RepoProbeRequest) =>
     request<RepoProbeResult>('/repo/probe', { method: 'POST', ...body(data) }),
+  probeExistingDeployment: (data: ProbeExistingRequest) =>
+    request<ExistingDeploymentProbe>('/deploy/probe-existing', { method: 'POST', ...body(data) }),
   probeRepoStream: streamRepoProbe,
   gitCredentials: () => request<GitCredentialView[]>('/git/credentials'),
   saveGitCredential: (data: SaveGitCredentialRequest) =>

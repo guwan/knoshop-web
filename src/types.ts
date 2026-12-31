@@ -457,6 +457,23 @@ export interface RepoProbeResult {
   credentialRequired: boolean;
 }
 
+export interface ProbeExistingRequest {
+  gitRepo: string;
+  serverId: string;
+}
+
+/** 目标机上已存在的手工部署（git 目录 + nginx 站点）探测结果 */
+export interface ExistingDeploymentProbe {
+  codePath?: string;
+  appHome?: string;
+  nginxSite?: string;
+  nginxConfigPath?: string;
+  domain?: string;
+  listen: number[];
+  appPort?: number;
+  root?: string;
+}
+
 export interface DeployAppStatus {
   running: boolean;
   pid?: number;

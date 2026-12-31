@@ -162,7 +162,33 @@ export function DeployPage() {
       form.setFieldsValue(patch as Partial<CreateDeployAppRequest>);
       setProjectType(type);
       setAutoPath(true);
-      message.success(`已识别为${typeLabel[type]}，请核对回填信息`);
+      // 探测目标机上是否已手工部署过该仓库与 nginx 站点，命中则回填已有路径/端口，
+      // 避免覆盖用户既有的代码目录与自定义 nginx 配置。
+      let adopted = '';
+      try {
+        const existing = await api.probeExistingDeployment({
+          gitRepo,
+          serverId: String(form.getFieldValue('serverId') || 'local')
+        });
+        const adoptPatch: Record<string, unknown> = {};
+        if (existing.codePath) adoptPatch.codePath = existing.codePath;
+        if (existing.appHome) adoptPatch.appHome = existing.appHome;
+        if (existing.appPort && existing.appPort > 0) adoptPatch.appPort = existing.appPort;
+        if (existing.domain && existing.domain !== '_') adoptPatch.domain = existing.domain;
+        if (Object.keys(adoptPatch).length > 0) {
+          form.setFieldsValue(adoptPatch as Partial<CreateDeployAppRequest>);
+          if (existing.codePath) setAutoPath(false);
+          adopted = [existing.codePath ? `代码 ${existing.codePath}` : '',
+            existing.nginxSite ? `nginx ${existing.nginxSite}` : '',
+            existing.appPort ? `后端端口 ${existing.appPort}` : '']
+            .filter(Boolean).join('，');
+        }
+      } catch {
+        // 已有部署探测失败不影响仓库识别结果
+      }
+      message.success(adopted
+        ? `已识别为${typeLabel[type]}，并发现已有部署：${adopted}，已回填`
+        : `已识别为${typeLabel[type]}，请核对回填信息`);
     } catch (caught) {
       // 长诊断文本走结构化 Alert（多行 + 可复制），不用单行 toast
       setProbeError(caught);
