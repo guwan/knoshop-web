@@ -144,7 +144,6 @@ export function parseServerSnippet(text: string): NginxSite | null {
     clientMaxBodySize: bodySize || '10m',
     headers: Object.keys(headers).length > 0 ? headers : undefined,
     extra: extraLines.length > 0 ? extraLines.join('\n') : undefined,
-    ssl: /ssl_certificate\b/.test(serverLevel),
     enabled: true
   };
 }
