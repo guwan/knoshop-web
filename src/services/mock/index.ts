@@ -2,6 +2,7 @@
 import type {
   AlertEvent,
   AlertHistory,
+  AgentStatusInfo,
   AppSettings,
   ComponentActionRequest,
   ComponentConfigV2,
@@ -616,6 +617,35 @@ export function createMockApi() {
         sudoAvailable: true
       };
     },
+
+    agentStatus: async (id: string): Promise<AgentStatusInfo> => ({
+      serverId: id,
+      expectedVersion: '0.2.4',
+      expectedProtocol: 2,
+      status: 'healthy',
+      version: '0.2.4',
+      protocol: 2,
+      arch: 'x86_64',
+      path: '/usr/local/bin/knoshop-agent',
+      nginxVersion: 'nginx/1.24.0',
+      nginxAvailableDir: '/etc/nginx',
+      detail: 'agent 版本与协议一致，doctor 通过'
+    }),
+
+    repairAgent: async (id: string): Promise<JobInfo> => newJob(
+      id,
+      '__agent_repair',
+      [{ key: 'agent-repair', label: '探测并修复 Agent', logs: [
+        ['校验 Agent 版本', 'info'],
+        ['执行 Agent doctor 自检', 'info'],
+        ['Agent 就绪', 'info']
+      ] }],
+      true,
+      undefined,
+      undefined,
+      undefined,
+      { version: '0.2.4', protocol: 2 }
+    ),
 
     packs: async (serverId = currentServerId()): Promise<PackSummary[]> => {
       void serverId;

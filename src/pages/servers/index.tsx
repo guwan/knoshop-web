@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Alert, App, Button, Col, Empty, Form, Input, InputNumber, Modal, Row, Select, Space, Table, Tag, Typography } from 'antd';
+import { Alert, App, Button, Col, Empty, Form, Input, InputNumber, Modal, Row, Select, Space, Table, Tag, Tooltip, Typography } from 'antd';
 import { PageContainer } from '@ant-design/pro-components';
-import { SearchOutlined, CopyOutlined, CodeOutlined } from '@ant-design/icons';
+import { SearchOutlined, CopyOutlined, CodeOutlined, CheckCircleOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
-import type { CreateServerRequest, ServerInfo, TestServerResult } from '../../types';
+import type { AgentStatusInfo, CreateServerRequest, ServerInfo, TestServerResult } from '../../types';
 import { api } from '../../services/api';
 import { AppError } from '../../components/AppError';
+import { JobLogDrawer } from '../../components/JobLogDrawer';
 import { TerminalDrawer } from '../../components/TerminalDrawer';
 
 export function ServersPage() {
@@ -20,6 +21,10 @@ export function ServersPage() {
   const [submitting, setSubmitting] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<TestServerResult>();
+  const [agentStatuses, setAgentStatuses] = useState<Record<string, AgentStatusInfo>>({});
+  const [agentModal, setAgentModal] = useState<AgentStatusInfo>();
+  const [agentChecking, setAgentChecking] = useState(false);
+  const [repair, setRepair] = useState<{ jobId: string; serverId: string }>();
   const [form] = Form.useForm<CreateServerRequest>();
   const authType = Form.useWatch('authType', form);
 
@@ -28,6 +33,40 @@ export function ServersPage() {
     api.servers().then(setServers).catch(setError);
   };
   useEffect(load, []);
+
+  const checkAgent = async (server: ServerInfo, showModal = false) => {
+    setAgentChecking(true);
+    try {
+      const status = await api.agentStatus(server.id);
+      setAgentStatuses((prev) => ({ ...prev, [server.id]: status }));
+      if (showModal) setAgentModal(status);
+    } catch (caught) {
+      if (showModal) message.error(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setAgentChecking(false);
+    }
+  };
+
+  /** 仅自动检查在线目标机，避免离线服务器拖慢页面加载。 */
+  useEffect(() => {
+    const online = servers.filter((server) => server.status === 'online');
+    if (online.length === 0) return;
+    void Promise.allSettled(online.map((server) =>
+      api.agentStatus(server.id).then((status) =>
+        setAgentStatuses((prev) => ({ ...prev, [server.id]: status }))
+      )
+    ));
+  }, [servers]);
+
+  const repairAgent = async (serverId: string, force: boolean) => {
+    try {
+      const job = await api.repairAgent(serverId, force);
+      setAgentModal(undefined);
+      setRepair({ jobId: job.id, serverId });
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : String(caught));
+    }
+  };
 
   const edit = (server?: ServerInfo) => {
     setEditing(server);
@@ -96,6 +135,16 @@ export function ServersPage() {
     { title: '类型', dataIndex: 'kind', render: (value: string) => <Tag color={value === 'local' ? 'blue' : 'default'}>{value === 'local' ? '本机' : 'SSH'}</Tag> },
     { title: '地址', render: (_: unknown, row) => row.kind === 'local' ? '本机' : `${row.username}@${row.host}:${row.port}` },
     { title: '状态', dataIndex: 'status', render: (value: string) => <Tag color={value === 'online' ? 'success' : 'default'}>{value === 'online' ? '在线' : '未检测'}</Tag> },
+    {
+      title: 'Agent', key: 'agent',
+      render: (_: unknown, row) => {
+        const info = agentStatuses[row.id];
+        if (!info) return <Typography.Text type="secondary">未检查</Typography.Text>;
+        const color = info.status === 'healthy' ? 'success' : info.status === 'outdated' ? 'warning' : 'error';
+        const label = info.status === 'healthy' ? `v${info.version}` : info.status === 'outdated' ? `待升级 ${info.version ?? '-'}` : info.status === 'missing' ? '未安装' : '异常';
+        return <Tooltip title={info.detail ?? info.path}><Tag color={color}>{label}</Tag></Tooltip>;
+      }
+    },
     { title: '指纹', dataIndex: 'hostKeyFp', render: (value?: string) => <Typography.Text code>{value ? `${value.slice(0, 20)}…` : '-'}</Typography.Text> },
     {
       title: '操作', key: 'actions',
@@ -123,6 +172,7 @@ export function ServersPage() {
               message.error(caught instanceof Error ? caught.message : String(caught));
             }
           }}>测试连接</Button>
+          <Button type="link" icon={<CheckCircleOutlined />} loading={agentChecking} onClick={() => checkAgent(row, true)}>Agent 诊断</Button>
           {row.kind !== 'local' ? <Button type="link" onClick={() => copyServer(row)}>复制</Button> : null}
           {row.kind !== 'local' ? (
             <Button type="link" danger onClick={() => modal.confirm({
@@ -265,6 +315,49 @@ export function ServersPage() {
             />
           ) : null}
         </Modal>
+
+        <Modal
+          title="Agent 诊断与修复"
+          open={Boolean(agentModal)}
+          onCancel={() => setAgentModal(undefined)}
+          destroyOnHidden
+          width={560}
+          footer={[
+            <Button key="recheck" loading={agentChecking} onClick={() => {
+              const server = servers.find((item) => item.id === agentModal?.serverId);
+              if (server) void checkAgent(server, true);
+            }}>重新检查</Button>,
+            <Button key="force" onClick={() => agentModal && repairAgent(agentModal.serverId, true)}>强制重装</Button>,
+            <Button key="repair" type="primary" onClick={() => agentModal && repairAgent(agentModal.serverId, false)}>修复 / 升级 Agent</Button>
+          ]}
+        >
+          {agentModal ? (
+            <Space orientation="vertical" size={8} style={{ width: '100%' }}>
+              <div>状态：<Tag color={agentModal.status === 'healthy' ? 'success' : agentModal.status === 'outdated' ? 'warning' : 'error'}>{agentModal.status}</Tag></div>
+              <div>目标版本：{agentModal.expectedVersion}（协议 v{agentModal.expectedProtocol}）</div>
+              <div>当前版本：{agentModal.version ?? '-'}（协议 {agentModal.protocol ?? '-'}，架构 {agentModal.arch ?? '-'}）</div>
+              <div>安装路径：<Typography.Text code>{agentModal.path ?? '-'}</Typography.Text></div>
+              <div>nginx：{agentModal.nginxVersion ?? '未安装'}{agentModal.nginxAvailableDir ? `（${agentModal.nginxAvailableDir}）` : ''}</div>
+              {agentModal.detail ? <Alert type="info" showIcon message={agentModal.detail} /> : null}
+              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                修复/升级会先备份目标机现有二进制、校验 sha256 并做 version 冒烟校验，失败自动回滚；全过程输出统一作业事件。
+              </Typography.Text>
+            </Space>
+          ) : null}
+        </Modal>
+
+        <JobLogDrawer
+          jobId={repair?.jobId}
+          open={Boolean(repair)}
+          onClose={() => setRepair(undefined)}
+          onChanged={() => {
+            if (repair) {
+              const server = servers.find((item) => item.id === repair.serverId);
+              if (server) void checkAgent(server);
+            }
+            load();
+          }}
+        />
 
         <TerminalDrawer server={terminal} open={Boolean(terminal)} onClose={() => setTerminal(undefined)} />
       </Space>

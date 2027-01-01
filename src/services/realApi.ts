@@ -2,6 +2,7 @@
 import type {
   AlertEvent,
   AlertHistory,
+  AgentStatusInfo,
   ApiErrorBody,
   AppSettings,
   ComponentActionRequest,
@@ -161,6 +162,9 @@ export const realApi = {
   testServer: (id: string) => request<TestServerResult>(`/servers/${id}/test`, { method: 'POST' }),
   testServerDraft: (data: TestServerDraftRequest) =>
     request<TestServerResult>('/servers/test-draft', { method: 'POST', ...body(data) }),
+  agentStatus: (id: string) => request<AgentStatusInfo>(`/servers/${id}/agent/status`),
+  repairAgent: (id: string, force = false) =>
+    request<JobInfo>(`/servers/${id}/agent/repair`, { method: 'POST', ...body({ force }) }),
 
   packs: (serverId = currentServerId()) => request<PackSummary[]>(`/packs?serverId=${encodeURIComponent(serverId)}`),
   pack: (code: string, serverId = currentServerId()) =>

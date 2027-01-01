@@ -192,6 +192,20 @@ export interface TestServerDraftRequest extends Partial<CreateServerRequest> {
   id?: string;
 }
 
+export interface AgentStatusInfo {
+  serverId: string;
+  expectedVersion: string;
+  expectedProtocol: number;
+  status: 'healthy' | 'outdated' | 'missing' | 'unhealthy';
+  version?: string;
+  protocol?: number;
+  arch?: string;
+  path?: string;
+  nginxVersion?: string;
+  nginxAvailableDir?: string;
+  detail?: string;
+}
+
 export interface PackSummary {
   code: string;
   name: string;
