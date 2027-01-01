@@ -25,11 +25,12 @@ export interface JobLogStream {
 export function streamJobLogs(
   jobId: string,
   onLog: (line: LogEvent) => void,
-  onState: (state: { status: string }) => void
+  onState: (state: { status: string }) => void,
+  onProgress?: (progress: import('../types').ProgressEvent) => void
 ): JobLogStream {
   return DEMO_MODE
     ? streamMockJobLogs(jobId, onLog, onState)
-    : streamRealJobLogs(jobId, onLog, onState);
+    : streamRealJobLogs(jobId, onLog, onState, onProgress);
 }
 
 /** 仅供 DEMO 横幅调用；生产构建中为空操作。 */

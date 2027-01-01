@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { App, Button, Drawer, Input, Space, Tag, Typography } from 'antd';
+import { App, Button, Drawer, Input, Progress, Space, Tag, Typography } from 'antd';
 import { CopyOutlined, DownloadOutlined, SearchOutlined } from '@ant-design/icons';
-import type { JobInfo, LogEvent } from '../types';
+import type { JobInfo, LogEvent, ProgressEvent } from '../types';
 import { api, streamJobLogs } from '../services/api';
 
 const statusColor: Record<string, string> = {
@@ -24,6 +24,7 @@ export function JobLogDrawer({
   const [job, setJob] = useState<JobInfo>();
   const [cancelling, setCancelling] = useState(false);
   const [keyword, setKeyword] = useState('');
+  const [progress, setProgress] = useState<ProgressEvent>();
   const bottomRef = useRef<HTMLDivElement>(null);
   // 父页面每次渲染都会重建回调，用 ref 保存，避免 SSE 订阅因依赖变化反复重连。
   const onChangedRef = useRef(onChanged);
@@ -65,6 +66,7 @@ export function JobLogDrawer({
   useEffect(() => {
     if (!open || !jobId) return;
     setLines([]);
+    setProgress(undefined);
     api.job(jobId).then(setJob).catch(() => undefined);
     const source = streamJobLogs(
       jobId,
@@ -72,7 +74,8 @@ export function JobLogDrawer({
       (state) => {
         api.job(jobId).then(setJob).catch(() => undefined);
         if (['succeeded', 'failed', 'cancelled'].includes(state.status)) onChangedRef.current?.();
-      }
+      },
+      (event) => setProgress(event)
     );
     return () => source.close();
   }, [jobId, open]);
@@ -125,6 +128,15 @@ export function JobLogDrawer({
       }
     >
       {job?.error ? <Typography.Text type="danger">{job.error}</Typography.Text> : null}
+      {progress && job?.status === 'running' ? (
+        <div style={{ marginBottom: 10 }}>
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            {progress.label}
+            {progress.total ? ` (${progress.current ?? 0}/${progress.total})` : ''}
+          </Typography.Text>
+          <Progress percent={progress.percent} size="small" />
+        </div>
+      ) : null}
       <Space.Compact style={{ width: '100%', marginBottom: 8 }}>
         <Input
           allowClear

@@ -120,6 +120,31 @@ export interface StateEvent {
   label?: string;
 }
 
+/** 统一 Agent 进度事件（同步命令与异步作业共用）。 */
+export interface ProgressEvent {
+  percent: number;
+  current?: number;
+  total?: number;
+  label: string;
+}
+
+export interface InstallEvent {
+  package: string;
+  manager: string;
+  version?: string;
+  status: string;
+  detail?: string;
+}
+
+export interface ConfigureEvent {
+  component: string;
+  target: string;
+  path: string;
+  status: string;
+  checksum?: string;
+  detail?: string;
+}
+
 export type ServerKind = 'local' | 'ssh';
 export type AuthType = 'none' | 'password' | 'privateKey';
 

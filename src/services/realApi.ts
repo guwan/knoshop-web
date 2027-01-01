@@ -293,7 +293,8 @@ export const realApi = {
 export function streamRealJobLogs(
   jobId: string,
   onLog: (line: LogEvent) => void,
-  onState: (state: { status: string }) => void
+  onState: (state: { status: string }) => void,
+  onProgress?: (progress: import('../types').ProgressEvent) => void
 ): EventSource {
   const source = new EventSource(`/api/jobs/${jobId}/stream`);
   source.addEventListener('log', (event) => {
@@ -302,5 +303,10 @@ export function streamRealJobLogs(
   source.addEventListener('state', (event) => {
     try { onState(JSON.parse((event as MessageEvent<string>).data) as { status: string }); } catch { /* ignore malformed */ }
   });
+  if (onProgress) {
+    source.addEventListener('progress', (event) => {
+      try { onProgress(JSON.parse((event as MessageEvent<string>).data) as import('../types').ProgressEvent); } catch { /* ignore malformed */ }
+    });
+  }
   return source;
 }
